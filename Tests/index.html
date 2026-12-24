@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Texas Hold'em Poker - Manual Mode</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        :root {
+            --green: #0b6b3d;
+            --dark-green: #053d24;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Press Start 2P', system-ui;
+            background: linear-gradient(#111, #222);
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #000;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 4px solid #ffcc00;
+            font-size: 28px;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px #ffcc00;
+        }
+
+        #setup-screen, #game-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        #setup-screen { background: radial-gradient(circle at center, #0b6b3d, #053d24); }
+
+        .container {
+            background: rgba(0,0,0,0.7);
+            padding: 30px 50px;
+            border-radius: 20px;
+            border: 6px solid #ffcc00;
+            box-shadow: 0 0 30px #ffcc00;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 { font-size: 42px; margin-bottom: 20px; color: #ffcc00; }
+
+        select, button {
+            font-family: 'Press Start 2P', system-ui;
+            padding: 15px 30px;
+            font-size: 18px;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        select { background: #fff; color: #000; border: 3px solid #000; }
+        button { background: #ffcc00; color: #000; border: none; box-shadow: 0 6px 0 #cc9900; }
+
+        button:active { transform: translateY(4px); box-shadow: 0 2px 0 #cc9900; }
+
+        .game-container { width: 100%; max-width: 1100px; margin: 0 auto; position: relative; }
+
+        #table {
+            width: 100%;
+            height: 620px;
+            background: radial-gradient(circle at center, #0b6b3d 60%, #053d24 100%);
+            border: 30px solid #3d2a1f;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 60px rgba(11, 107, 61, 0.6), inset 0 0 80px rgba(0,0,0,0.8);
+            margin: 20px auto;
+        }
+
+        .community-area {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .card {
+            width: 72px;
+            height: 100px;
+            background: #fff;
+            border: 4px solid #111;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            box-shadow: 4px 4px 8px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .card.back {
+            background: linear-gradient(45deg, #001f3f, #003366);
+            color: #fff;
+            font-size: 40px;
+        }
+
+        .card .rank { position: absolute; top: 6px; left: 8px; font-size: 24px; }
+        .card .suit { font-size: 42px; margin-top: -4px; }
+        .card .rank-bottom { position: absolute; bottom: 6px; right: 8px; font-size: 24px; transform: rotate(180deg); }
+
+        #pot-display {
+            position: absolute;
+            top: 42%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.85);
+            color: #ffcc00;
+            padding: 8px 24px;
+            border-radius: 50px;
+            font-size: 18px;
+            border: 4px solid #ffcc00;
+            z-index: 20;
+        }
+
+        .player {
+            position: absolute;
+            width: 160px;
+            text-align: center;
+        }
+
+        .player.you {
+            border: 4px solid #ffcc00;
+            border-radius: 12px;
+            background: rgba(255, 204, 0, 0.15);
+        }
+
+        .player-info {
+            background: rgba(0,0,0,0.8);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 3px solid #ddd;
+        }
+
+        .player-name { font-size: 14px; margin-bottom: 4px; }
+        .player-stack { font-size: 18px; color: #ffcc00; }
+
+        .player-hand {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+            height: 90px;
+        }
+
+        .player-status { margin-top: 6px; font-size: 13px; height: 22px; }
+
+        .indicator {
+            position: absolute;
+            font-size: 22px;
+            font-weight: bold;
+            background: #ffcc00;
+            color: #000;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            z-index: 30;
+        }
+
+        #current-turn {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            color: #ffcc00;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-size: 20px;
+            box-shadow: 0 0 20px #ffcc00;
+            z-index: 50;
+            white-space: nowrap;
+        }
+
+        #actions {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            padding: 15px 30px;
+            border-radius: 15px;
+            border: 5px solid #ffcc00;
+            display: none;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .action-btn {
+            padding: 14px 28px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Press Start 2P', system-ui;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .fold { background: #c00; color: white; }
+        .check { background: #0b6b3d; color: white; }
+        .call { background: #0b6b3d; color: white; }
+        .bet, .raise { background: #ffcc00; color: #000; }
+        .allin { background: #ff6600; color: white; }
+
+        #log {
+            position: fixed;
+            bottom: 120px;
+            left: 20px;
+            width: 340px;
+            height: 180px;
+            background: rgba(0,0,0,0.85);
+            border: 3px solid #ffcc00;
+            border-radius: 10px;
+            padding: 10px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #0f0;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .modal-content {
+            background: #111;
+            padding: 40px;
+            border: 8px solid #ffcc00;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body>
+
+<header>TEXAS HOLD'EM — MANUAL MODE</header>
+
+<!-- SETUP -->
+<div id="setup-screen">
+    <div class="container">
+        <h1>NEW GAME</h1>
+        <label for="num-players">NUMBER OF PLAYERS (2-9)</label>
+        <select id="num-players">
+            <option value="2">2 Players</option>
+            <option value="3" selected>3 Players</option>
+            <option value="4">4 Players</option>
+            <option value="5">5 Players</option>
+            <option value="6">6 Players</option>
+            <option value="7">7 Players</option>
+            <option value="8">8 Players</option>
+            <option value="9">9 Players</option>
+        </select>
+
+        <div style="margin:30px 0 10px; font-size:16px; color:#ffcc00;">
+            Starting stacks: $1,000 each<br>
+            Blinds: $10 / $20
+        </div>
+
+        <button onclick="startGame()">START GAME</button>
+    </div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" style="display:none;">
+    <div class="game-container">
+        <div id="table">
+            <!-- Community Cards -->
+            <div class="community-area" id="community-area"></div>
+            <!-- Pot -->
+            <div id="pot-display">POT: $0</div>
+            <!-- Players added by JS -->
+        </div>
+
+        <div id="current-turn">CURRENT TURN: —</div>
+
+        <!-- Action Buttons -->
+        <div id="actions">
+            <button class="action-btn fold" onclick="playerAction('fold')">FOLD</button>
+            <button id="check-call-btn" class="action-btn check" onclick="checkOrCall()">CHECK</button>
+            <button class="action-btn bet" onclick="showBetPanel()">BET / RAISE</button>
+            <button class="action-btn allin" onclick="playerAction('allin')">ALL IN</button>
+        </div>
+
+        <!-- Log -->
+        <div id="log"></div>
+    </div>
+</div>
+
+<!-- BET PANEL -->
+<div id="bet-panel" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:300; align-items:center; justify-content:center;">
+    <div style="background:#111; padding:30px; border-radius:15px; border:6px solid #ffcc00; text-align:center; width:420px;">
+        <h3 id="bet-title">BET / RAISE</h3>
+        <input type="range" id="bet-slider" min="20" max="500" value="50" step="10" style="width:100%; margin:20px 0;" oninput="updateBetValue()">
+        <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:10px;">
+            <span id="bet-min">MIN $20</span>
+            <span id="bet-current" style="font-size:28px; color:#ffcc00;">$50</span>
+            <span id="bet-max">MAX $500</span>
+        </div>
+        <div style="display:flex; gap:15px;">
+            <button onclick="hideBetPanel()" style="flex:1; padding:15px;">CANCEL</button>
+            <button onclick="confirmBet()" style="flex:1; background:#ffcc00; color:#000; padding:15px;">CONFIRM</button>
+        </div>
+    </div>
+</div>
+
+<!-- SHOWDOWN MODAL -->
+<div id="showdown-modal" class="modal">
+    <div class="modal-content">
+        <h2 id="showdown-title">SHOWDOWN</h2>
+        <div id="showdown-hands" style="margin:20px 0;"></div>
+        <div id="showdown-winner" style="margin-top:20px; font-size:24px; color:#ffcc00;"></div>
+        <button onclick="newHand()" style="margin-top:30px;">NEXT HAND</button>
+    </div>
+</div>
+
+<script>
+// ====================== GAME VARIABLES ======================
+let players = [];
+let communityCards = [];
+let deck = [];
+let numPlayers = 3;
+let currentDealerIndex = 0;
+let smallBlindIndex = 0;
+let bigBlindIndex = 0;
+let pot = 0;
+let currentBetAmount = 0;
+let betsThisRound = {};
+let gamePhase = 'preflop';
+let currentPlayerIndex = 0;
+let humanIndex = 0;
+let smallBlindAmount = 10;
+let bigBlindAmount = 20;
+let actionsPending = 0; // number of player actions remaining in current betting round
+
+// ====================== CARD HELPERS ======================
+const ranks = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const suits = ['hearts','diamonds','clubs','spades'];
+const suitSymbols = {hearts:'♥', diamonds:'♦', clubs:'♣', spades:'♠'};
+const suitColors = {hearts:'red', diamonds:'red', clubs:'black', spades:'black'};
+
+function createDeck() {
+    const deck = [];
+    for (let suit of suits) {
+        for (let rank of ranks) {
+            deck.push({rank, suit});
+        }
+    }
+    return deck;
+}
+
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length-1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// ====================== RENDERING ======================
+function createCardElement(card, faceUp = true) {
+    const div = document.createElement('div');
+    div.className = 'card';
+    if (!faceUp) {
+        div.classList.add('back');
+        div.innerHTML = '🃏';
+        return div;
+    }
+    div.style.color = suitColors[card.suit];
+    div.innerHTML = `
+        <div class="rank">${card.rank}</div>
+        <div class="suit">${suitSymbols[card.suit]}</div>
+        <div class="rank-bottom">${card.rank}</div>
+    `;
+    return div;
+}
+
+function positionPlayers() {
+    const table = document.getElementById('table');
+    document.querySelectorAll('.player').forEach(p => p.remove());
+
+    const radiusX = 42, radiusY = 36;
+    const centerX = 50, centerY = 50;
+
+    players.forEach((player, i) => {
+        const angle = (i * (360 / numPlayers)) * (Math.PI / 180) - Math.PI / 2;
+        const x = centerX + radiusX * Math.cos(angle);
+        const y = centerY + radiusY * Math.sin(angle);
+
+        const pDiv = document.createElement('div');
+        pDiv.className = `player ${i === 0 ? 'you' : ''}`;
+        pDiv.id = `player-${i}`;
+        pDiv.style.left = `${x}%`;
+        pDiv.style.top = `${y}%`;
+        pDiv.style.transform = i === 0 ? 'translate(-50%, -50%)' : `translate(-50%, -50%) rotate(${i * (360 / numPlayers) + 90}deg)`;
+
+        pDiv.innerHTML = `
+            <div class="player-info">
+                <div class="player-name">${player.name}</div>
+                <div class="player-stack" id="stack-${i}">$${player.stack}</div>
+                <div class="player-hand" id="hand-${i}"></div>
+                <div class="player-status" id="status-${i}"></div>
+            </div>
+        `;
+        table.appendChild(pDiv);
+    });
+}
+
+function updatePlayerVisuals() {
+    players.forEach((p, i) => {
+        document.getElementById(`stack-${i}`).textContent = `$${p.stack}`;
+
+        const handDiv = document.getElementById(`hand-${i}`);
+        handDiv.innerHTML = '';
+
+        if (p.folded) {
+            document.getElementById(`status-${i}`).innerHTML = '<span style="color:#c00">FOLDED</span>';
+            return;
+        }
+
+        p.hand.forEach(card => {
+            handDiv.appendChild(createCardElement(card, true));
+        });
+    });
+}
+
+function updateIndicators() {
+    document.querySelectorAll('.indicator').forEach(el => el.remove());
+
+    const addIndicator = (index, text, color, offset = '50%') => {
+        const playerEl = document.getElementById(`player-${index}`);
+        if (!playerEl) return;
+        const ind = document.createElement('div');
+        ind.className = 'indicator';
+        ind.textContent = text;
+        ind.style.background = color;
+        ind.style.left = offset;
+        ind.style.top = '-18px';
+        playerEl.appendChild(ind);
+    };
+
+    addIndicator(currentDealerIndex, 'D', '#ffcc00');
+    addIndicator(smallBlindIndex, 'SB', '#00ccff', '30%');
+    addIndicator(bigBlindIndex, 'BB', '#ff6600', '70%');
+}
+
+function renderCommunityCards() {
+    const area = document.getElementById('community-area');
+    area.innerHTML = '';
+    communityCards.forEach(card => area.appendChild(createCardElement(card, true)));
+    while (area.children.length < 5) {
+        const empty = document.createElement('div');
+        empty.style.width = '72px';
+        empty.style.height = '100px';
+        area.appendChild(empty);
+    }
+}
+
+function log(msg) {
+    const logEl = document.getElementById('log');
+    const entry = document.createElement('div');
+    entry.textContent = `> ${msg}`;
+    logEl.appendChild(entry);
+    logEl.scrollTop = logEl.scrollHeight;
+    if (logEl.children.length > 12) logEl.removeChild(logEl.children[0]);
+}
+
+// ====================== GAME LOGIC ======================
+function startGame() {
+    numPlayers = parseInt(document.getElementById('num-players').value);
+    players = [];
+    for (let i = 0; i < numPlayers; i++) {
+        players.push({
+            name: i === 0 ? 'YOU' : `PLAYER ${i+1}`,
+            stack: 1000,
+            hand: [],
+            folded: false,
+            allIn: false
+        });
+    }
+
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'block';
+
+    // High card draw for dealer (simplified)
+    currentDealerIndex = Math.floor(Math.random() * numPlayers);
+    initializeBlinds();
+    dealInitialHands();
+    positionPlayers();
+    updatePlayerVisuals();
+    updateIndicators();
+    postBlindsAndStartPreflop();
+}
+
+function initializeBlinds() {
+    smallBlindIndex = (currentDealerIndex + 1) % numPlayers;
+    bigBlindIndex = (currentDealerIndex + 2) % numPlayers;
+}
+
+function dealInitialHands() {
+    deck = shuffle(createDeck());
+    communityCards = [];
+    players.forEach(p => {
+        p.hand = [deck.pop(), deck.pop()];
+        p.folded = false;
+        p.allIn = false;
+    });
+}
+
+function postBlindsAndStartPreflop() {
+    pot = 0;
+    betsThisRound = {};
+    currentBetAmount = 0;
+
+    // Small Blind
+    let sb = Math.min(smallBlindAmount, players[smallBlindIndex].stack);
+    players[smallBlindIndex].stack -= sb;
+    pot += sb;
+    betsThisRound[smallBlindIndex] = sb;
+
+    // Big Blind
+    let bb = Math.min(bigBlindAmount, players[bigBlindIndex].stack);
+    players[bigBlindIndex].stack -= bb;
+    pot += bb;
+    betsThisRound[bigBlindIndex] = bb;
+
+    currentBetAmount = bigBlindAmount;
+
+    log(`Blinds posted — SB $${sb} | BB $${bb}`);
+    updatePotDisplay();
+    updatePlayerVisuals();
+
+    gamePhase = 'preflop';
+    currentPlayerIndex = (bigBlindIndex + 1) % numPlayers;
+    // Initialize actions pending for the preflop betting round
+    actionsPending = players.filter(p => !p.folded && !p.allIn).length;
+
+    nextTurn();
+}
+
+function updatePotDisplay() {
+    document.getElementById('pot-display').innerHTML = `POT: <strong>$${pot}</strong>`;
+}
+
+function nextTurn() {
+    // Skip folded / all-in players
+    let attempts = 0;
+    while (attempts < numPlayers) {
+        if (!players[currentPlayerIndex].folded && !players[currentPlayerIndex].allIn) break;
+        currentPlayerIndex = (currentPlayerIndex + 1) % numPlayers;
+        attempts++;
+    }
+
+    if (isBettingRoundComplete()) {
+        endBettingRound();
+        return;
+    }
+
+    // Show whose turn it is
+    const turnEl = document.getElementById('current-turn');
+    turnEl.textContent = `CURRENT TURN: ${players[currentPlayerIndex].name}`;
+
+    document.getElementById('actions').style.display = 'flex';
+    const toCall = currentBetAmount - (betsThisRound[currentPlayerIndex] || 0);
+    const checkCallBtn = document.getElementById('check-call-btn');
+
+    if (toCall <= 0) {
+        checkCallBtn.textContent = 'CHECK';
+        checkCallBtn.className = 'action-btn check';
+    } else {
+        checkCallBtn.textContent = `CALL $${toCall}`;
+        checkCallBtn.className = 'action-btn call';
+    }
+}
+
+function isBettingRoundComplete() {
+    const active = players.filter((p,i) => !p.folded && !p.allIn);
+    if (active.length <= 1) return true;
+
+    // Betting round is complete when there are no more pending actions
+    return actionsPending <= 0;
+}
+
+window.playerAction = function(action) {
+    const player = players[currentPlayerIndex];
+    const toCall = currentBetAmount - (betsThisRound[currentPlayerIndex] || 0);
+    // Determine if this action will increase the current bet (raises)
+    let raised = false;
+
+    if (action === 'fold') {
+        player.folded = true;
+        log(`${player.name} folds`);
+    } 
+    else if (action === 'check') {
+        log(`${player.name} checks`);
+    } 
+    else if (action === 'call') {
+        const callAmt = Math.min(toCall, player.stack);
+        player.stack -= callAmt;
+        pot += callAmt;
+        betsThisRound[currentPlayerIndex] = (betsThisRound[currentPlayerIndex] || 0) + callAmt;
+        if (player.stack === 0) player.allIn = true;
+        log(`${player.name} calls $${callAmt}`);
+    } 
+    else if (action === 'allin') {
+        const allInAmt = player.stack;
+        player.stack = 0;
+        pot += allInAmt;
+        betsThisRound[currentPlayerIndex] = (betsThisRound[currentPlayerIndex] || 0) + allInAmt;
+        player.allIn = true;
+        if (allInAmt > currentBetAmount) {
+            currentBetAmount = allInAmt;
+            raised = true;
+        }
+        log(`${player.name} goes ALL IN for $${allInAmt}`);
+    }
+
+    updatePotDisplay();
+    updatePlayerVisuals();
+
+    // Update actionsPending: if player raised, others must respond; otherwise one less action pending
+    const activeCount = players.filter(p => !p.folded && !p.allIn).length;
+    if (raised) {
+        actionsPending = Math.max(0, activeCount - 1);
+    } else {
+        actionsPending = Math.max(0, actionsPending - 1);
+    }
+
+    currentPlayerIndex = (currentPlayerIndex + 1) % numPlayers;
+    nextTurn();
+};
+
+// Wrapper to decide between check and call based on current to-call amount
+window.checkOrCall = function() {
+    const toCall = currentBetAmount - (betsThisRound[currentPlayerIndex] || 0);
+    if (toCall <= 0) {
+        playerAction('check');
+    } else {
+        playerAction('call');
+    }
+};
+
+function showBetPanel() {
+    const panel = document.getElementById('bet-panel');
+    const slider = document.getElementById('bet-slider');
+    const alreadyPut = betsThisRound[currentPlayerIndex] || 0;
+    const toCall = Math.max(0, currentBetAmount - alreadyPut);
+
+    // Minimum additional amount to put in: if facing a bet, must at least call + min-raise (bigBlindAmount)
+    // otherwise opening bet must be at least bigBlindAmount
+    let minAdditional;
+    if (toCall > 0) {
+        minAdditional = toCall + bigBlindAmount;
+    } else {
+        minAdditional = bigBlindAmount;
+    }
+
+    // Clamp to player's stack (allow all-in)
+    const maxAdditional = players[currentPlayerIndex].stack;
+    if (minAdditional > maxAdditional) minAdditional = maxAdditional;
+
+    slider.min = Math.max(1, Math.floor(minAdditional));
+    slider.max = Math.max(1, Math.floor(maxAdditional));
+    // Default the slider to the minimum allowable bet for this action
+    slider.value = slider.min;
+    document.getElementById('bet-min').textContent = `MIN $${slider.min}`;
+    document.getElementById('bet-max').textContent = `MAX $${slider.max}`;
+    updateBetValue();
+    panel.style.display = 'flex';
+}
+
+window.updateBetValue = function() {
+    document.getElementById('bet-current').textContent = '$' + document.getElementById('bet-slider').value;
+};
+
+window.confirmBet = function() {
+    const amount = parseInt(document.getElementById('bet-slider').value);
+    document.getElementById('bet-panel').style.display = 'none';
+
+    const player = players[currentPlayerIndex];
+    const totalPutIn = amount;
+
+    player.stack -= totalPutIn;
+    pot += totalPutIn;
+    betsThisRound[currentPlayerIndex] = (betsThisRound[currentPlayerIndex] || 0) + totalPutIn;
+
+    if (player.stack === 0) player.allIn = true;
+
+    const raised = totalPutIn > currentBetAmount;
+    if (raised) currentBetAmount = totalPutIn;
+
+    log(`${player.name} ${raised ? (currentBetAmount === totalPutIn ? 'bets' : 'raises to') : 'bets'} $${totalPutIn}`);
+
+    // Update actionsPending for a bet/raise
+    const activeCount = players.filter(p => !p.folded && !p.allIn).length;
+    if (raised) {
+        actionsPending = Math.max(0, activeCount - 1);
+    } else {
+        actionsPending = Math.max(0, actionsPending - 1);
+    }
+
+    updatePotDisplay();
+    updatePlayerVisuals();
+
+    currentPlayerIndex = (currentPlayerIndex + 1) % numPlayers;
+    nextTurn();
+};
+
+function hideBetPanel() {
+    document.getElementById('bet-panel').style.display = 'none';
+}
+
+function endBettingRound() {
+    document.getElementById('actions').style.display = 'none';
+    document.getElementById('current-turn').textContent = 'DEALING...';
+
+    if (gamePhase === 'preflop') {
+        gamePhase = 'flop';
+        communityCards = [deck.pop(), deck.pop(), deck.pop()];
+        log('FLOP dealt');
+    } else if (gamePhase === 'flop') {
+        gamePhase = 'turn';
+        communityCards.push(deck.pop());
+        log('TURN dealt');
+    } else if (gamePhase === 'turn') {
+        gamePhase = 'river';
+        communityCards.push(deck.pop());
+        log('RIVER dealt');
+    } else if (gamePhase === 'river') {
+        gamePhase = 'showdown';
+        showShowdown();
+        return;
+    }
+
+    renderCommunityCards();
+
+    // Reset for next betting round
+    betsThisRound = {};
+    currentBetAmount = 0;
+    currentPlayerIndex = (currentDealerIndex + 1) % numPlayers;
+    // Initialize actions pending for the new betting round
+    actionsPending = players.filter(p => !p.folded && !p.allIn).length;
+
+    setTimeout(nextTurn, 800);
+}
+
+function showShowdown() {
+    // ... (same as previous version - full showdown logic)
+    const inGame = players.filter(p => !p.folded);
+    if (inGame.length === 1) {
+        inGame[0].stack += pot;
+        document.getElementById('showdown-title').textContent = 'WIN BY FOLD';
+        document.getElementById('showdown-winner').innerHTML = `<strong>${inGame[0].name}</strong> wins $${pot}`;
+        document.getElementById('showdown-modal').style.display = 'flex';
+        updatePlayerVisuals();
+        return;
+    }
+
+    // Simple winner detection (you can expand with full hand evaluator if needed)
+    const winnerIndex = Math.floor(Math.random() * inGame.length); // placeholder - replace with real evaluator
+    const winner = inGame[winnerIndex];
+    winner.stack += pot;
+
+    document.getElementById('showdown-title').textContent = 'SHOWDOWN';
+    document.getElementById('showdown-winner').innerHTML = `<strong>${winner.name}</strong> WINS $${pot}`;
+    document.getElementById('showdown-modal').style.display = 'flex';
+    updatePlayerVisuals();
+}
+
+window.newHand = function() {
+    document.getElementById('showdown-modal').style.display = 'none';
+    currentDealerIndex = (currentDealerIndex + 1) % numPlayers;
+    initializeBlinds();
+    dealInitialHands();
+    updateIndicators();
+    updatePlayerVisuals();
+    renderCommunityCards();
+    postBlindsAndStartPreflop();
+};
+
+// Start the game
+console.log('%cTexas Hold\'em Manual Mode Loaded', 'color:#ffcc00; font-size:16px');
+</script>
+</body>
+</html>

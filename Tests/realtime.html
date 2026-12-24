@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Realtime DB Test App</title>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        h1 { color: #4285f4; }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        input, button {
+            padding: 12px;
+            margin: 8px 4px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        button {
+            background: #4285f4;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover { background: #3367d6; }
+        .messages {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .message {
+            padding: 8px 12px;
+            margin: 6px 0;
+            background: #e3f2fd;
+            border-radius: 8px;
+        }
+        pre {
+            background: #f1f3f4;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔥 Firebase Realtime Database Test App</h1>
+
+    <div class="card">
+        <h2>1. Firebase Configuration</h2>
+        <p>Replace the config below with your own Firebase project settings.</p>
+        <pre id="config-placeholder">/* Paste your config here */</pre>
+        <p id="auth-status" style="margin: 8px 0; font-size: 13px; color: #666;">Authenticating with anonymous auth...</p>
+    </div>
+
+    <div class="card">
+        <h2>2. Write Data</h2>
+        <input type="text" id="name" placeholder="Your name" value="Test User">
+        <input type="text" id="message" placeholder="Type a message..." style="width: 60%;">
+        <button onclick="sendMessage()">Send Message</button>
+    </div>
+
+    <div class="card">
+        <h2>3. Live Messages</h2>
+        <div class="messages" id="messages"></div>
+    </div>
+
+    <div class="card">
+        <h2>4. Raw Database Snapshot</h2>
+        <pre id="raw-data">Waiting for data...</pre>
+    </div>
+
+    <script>
+        // ==================== FIREBASE CONFIG ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCB5CreHuktIlodP90ksxNTv6oECA4YCeE",
+            authDomain: "azureweb-com.firebaseapp.com",
+            databaseURL: "https://azureweb-com-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "azureweb-com",
+            storageBucket: "azureweb-com.firebasestorage.app",
+            messagingSenderId: "1021219167128",
+            appId: "1:1021219167128:web:97fcdf1948a061ca77a9ed",
+            measurementId: "G-9E99TSNPW6"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        // Reference to messages node (will be set after anonymous auth)
+        let messagesRef = null;
+        let currentUser = null;
+
+        // Sign in anonymously (or reuse existing anonymous session) and then wire up the database
+        function initializeWithAnonymousAuth() {
+            const statusEl = document.getElementById('auth-status');
+
+            // Use onAuthStateChanged so we handle both fresh sign-ins and restored anonymous sessions
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    // Already signed in (or just signed in)
+                    currentUser = user;
+                    messagesRef = db.ref('messages');
+
+                    if (statusEl) {
+                        statusEl.textContent = `✅ Signed in anonymously (uid: ${currentUser.uid})`;
+                        statusEl.style.color = '#2e7d32';
+                    }
+
+                    // Start listening and allow writes now that we have auth
+                    listenForMessages();
+                    showRawData();
+                } else {
+                    // No user yet — trigger anonymous sign-in
+                    auth.signInAnonymously().catch((error) => {
+                        console.error("Anonymous auth failed:", error);
+                        if (statusEl) {
+                            statusEl.textContent = `❌ Auth failed: ${error.message}. Make sure Anonymous auth is enabled in Firebase Console → Authentication → Sign-in method.`;
+                            statusEl.style.color = '#c62828';
+                        }
+                        // Still allow raw data view (may be blocked by rules)
+                        showRawData();
+                    });
+                }
+            });
+        }
+
+        // ==================== FUNCTIONS ====================
+
+        function sendMessage() {
+            if (!messagesRef) {
+                alert("Still signing in anonymously. Please wait a moment and try again.");
+                return;
+            }
+
+            const nameInput = document.getElementById('name').value || "Anonymous";
+            const msgInput = document.getElementById('message').value.trim();
+
+            if (!msgInput) {
+                alert("Please type a message!");
+                return;
+            }
+
+            const newMessage = {
+                name: nameInput,
+                message: msgInput,
+                timestamp: Date.now()
+            };
+
+            messagesRef.push(newMessage)
+                .then(() => {
+                    document.getElementById('message').value = '';
+                })
+                .catch(error => {
+                    console.error("Error writing message:", error);
+                    alert("Error sending message: " + error.message);
+                });
+        }
+
+        // Listen for new messages in real-time
+        function listenForMessages() {
+            const messagesDiv = document.getElementById('messages');
+            
+            messagesRef.on('child_added', (snapshot) => {
+                const data = snapshot.val();
+                const msgHTML = `
+                    <div class="message">
+                        <strong>${data.name}</strong> 
+                        <small>${new Date(data.timestamp).toLocaleTimeString()}</small><br>
+                        ${data.message}
+                    </div>`;
+                messagesDiv.innerHTML += msgHTML;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            });
+        }
+
+        // Show raw data for debugging
+        function showRawData() {
+            const rawDiv = document.getElementById('raw-data');
+            
+            db.ref().on('value', (snapshot) => {
+                rawDiv.textContent = JSON.stringify(snapshot.val(), null, 2);
+            });
+        }
+
+        // ==================== INITIALIZE ====================
+        window.onload = () => {
+            // Show placeholder config
+            document.getElementById('config-placeholder').textContent = 
+                JSON.stringify(firebaseConfig, null, 2);
+
+            // Start anonymous authentication, then wire up listeners
+            initializeWithAnonymousAuth();
+
+            // Allow pressing Enter to send
+            document.getElementById('message').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+        };
+    </script>
+
+    <p style="text-align:center; margin-top:40px; color:#666;">
+        Simple test app • Uses Firebase Anonymous Authentication (enable it in Firebase Console → Authentication → Sign-in method)
+    </p>
+</body>
+</html>

@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Poker Night — Tablet Host</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<style>
+  :root {
+    --bg: #0b0e11;
+    --panel: #12171d;
+    --panel-2: #1a212a;
+    --gold: #d4af37;
+    --gold-2: #e8c45e;
+    --wood: #3b281c;
+    --text: #f2f4f6;
+    --muted: #9aa5b1;
+    --danger: #c0392b;
+    --line: rgba(212,175,55,0.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  input[type=text], input[type=number] {
+    font-family: inherit; background: #0d1116; color: var(--text);
+    border: 1px solid #2c3642; border-radius: 8px; padding: 8px 10px; font-size: 16px; outline: none;
+  }
+  input:focus { border-color: var(--gold); }
+  .screen { position: fixed; inset: 0; display: none; }
+  .screen.active { display: block; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 16px; border-radius: 10px; font-size: 15px; font-weight: 700;
+    background: #232c37; color: var(--text); border: 1px solid #34404d;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.gold { background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: #1a1406; border-color: #f1d98a; }
+  .btn.danger { background: #5a1f1a; border-color: #8a332a; color: #ffd9d4; }
+  .btn.small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+  .btn.ghost { background: rgba(18,23,29,0.92); border-color: var(--line); }
+
+  /* ---------- Setup ---------- */
+  #screen-setup { overflow: auto; }
+  .setup-wrap { max-width: 1180px; margin: 0 auto; padding: 18px 22px 28px; }
+  .setup-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .setup-head h1 { margin: 0; font-size: 30px; letter-spacing: 0.5px; }
+  .setup-head h1 span { color: var(--gold-2); }
+  .setup-head .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .head-actions { display: flex; gap: 10px; }
+  .setup-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+  .panel { background: var(--panel); border: 1px solid #232c36; border-radius: 16px; padding: 16px 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+  .panel h2 { margin: 0 0 12px; font-size: 17px; color: var(--gold-2); letter-spacing: 0.4px; text-transform: uppercase; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .field input[type=text] { width: 100%; font-size: 18px; padding: 10px 12px; }
+  .seat-picker { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+  .seat-picker button {
+    padding: 10px 0; border-radius: 9px; background: #1c242e; color: var(--text); font-size: 17px; font-weight: 700;
+    border: 1px solid #303b48;
+  }
+  .seat-picker button.sel { background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: #1a1406; border-color: #f1d98a; }
+  .stepper { display: inline-flex; align-items: center; gap: 10px; }
+  .stepper button { width: 44px; height: 44px; border-radius: 10px; font-size: 24px; font-weight: 700; background: #1c242e; color: var(--gold-2); border: 1px solid #303b48; }
+  .stepper .val { min-width: 110px; text-align: center; font-size: 22px; font-weight: 800; }
+  .toggle { display: inline-flex; align-items: center; gap: 10px; }
+  .switch { position: relative; width: 58px; height: 32px; border-radius: 20px; background: #2a333e; border: 1px solid #3a4654; transition: background .2s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #cfd6dd; transition: left .2s; }
+  .switch.on { background: #2e7d4f; border-color: #3f9c66; }
+  .switch.on::after { left: 29px; background: #fff; }
+  .toggle .lbl { font-weight: 700; }
+
+  .blinds-table { width: 100%; border-collapse: collapse; }
+  .blinds-table th { text-align: left; color: var(--muted); font-size: 12px; text-transform: uppercase; padding: 4px 6px; }
+  .blinds-table td { padding: 3px 6px; border-top: 1px solid #1f2731; }
+  .blinds-table .lvl { font-weight: 800; color: var(--gold-2); width: 60px; }
+  .blinds-table input { width: 100%; padding: 6px 8px; font-size: 16px; font-weight: 700; }
+  .blinds-table .slash { text-align: center; color: var(--muted); width: 20px; }
+  .blinds-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .blinds-foot { display: flex; justify-content: space-between; margin-top: 10px; gap: 8px; }
+  .setup-foot { display: flex; justify-content: center; margin-top: 18px; }
+  .setup-foot .btn { font-size: 22px; padding: 16px 48px; border-radius: 14px; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  /* ---------- Table screens ---------- */
+  .stage { position: absolute; inset: 0; }
+  .table-oval {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: var(--wood);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--gold), 0 0 0 6px #2a1c13, 0 30px 80px rgba(0,0,0,0.85);
+    padding: 0;
+  }
+  .felt {
+    position: absolute; inset: 22px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 45%, #0b4d2c 0%, #083d23 55%, #062d1a 100%);
+    box-shadow: inset 0 0 0 2px rgba(232,196,94,0.75), inset 0 0 70px rgba(0,0,0,0.55);
+  }
+  .felt-logo {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    color: rgba(232,196,94,0.10); font-size: 64px; font-weight: 900; letter-spacing: 8px; white-space: nowrap; pointer-events: none;
+  }
+
+  .seat {
+    position: absolute; z-index: 20;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .seat-box {
+    position: relative;
+    background: linear-gradient(180deg, #161c23, #0f1419);
+    border: 1.5px solid rgba(212,175,55,0.45);
+    border-radius: 12px;
+    padding: 5px 8px 6px;
+    display: flex; flex-direction: column; align-items: center;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.55);
+    min-width: 100%;
+  }
+  .seat.open .seat-box { background: rgba(10,14,18,0.55); border: 2px dashed rgba(212,175,55,0.45); box-shadow: none; }
+  .seat-head { display: flex; align-items: center; gap: 6px; max-width: 100%; }
+  .seat-num { font-size: 11px; font-weight: 800; color: var(--gold-2); background: rgba(212,175,55,0.14); border-radius: 6px; padding: 1px 5px; white-space: nowrap; }
+  .seat-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+  .seat.open .seat-name { color: var(--muted); font-weight: 600; }
+  .seat-cards { display: flex; gap: 4px; margin-top: 4px; position: relative; }
+  .seat-cards img { border-radius: 4px; box-shadow: 0 3px 8px rgba(0,0,0,0.6); background: #fff; display: block; }
+  .seat-cards.hidden-cards { visibility: hidden; }
+  .seat.revealed .seat-box { border-color: var(--gold-2); box-shadow: 0 0 0 2px var(--gold-2), 0 0 26px rgba(232,196,94,0.75); }
+  .seat.revealed .seat-cards img { box-shadow: 0 0 12px rgba(232,196,94,0.9); }
+  .seat.out .seat-box, .seat.eliminating .seat-box { filter: grayscale(0.9) brightness(0.7); opacity: 0.75; }
+  .seat.winner .seat-box { border-color: var(--gold-2); box-shadow: 0 0 0 3px var(--gold-2), 0 0 34px rgba(232,196,94,0.9); }
+  .badges { position: absolute; top: -12px; right: -10px; display: flex; gap: 3px; z-index: 5; }
+  .badge { min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; border: 1.5px solid rgba(0,0,0,0.5); box-shadow: 0 2px 5px rgba(0,0,0,0.6); }
+  .badge.d { background: #f5f5f5; color: #111; }
+  .badge.sb { background: #2f80ed; color: #fff; }
+  .badge.bb { background: #d4af37; color: #1a1406; }
+  .badge.out { background: #555; color: #eee; font-size: 10px; }
+  .badge.fd { background: linear-gradient(180deg, #f1d98a, #d4af37); color: #1a1406; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10px; letter-spacing: 0.5px; }
+  .elim-btn {
+    position: absolute; bottom: -10px; right: -10px; width: 26px; height: 26px; border-radius: 50%;
+    background: #3a1a17; color: #ffb3aa; border: 1.5px solid #7a3129; font-size: 16px; font-weight: 900; line-height: 1;
+    display: flex; align-items: center; justify-content: center; z-index: 6;
+  }
+  .highcard { margin-top: 3px; }
+  .highcard img { border-radius: 4px; box-shadow: 0 3px 8px rgba(0,0,0,0.6); display: block; }
+
+  .corner { position: absolute; z-index: 60; display: flex; gap: 8px; align-items: center; }
+  .corner .btn { padding: 9px 13px; font-size: 14px; }
+  .corner.tl { top: 10px; left: 10px; transform: rotate(180deg); transform-origin: center; }
+  .corner.tl.upright { transform: none; }
+  .corner.tr { top: 10px; right: 10px; transform: rotate(180deg); transform-origin: center; }
+  .corner.bl { bottom: 10px; left: 10px; }
+  .corner.br { bottom: 10px; right: 10px; }
+  .pause-btn { min-width: 150px; }
+  .pause-btn.is-paused { background: linear-gradient(180deg, #f1d98a, #d4af37); color: #1a1406; border-color: #fff1bd; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(232,196,94,0.8); } 50% { box-shadow: 0 0 0 10px rgba(232,196,94,0); } }
+
+  .center-stack {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 15;
+  }
+  .timer-pill {
+    display: flex; align-items: center; gap: 12px; padding: 7px 20px; border-radius: 30px;
+    background: rgba(8,11,14,0.82); border: 1.5px solid var(--gold); box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    font-weight: 800; white-space: nowrap;
+  }
+  .timer-pill .blinds { color: var(--gold-2); font-size: 20px; }
+  .timer-pill .lvl { color: #d7dde3; font-size: 15px; }
+  .timer-pill .sep { color: #5c6670; }
+  .timer-pill .clock { font-size: 26px; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+  .timer-pill.paused { border-color: #ff7b6b; }
+  .timer-pill .paused-tag { background: #c0392b; color: #fff; font-size: 13px; padding: 2px 8px; border-radius: 8px; letter-spacing: 1px; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0.45; } }
+  .next-hand-tag { background: rgba(212,175,55,0.18); color: var(--gold-2); border: 1px solid var(--gold); font-size: 13px; padding: 2px 8px; border-radius: 8px; }
+  .board { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+  .board .slot, .board img { border-radius: 6px; display: block; }
+  .board img { box-shadow: 0 5px 12px rgba(0,0,0,0.65); background: #fff; }
+  .board .slot { border: 2px dashed rgba(255,255,255,0.25); background: rgba(0,0,0,0.18); }
+  .board .gap { width: 10px; }
+  .burn-pile { display: flex; align-items: center; gap: 3px; margin-left: 10px; opacity: 0.85; }
+  .burn-pile img { width: 26px; border-radius: 3px; transform: rotate(90deg); margin: 0 6px; }
+  .street-actions { display: flex; gap: 10px; }
+  .street-actions .btn { font-size: 16px; padding: 11px 20px; border-radius: 12px; }
+  .hand-label { font-size: 13px; color: rgba(255,255,255,0.7); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .deck-pile { position: absolute; left: 50%; top: 50%; width: 40px; z-index: 14; pointer-events: none; opacity: 0; }
+
+  .lobby-title { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 40; text-align: center; }
+  .lobby-title .gname { font-size: 20px; font-weight: 900; color: var(--gold-2); text-shadow: 0 2px 6px #000; }
+  .lobby-title .gsub { font-size: 13px; color: #c9d1d9; }
+  .lobby-actions { display: flex; gap: 10px; }
+  .draw-msg { font-size: 16px; font-weight: 800; color: #fff; background: rgba(8,11,14,0.75); padding: 6px 14px; border-radius: 10px; border: 1px solid var(--line); }
+
+  .fly-card { position: fixed; z-index: 90; pointer-events: none; border-radius: 5px; box-shadow: 0 6px 14px rgba(0,0,0,0.6); transition: transform .32s cubic-bezier(.2,.7,.3,1), opacity .32s; background: #fff; }
+
+  /* ---------- Modals ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.66); z-index: 200; display: none; align-items: center; justify-content: center; }
+  .overlay.active { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,0.8); padding: 18px 20px; max-width: 96vw; max-height: 94vh; display: flex; flex-direction: column; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-head h2 { margin: 0; font-size: 22px; color: var(--gold-2); }
+  .admin-grid { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 14px; overflow: auto; }
+  .admin-col { background: var(--panel-2); border: 1px solid #26303b; border-radius: 14px; padding: 14px; min-width: 250px; }
+  .admin-col h3 { margin: 0 0 10px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--gold-2); }
+  .admin-col .btn { width: 100%; margin-bottom: 8px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .two .btn { margin-bottom: 8px; }
+  .admin-status { text-align: center; padding: 8px; border-radius: 10px; background: #0d1116; margin-bottom: 10px; }
+  .admin-status .big { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .admin-status .sm { color: var(--muted); font-size: 13px; font-weight: 700; }
+  .seat-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid #26303b; }
+  .seat-row .who { font-size: 14px; }
+  .seat-row .who b { color: var(--gold-2); }
+  .seat-row .st { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 6px; margin-left: 4px; }
+  .st.active { background: #1f5a38; color: #b8f5cf; }
+  .st.eliminating { background: #6b4a12; color: #ffe2a8; }
+  .st.out { background: #444; color: #ddd; }
+  .st.open { background: #23303d; color: #9fb0c0; }
+  .seat-row .acts { display: flex; gap: 4px; }
+  .seat-row .acts .btn { width: auto; margin: 0; padding: 5px 8px; font-size: 12px; }
+  .sched-edit { margin-top: 8px; max-height: 40vh; overflow: auto; }
+  .sched-edit table { width: 100%; border-collapse: collapse; }
+  .sched-edit input { width: 100%; padding: 4px 6px; font-size: 14px; }
+  .sched-edit td { padding: 2px; }
+
+  .dialog { width: 440px; }
+  .dialog p { font-size: 17px; margin: 6px 0 18px; line-height: 1.4; }
+  .dialog .row { display: flex; gap: 10px; justify-content: flex-end; }
+  .dialog input { width: 100%; font-size: 18px; margin-bottom: 16px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 300;
+    background: rgba(18,23,29,0.96); border: 1px solid var(--gold); color: #fff; padding: 10px 18px; border-radius: 12px;
+    font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,0.6); display: none;
+  }
+  .toast.show { display: block; }
+  .conn { position: fixed; right: 12px; bottom: 8px; z-index: 70; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .conn.ok { color: #5fd38a; }
+  .conn.bad { color: #ff7b6b; }
+  #screen-setup .conn { bottom: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SCREEN 1: SETUP ===================== -->
+<section id="screen-setup" class="screen active">
+  <div class="setup-wrap">
+    <div class="setup-head">
+      <div>
+        <h1>♠ Poker Night <span>Setup</span></h1>
+        <div class="sub">Tablet Host · configure the game night, then open the table lobby</div>
+      </div>
+      <div class="head-actions">
+        <button class="btn ghost" id="btn-sound-setup">🔊 Sound: ON</button>
+        <button class="btn ghost" id="btn-resume" disabled>↻ Resume Saved Game</button>
+      </div>
+    </div>
+
+    <div class="setup-grid">
+      <div class="panel">
+        <h2>Game</h2>
+        <div class="field">
+          <label for="inp-name">Game Name</label>
+          <input type="text" id="inp-name" value="Friday Poker Night" maxlength="40">
+        </div>
+        <div class="field">
+          <label>Players / Seats (2–11)</label>
+          <div class="seat-picker" id="seat-picker"></div>
+        </div>
+        <div class="field">
+          <label>Blind Timer Interval</label>
+          <div class="stepper">
+            <button id="int-minus" aria-label="Decrease interval">−</button>
+            <div class="val" id="int-val">20 min</div>
+            <button id="int-plus" aria-label="Increase interval">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Card Dealing Sound &amp; Animation</label>
+          <div class="toggle">
+            <button class="switch on" id="deal-toggle" aria-label="Toggle dealing sound and animation"></button>
+            <span class="lbl" id="deal-toggle-lbl">ON</span>
+          </div>
+        </div>
+        <div class="hint" id="saved-hint"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Blind Schedule</h2>
+        <table class="blinds-table">
+          <thead><tr><th>Level</th><th>Small Blind</th><th></th><th>Big Blind</th><th></th></tr></thead>
+          <tbody id="blinds-body"></tbody>
+        </table>
+        <div class="blinds-foot">
+          <button class="btn small" id="btn-add-level">+ Add Level</button>
+          <button class="btn small" id="btn-reset-levels">Reset to Defaults</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-foot">
+      <button class="btn gold" id="btn-open-lobby">Open Table Lobby →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SCREEN 2: LOBBY ===================== -->
+<section id="screen-lobby" class="screen">
+  <div class="stage" id="lobby-stage">
+    <div class="table-oval" id="lobby-table"><div class="felt"><div class="felt-logo">POKER</div></div></div>
+    <div class="lobby-title"><div class="gname" id="lobby-gname">Friday Poker Night</div><div class="gsub" id="lobby-gsub"></div></div>
+    <div id="lobby-seats"></div>
+    <div class="center-stack" id="lobby-center">
+      <div class="draw-msg" id="draw-msg">Waiting for players to join from their phones…</div>
+      <div class="lobby-actions" id="lobby-actions"></div>
+    </div>
+  </div>
+  <div class="corner tl upright"><button class="btn ghost" id="btn-back-setup">← Back to Setup</button></div>
+  <div class="corner br"><button class="btn ghost" id="btn-lobby-host">⚙ Host Controls</button><button class="btn ghost sound-btn" id="btn-sound-lobby">🔊</button></div>
+</section>
+
+<!-- ===================== SCREEN 3: IN-HAND TABLE ===================== -->
+<section id="screen-game" class="screen">
+  <div class="stage" id="game-stage">
+    <div class="table-oval" id="game-table"><div class="felt"><div class="felt-logo">POKER</div></div></div>
+    <div id="game-seats"></div>
+    <div class="center-stack" id="game-center">
+      <div class="hand-label" id="hand-label">Hand 1</div>
+      <div class="timer-pill" id="timer-pill"></div>
+      <div class="board" id="board"></div>
+      <div class="street-actions" id="street-actions"></div>
+    </div>
+  </div>
+  <div class="corner tl"><button class="btn ghost pause-btn">⏸ Pause Timer</button></div>
+  <div class="corner br"><button class="btn ghost pause-btn">⏸ Pause Timer</button></div>
+  <div class="corner tr"><button class="btn ghost sound-btn">🔊</button><button class="btn ghost host-btn">⚙ Host Controls</button></div>
+  <div class="corner bl"><button class="btn ghost host-btn">⚙ Host Controls</button><button class="btn ghost sound-btn">🔊</button></div>
+</section>
+
+<!-- ===================== SCREEN 4: HOST CONTROLS ===================== -->
+<div class="overlay" id="admin-overlay">
+  <div class="modal" style="width: 1180px;">
+    <div class="modal-head">
+      <h2>⚙ Host &amp; Admin Controls</h2>
+      <button class="btn small" id="admin-close">✕ Close</button>
+    </div>
+    <div class="admin-grid">
+      <div class="admin-col">
+        <h3>Blind Timer</h3>
+        <div class="admin-status"><div class="sm" id="adm-level">Level 1 · 25 / 50</div><div class="big" id="adm-clock">20:00</div><div class="sm" id="adm-paused"></div></div>
+        <button class="btn" id="adm-pause">⏸ Pause Timer</button>
+        <div class="two"><button class="btn" id="adm-minus">−1 Min</button><button class="btn" id="adm-plus">+1 Min</button></div>
+        <div class="two"><button class="btn" id="adm-prev">⏮ Prev Level</button><button class="btn" id="adm-next">⏭ Next Level</button></div>
+        <button class="btn" id="adm-edit">✎ Edit Schedule</button>
+        <div class="sched-edit" id="adm-sched" style="display:none"></div>
+      </div>
+      <div class="admin-col">
+        <h3>Seats &amp; Players</h3>
+        <div id="adm-seats"></div>
+      </div>
+      <div class="admin-col">
+        <h3>Table &amp; Session</h3>
+        <button class="btn" id="adm-sound">🔊 Dealing Sound: ON</button>
+        <button class="btn" id="adm-misdeal">🃏 Misdeal / Redeal Hand</button>
+        <button class="btn" id="adm-lobby">↩ Back to Lobby</button>
+        <button class="btn danger" id="adm-end">■ End Game Night</button>
+        <div class="hint" id="adm-gameid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Generic confirm / prompt dialog -->
+<div class="overlay" id="dlg-overlay" style="z-index:260">
+  <div class="modal dialog">
+    <div class="modal-head"><h2 id="dlg-title">Confirm</h2></div>
+    <p id="dlg-text"></p>
+    <input type="text" id="dlg-input" style="display:none" maxlength="24">
+    <div class="row">
+      <button class="btn" id="dlg-cancel">Cancel</button>
+      <button class="btn gold" id="dlg-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="conn" id="conn">○ Connecting…</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Poker Night — Tablet Host
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCB5CreHuktIlodP90ksxNTv6oECA4YCeE",
+  authDomain: "azureweb-com.firebaseapp.com",
+  databaseURL: "https://azureweb-com-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "azureweb-com",
+  storageBucket: "azureweb-com.firebasestorage.app",
+  messagingSenderId: "1021219167128",
+  appId: "1:1021219167128:web:97fcdf1948a061ca77a9ed",
+  measurementId: "G-9E99TSNPW6"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+const LS_KEY = 'pokerHost.session.v1';
+const LS_PREFS = 'pokerHost.prefs.v1';
+const DAY_MS = 24 * 60 * 60 * 1000;
+const RANKS = ['2','3','4','5','6','7','8','9','10','jack','queen','king','ace'];
+const SUITS = ['clubs','diamonds','hearts','spades'];
+const SUIT_ORDER = { clubs: 0, diamonds: 1, hearts: 2, spades: 3 }; // ♠ > ♥ > ♦ > ♣
+const DEFAULT_BLINDS = [
+  { sb: 25, bb: 50 }, { sb: 50, bb: 100 }, { sb: 100, bb: 200 }, { sb: 200, bb: 400 },
+  { sb: 300, bb: 600 }, { sb: 400, bb: 800 }, { sb: 500, bb: 1000 }, { sb: 600, bb: 1200 },
+  { sb: 700, bb: 1400 }, { sb: 800, bb: 1600 }, { sb: 900, bb: 1800 }, { sb: 1000, bb: 2000 }
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+/* ---------------- Setup form state ---------------- */
+const setup = {
+  name: 'Friday Poker Night',
+  seatCount: 6,
+  blindIntervalMin: 20,
+  dealSoundEnabled: true,
+  blindSchedule: clone(DEFAULT_BLINDS)
+};
+let prefs = { soundEnabled: true };
+
+/* ---------------- Game state ---------------- */
+let G = null;            // full local game state
+let uiScreen = 'setup';  // setup | lobby | game
+let animating = false;
+let dealtSeats = {};     // seat -> number of hole cards shown during deal animation
+let dealAnimActive = false;
+let boardShownOverride = null; // board cards shown during burn/deal animation
+let fbReady = false;
+let actionRefs = [];
+let heartbeatTimer = null;
+
+/* ====================================================================
+   Utilities
+   ==================================================================== */
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+
+function confirmDialog(title, text, okLabel, danger) {
+  return new Promise((resolve) => {
+    $('dlg-title').textContent = title;
+    $('dlg-text').textContent = text;
+    $('dlg-input').style.display = 'none';
+    const ok = $('dlg-ok'); ok.textContent = okLabel || 'OK';
+    ok.className = 'btn ' + (danger ? 'danger' : 'gold');
+    $('dlg-overlay').classList.add('active');
+    const done = (v) => { $('dlg-overlay').classList.remove('active'); ok.onclick = null; $('dlg-cancel').onclick = null; resolve(v); };
+    ok.onclick = () => done(true);
+    $('dlg-cancel').onclick = () => done(false);
+  });
+}
+
+function promptDialog(title, text, value) {
+  return new Promise((resolve) => {
+    $('dlg-title').textContent = title;
+    $('dlg-text').textContent = text;
+    const inp = $('dlg-input'); inp.style.display = 'block'; inp.value = value || '';
+    const ok = $('dlg-ok'); ok.textContent = 'Save'; ok.className = 'btn gold';
+    $('dlg-overlay').classList.add('active');
+    setTimeout(() => inp.focus(), 50);
+    const done = (v) => { $('dlg-overlay').classList.remove('active'); ok.onclick = null; $('dlg-cancel').onclick = null; inp.onkeydown = null; resolve(v); };
+    ok.onclick = () => done(inp.value.trim());
+    $('dlg-cancel').onclick = () => done(null);
+    inp.onkeydown = (e) => { if (e.key === 'Enter') done(inp.value.trim()); };
+  });
+}
+
+function newGameId() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let r = '';
+  for (let i = 0; i < 4; i++) r += chars[Math.floor(Math.random() * chars.length)];
+  return 'game_' + Date.now() + '_' + r;
+}
+
+function freshDeck() {
+  const d = [];
+  for (const r of RANKS) for (const s of SUITS) d.push(r + '_of_' + s + '.png');
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
+}
+function cardInfo(file) {
+  const p = String(file).replace('.png', '').split('_of_');
+  const rank = RANKS.indexOf(p[0]);
+  return { rank, suit: p[1] };
+}
+function cardLabel(file) {
+  if (!file) return '';
+  const c = cardInfo(file);
+  const r = RANKS[c.rank];
+  const rs = r === '10' ? '10' : (r.length > 2 ? r[0].toUpperCase() : r);
+  return rs + ({ clubs: '♣', diamonds: '♦', hearts: '♥', spades: '♠' }[c.suit] || '');
+}
+const cardSrc = (file) => 'images/' + file;
+
+function fmtClock(sec) {
+  sec = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function fmtNum(n) { return Number(n).toLocaleString('en-US'); }
+
+/* ====================================================================
+   Sound (synthesized Web Audio)
+   ==================================================================== */
+const Sound = {
+  ctx: null,
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  },
+  flick() {
+    if (!prefs.soundEnabled || (G && G.config && G.config.dealSoundEnabled === false)) return;
+    const ctx = this.ensure(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.07);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600 + Math.random() * 800; bp.Q.value = 0.9;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    src.connect(bp).connect(g).connect(ctx.destination); src.start(t);
+    // soft "thup" of the card landing
+    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t + 0.02); o.frequency.exponentialRampToValueAtTime(90, t + 0.08);
+    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, t); g2.gain.setValueAtTime(0.18, t + 0.02); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    o.connect(g2).connect(ctx.destination); o.start(t); o.stop(t + 0.11);
+  },
+  chime() {
+    if (!prefs.soundEnabled) return;
+    const ctx = this.ensure(); if (!ctx) return;
+    const t0 = ctx.currentTime;
+    [880, 1174.66, 1567.98].forEach((f, i) => {
+      const t = t0 + i * 0.22;
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.95);
+    });
+  },
+  flip() {
+    if (!prefs.soundEnabled) return;
+    const ctx = this.ensure(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(780, t + 0.12);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.26);
+  }
+};
+document.addEventListener('pointerdown', () => Sound.ensure(), { once: false });
+
+/* ====================================================================
+   Wake Lock
+   ==================================================================== */
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (e) { /* unsupported or denied — ignore */ }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWakeLock(); });
+
+/* ====================================================================
+   Persistence
+   ==================================================================== */
+function saveLocal() {
+  if (!G) return;
+  G.updatedAt = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(G)); } catch (e) {}
+}
+function loadLocal() {
+  try { const s = localStorage.getItem(LS_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+}
+function clearLocal() { try { localStorage.removeItem(LS_KEY); } catch (e) {} }
+function savePrefs() { try { localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); } catch (e) {} }
+function loadPrefs() { try { const s = localStorage.getItem(LS_PREFS); if (s) prefs = Object.assign(prefs, JSON.parse(s)); } catch (e) {} }
+
+/* ====================================================================
+   Firebase helpers (all paths scoped by gameId)
+   ==================================================================== */
+const lobbyRef = (gid) => db.ref('poker/lobby/' + gid);
+const gameRef = (gid) => db.ref('poker/games/' + gid);
+const publicRef = (gid) => db.ref('poker/games/' + gid + '/public');
+const seatCardsRef = (gid, seat) => db.ref('poker/games/' + gid + '/seatCards/' + seat);
+const actionsRef = (gid) => db.ref('poker/games/' + gid + '/playerActions');
+
+function seatsTakenCount() {
+  if (!G) return 0;
+  return Object.values(G.seats).filter(s => s && s.status !== 'open').length;
+}
+function blindsLabel() {
+  const l = G.config.blindSchedule[0];
+  return l ? (l.sb + '/' + l.bb) : '';
+}
+
+function buildPublic() {
+  const sch = G.config.blindSchedule;
+  const li = Math.min(G.timer.levelIndex, sch.length - 1);
+  const cur = sch[li] || { sb: 0, bb: 0 };
+  const nxt = sch[Math.min(li + 1, sch.length - 1)] || cur;
+  const seats = {};
+  for (let n = 1; n <= G.config.seatCount; n++) {
+    const s = G.seats[n] || { seat: n, status: 'open' };
+    const h = G.hand;
+    const revealed = !!(h && h.revealedSeats && h.revealedSeats[n] && h.holeCards && h.holeCards[n]);
+    seats[n] = {
+      seat: n,
+      name: s.name || '',
+      status: s.status || 'open',
+      highCard: (G.draw && G.draw.cards && G.draw.cards[n]) ? G.draw.cards[n] : '',
+      revealedOnTable: revealed,
+      revealedCards: revealed ? h.holeCards[n] : null
+    };
+  }
+  const h = G.hand || {};
+  return {
+    gameId: G.gameId,
+    name: G.name,
+    status: G.status,
+    seatCount: G.config.seatCount,
+    handNumber: h.number || 0,
+    street: h.street || '',
+    dealerSeat: h.dealerSeat || 0,
+    sbSeat: h.sbSeat || 0,
+    bbSeat: h.bbSeat || 0,
+    blinds: {
+      levelIndex: li,
+      sb: cur.sb, bb: cur.bb,
+      secondsRemaining: Math.max(0, Math.round(currentSecondsRemaining())),
+      paused: !!G.timer.paused,
+      pendingNextLevel: !!G.timer.pendingNextLevel,
+      nextSb: nxt.sb, nextBb: nxt.bb,
+      endsAt: (!G.timer.paused && G.status === 'playing') ? (G.timer.endsAt || 0) : 0,
+      intervalMin: G.config.blindIntervalMin
+    },
+    seats,
+    updatedAt: Date.now()
+  };
+}
+
+let publishTimer = null;
+function publish(immediate) {
+  if (!G || !fbReady) return;
+  if (publishTimer) { clearTimeout(publishTimer); publishTimer = null; }
+  const run = () => {
+    if (!G) return;
+    const gid = G.gameId;
+    publicRef(gid).set(buildPublic()).catch(e => console.warn('publish failed', e));
+    const h = G.hand;
+    const upd = {};
+    for (let n = 1; n <= G.config.seatCount; n++) {
+      const cards = h && h.holeCards && h.holeCards[n];
+      upd[n] = cards ? { handNumber: h.number, cards: cards } : null;
+    }
+    db.ref('poker/games/' + gid + '/seatCards').update(upd).catch(e => console.warn('seatCards failed', e));
+  };
+  if (immediate) run(); else publishTimer = setTimeout(run, 120);
+}
+
+function writeLobbyHeartbeat() {
+  if (!G || !fbReady) return;
+  const now = Date.now();
+  lobbyRef(G.gameId).set({
+    gameId: G.gameId,
+    name: G.name,
+    seatCount: G.config.seatCount,
+    seatsTaken: seatsTakenCount(),
+    blindsLabel: blindsLabel(),
+    status: G.status,
+    updatedAt: now,
+    expiresAt: now + DAY_MS
+  }).catch(e => console.warn('heartbeat failed', e));
+}
+function startHeartbeat() {
+  stopHeartbeat();
+  writeLobbyHeartbeat();
+  heartbeatTimer = setInterval(writeLobbyHeartbeat, 30000);
+}
+function stopHeartbeat() { if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; } }
+
+async function pruneExpiredGames() {
+  if (!fbReady) return;
+  try {
+    const snap = await db.ref('poker/lobby').once('value');
+    const lobby = snap.val() || {};
+    const now = Date.now();
+    // Also clean up game nodes whose lobby entry is gone? No — only expired entries, never active ones.
+    for (const [gid, entry] of Object.entries(lobby)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const exp = Number(entry.expiresAt || 0);
+      if (exp && exp < now && (!G || gid !== G.gameId)) {
+        await db.ref('poker/lobby/' + gid).remove();
+        await db.ref('poker/games/' + gid).remove();
+        console.log('Pruned expired game', gid);
+      }
+    }
+    // Orphaned game nodes (lobby entry missing) that carry an expiresAt in public and are expired
+    const gsnap = await db.ref('poker/games').once('value');
+    const games = gsnap.val() || {};
+    for (const [gid, g] of Object.entries(games)) {
+      if (lobby[gid]) continue;
+      if (G && gid === G.gameId) continue;
+      const pub = g && g.public;
+      const upd = pub && Number(pub.updatedAt || 0);
+      if (upd && upd + DAY_MS < now) {
+        await db.ref('poker/games/' + gid).remove();
+        console.log('Pruned orphaned expired game', gid);
+      }
+    }
+  } catch (e) { console.warn('prune failed', e); }
+}
+
+/* ---------- player action inbox ---------- */
+function detachActions() {
+  actionRefs.forEach(r => r.off());
+  actionRefs = [];
+}
+function attachActions() {
+  detachActions();
+  if (!G || !fbReady) return;
+  const gid = G.gameId;
+  ['claimSeat', 'updateName', 'leaveSeat', 'revealCards'].forEach(kind => {
+    const ref = actionsRef(gid).child(kind);
+    const handler = (snap) => {
+      if (!G || G.gameId !== gid) return;
+      const seat = parseInt(snap.key, 10);
+      const payload = snap.val() || {};
+      handleAction(kind, seat, payload);
+      snap.ref.remove().catch(() => {});
+    };
+    ref.on('child_added', handler);
+    actionRefs.push({ off: () => ref.off('child_added', handler) });
+  });
+}
+
+function cleanName(n) {
+  return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+}
+
+function handleAction(kind, seat, p) {
+  if (!G) return;
+  if (!(seat >= 1 && seat <= G.config.seatCount)) return;
+  const s = G.seats[seat] || (G.seats[seat] = { seat, name: '', uid: '', status: 'open' });
+  const uid = String(p.uid || '');
+  if (!uid) return;
+
+  if (kind === 'claimSeat') {
+    const name = cleanName(p.name) || ('Player ' + seat);
+    // If this uid already sits elsewhere, ignore (must switch via leave first) — unless that seat is this one
+    const other = Object.values(G.seats).find(x => x && x.uid === uid && x.status !== 'open' && x.seat !== seat);
+    if (s.status !== 'open') {
+      if (s.uid === uid) { s.name = name; commit('Seat ' + seat + ' reconnected'); }
+      return; // taken by someone else → reject
+    }
+    if (other) {
+      // move player: free old seat
+      other.status = 'open'; other.name = ''; other.uid = '';
+    }
+    s.name = name; s.uid = uid;
+    s.status = (G.status === 'playing') ? 'out' : 'active'; // late joiners wait as sitting-out until host reinstates
+    commit(name + ' joined Seat ' + seat);
+  } else if (kind === 'updateName') {
+    if (s.uid !== uid) return;
+    const name = cleanName(p.name);
+    if (!name) return;
+    s.name = name;
+    commit();
+  } else if (kind === 'leaveSeat') {
+    if (s.uid !== uid) return;
+    const nm = s.name;
+    if (G.status === 'playing' && (s.status === 'active' || s.status === 'eliminating')) {
+      s.status = 'eliminating'; s.uid = ''; // keep seat visible until hand ends, then out
+      s.leftGame = true;
+    } else {
+      s.status = 'open'; s.name = ''; s.uid = '';
+    }
+    commit(nm + ' left Seat ' + seat);
+  } else if (kind === 'revealCards') {
+    if (s.uid !== uid) return;
+    const h = G.hand;
+    if (!h || G.status !== 'playing') return;
+    if (Number(p.handNumber) !== Number(h.number)) return;
+    if (!h.holeCards || !h.holeCards[seat]) return;
+    h.revealedSeats = h.revealedSeats || {};
+    if (!h.revealedSeats[seat]) {
+      h.revealedSeats[seat] = true;
+      Sound.flip();
+      commit((s.name || ('Seat ' + seat)) + ' showed their cards');
+    }
+  }
+}
+
+function commit(msg) {
+  saveLocal();
+  publish();
+  writeLobbyHeartbeat();
+  render();
+  if (msg) toast(msg);
+}
+
+/* ====================================================================
+   Game logic
+   ==================================================================== */
+function seatList() {
+  const arr = [];
+  for (let n = 1; n <= G.config.seatCount; n++) arr.push(G.seats[n] || { seat: n, status: 'open' });
+  return arr;
+}
+function seatedSeats() { return seatList().filter(s => s.status !== 'open' && s.name); }
+function inHandStatus(s) { return s.status === 'active' || s.status === 'eliminating'; }
+
+// next seat clockwise after `from` (seat numbers increase clockwise) satisfying predicate
+function nextSeatWhere(from, pred, includeFrom) {
+  const N = G.config.seatCount;
+  for (let i = includeFrom ? 0 : 1; i <= N; i++) {
+    const n = ((from - 1 + i) % N) + 1;
+    const s = G.seats[n];
+    if (s && pred(s)) return n;
+  }
+  return 0;
+}
+
+function computeBlinds() {
+  const h = G.hand;
+  const active = seatList().filter(s => s.status === 'active');
+  const d = h.dealerSeat;
+  if (active.length === 2) {
+    h.sbSeat = d; // heads-up: dealer is small blind
+    h.bbSeat = nextSeatWhere(d, s => s.status === 'active', false);
+  } else {
+    h.sbSeat = nextSeatWhere(d, s => s.status === 'active', false);
+    h.bbSeat = nextSeatWhere(h.sbSeat, s => s.status === 'active', false);
+  }
+}
+
+function dealOrder(dealerSeat) {
+  // clockwise starting left of dealer, only seats that are in the hand (active or eliminating)
+  const N = G.config.seatCount;
+  const order = [];
+  for (let i = 1; i <= N; i++) {
+    const n = ((dealerSeat - 1 + i) % N) + 1;
+    const s = G.seats[n];
+    if (s && inHandStatus(s)) order.push(n);
+  }
+  return order;
+}
+
+function dealNewHandCards() {
+  const h = G.hand;
+  const deck = freshDeck();
+  h.deck = deck;
+  h.holeCards = {};
+  h.burns = [];
+  h.board = [];
+  h.revealedSeats = {};
+  const order = dealOrder(h.dealerSeat);
+  let idx = 0;
+  for (let round = 0; round < 2; round++) {
+    for (const n of order) {
+      if (!h.holeCards[n]) h.holeCards[n] = [];
+      h.holeCards[n][round] = deck[idx++];
+    }
+  }
+  h.burns.push(deck[idx++]);
+  for (let i = 0; i < 3; i++) h.board.push(deck[idx++]);
+  h.burns.push(deck[idx++]);
+  h.board.push(deck[idx++]);
+  h.burns.push(deck[idx++]);
+  h.board.push(deck[idx++]);
+  h.nextIdx = idx;
+  h.visibleBoardCount = 0;
+  h.street = 'preflop';
+  h.dealOrder = order;
+}
+
+function applyPendingLevel() {
+  if (G.timer.pendingNextLevel) {
+    const sch = G.config.blindSchedule;
+    if (G.timer.levelIndex < sch.length - 1) G.timer.levelIndex++;
+    G.timer.pendingNextLevel = false;
+    G.timer.secondsRemaining = G.config.blindIntervalMin * 60;
+    G.timer.endsAt = Date.now() + G.timer.secondsRemaining * 1000;
+    G.timer.expiredHandled = false;
+  }
+}
+
+function startHand(first) {
+  if (animating) return;
+  // finalize eliminations / leavers
+  seatList().forEach(s => {
+    if (s.status === 'eliminating') { s.status = 'out'; }
+    if (s.leftGame) { s.status = 'open'; s.name = ''; s.uid = ''; delete s.leftGame; }
+  });
+  const active = seatList().filter(s => s.status === 'active');
+  if (active.length < 2) { toast('Need at least 2 active players'); render(); return; }
+
+  if (first || !G.hand) {
+    G.hand = { number: 1, dealerSeat: G.firstDealerSeat || active[0].seat };
+    if (!active.find(s => s.seat === G.hand.dealerSeat)) G.hand.dealerSeat = active[0].seat;
+  } else {
+    G.hand.number = (G.hand.number || 0) + 1;
+    const nd = nextSeatWhere(G.hand.dealerSeat, s => s.status === 'active', false);
+    G.hand.dealerSeat = nd;
+  }
+  applyPendingLevel();
+  computeBlinds();
+  dealNewHandCards();
+  G.status = 'playing';
+  if (!G.timerStarted) { // the blind clock starts running with Hand 1
+    G.timerStarted = true;
+    G.timer.paused = false;
+    G.timer.secondsRemaining = G.config.blindIntervalMin * 60;
+    G.timer.endsAt = Date.now() + G.timer.secondsRemaining * 1000;
+  } else if (!G.timer.paused && !G.timer.endsAt) {
+    G.timer.endsAt = Date.now() + G.timer.secondsRemaining * 1000;
+  }
+  saveLocal();
+  publish(true);
+  writeLobbyHeartbeat();
+  showScreen('game');
+  runDealAnimation();
+}
+
+function redealHand() {
+  if (!G.hand || animating) return;
+  dealNewHandCards(); // keeps dealerSeat / sbSeat / bbSeat and hand number
+  saveLocal(); publish(true); render();
+  runDealAnimation();
+}
+
+function burnAndDeal(street) {
+  if (animating || !G.hand) return;
+  const h = G.hand;
+  let target = 0;
+  if (street === 'flop' && h.street === 'preflop') target = 3;
+  else if (street === 'turn' && h.street === 'flop') target = 4;
+  else if (street === 'river' && h.street === 'turn') target = 5;
+  if (!target) return;
+  h.street = street;
+  h.visibleBoardCount = target;
+  saveLocal(); publish(true);
+  runBoardAnimation(target);
+}
+
+/* ---------- High-card draw ---------- */
+function runHighCardDraw() {
+  const seated = seatedSeats().filter(s => s.status !== 'out' || G.status !== 'playing');
+  if (seated.length < 2) { toast('Need at least 2 seated players'); return; }
+  const deck = freshDeck();
+  const cards = {};
+  seated.forEach((s, i) => { cards[s.seat] = deck[i]; });
+  let best = null;
+  seated.forEach(s => {
+    const c = cardInfo(cards[s.seat]);
+    if (!best) { best = s.seat; return; }
+    const b = cardInfo(cards[best]);
+    if (c.rank > b.rank || (c.rank === b.rank && SUIT_ORDER[c.suit] > SUIT_ORDER[b.suit])) best = s.seat;
+  });
+  G.draw = { cards, winnerSeat: best, at: Date.now() };
+  G.firstDealerSeat = best;
+  G.status = 'draw';
+  Sound.flick();
+  commit();
+}
+
+/* ====================================================================
+   Timer
+   ==================================================================== */
+function currentSecondsRemaining() {
+  if (!G) return 0;
+  const t = G.timer;
+  if (t.paused || G.status !== 'playing') return t.secondsRemaining;
+  return Math.max(0, (t.endsAt - Date.now()) / 1000);
+}
+function syncTimerFromClock() {
+  if (!G) return;
+  const t = G.timer;
+  if (!t.paused && G.status === 'playing') t.secondsRemaining = Math.max(0, (t.endsAt - Date.now()) / 1000);
+}
+function setPaused(p) {
+  if (!G) return;
+  const t = G.timer;
+  if (p === t.paused) return;
+  if (p) { syncTimerFromClock(); t.paused = true; }
+  else { t.paused = false; t.endsAt = Date.now() + t.secondsRemaining * 1000; }
+  saveLocal(); publish(true); render();
+}
+function togglePause() { if (G) setPaused(!G.timer.paused); }
+function adjustTimer(deltaSec) {
+  if (!G) return;
+  const t = G.timer;
+  syncTimerFromClock();
+  t.secondsRemaining = Math.max(0, t.secondsRemaining + deltaSec);
+  if (!t.paused) t.endsAt = Date.now() + t.secondsRemaining * 1000;
+  if (t.secondsRemaining > 0 && t.pendingNextLevel && t.expiredHandled) { /* stays pending until next hand */ }
+  saveLocal(); publish(true); render();
+}
+function jumpLevel(dir) {
+  if (!G) return;
+  const sch = G.config.blindSchedule;
+  G.timer.levelIndex = Math.max(0, Math.min(sch.length - 1, G.timer.levelIndex + dir));
+  G.timer.pendingNextLevel = false;
+  G.timer.expiredHandled = false;
+  G.timer.secondsRemaining = G.config.blindIntervalMin * 60;
+  G.timer.endsAt = Date.now() + G.timer.secondsRemaining * 1000;
+  saveLocal(); publish(true); render();
+}
+let lastShownSec = -1;
+let lastPublishSec = 0;
+function timerLoop() {
+  if (!G || G.status !== 'playing') { requestAnimationFrame(() => setTimeout(timerLoop, 250)); return; }
+  const t = G.timer;
+  const rem = currentSecondsRemaining();
+  if (rem <= 0 && !t.paused && !t.expiredHandled) {
+    t.expiredHandled = true;
+    t.secondsRemaining = 0;
+    const sch = G.config.blindSchedule;
+    if (t.levelIndex < sch.length - 1) t.pendingNextLevel = true;
+    Sound.chime();
+    saveLocal(); publish(true);
+  }
+  const shown = Math.ceil(rem);
+  if (shown !== lastShownSec) {
+    lastShownSec = shown;
+    updateTimerDisplays();
+    if (Date.now() - lastPublishSec > 15000) { lastPublishSec = Date.now(); publish(true); }
+  }
+  setTimeout(timerLoop, 250);
+}
+
+/* ====================================================================
+   Rendering
+   ==================================================================== */
+function showScreen(name) {
+  uiScreen = name;
+  ['setup', 'lobby', 'game'].forEach(s => $('screen-' + s).classList.toggle('active', s === name));
+  if (G) { G.uiScreen = name; saveLocal(); }
+  render();
+}
+
+function render() {
+  updateSoundButtons();
+  if (uiScreen === 'setup') renderSetup();
+  else if (uiScreen === 'lobby') renderLobby();
+  else if (uiScreen === 'game') renderGame();
+  if ($('admin-overlay').classList.contains('active')) renderAdmin();
+}
+
+/* ---------- Setup ---------- */
+function renderSetup() {
+  const picker = $('seat-picker');
+  picker.innerHTML = '';
+  for (let n = 2; n <= 11; n++) {
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.className = n === setup.seatCount ? 'sel' : '';
+    b.onclick = () => { setup.seatCount = n; renderSetup(); };
+    picker.appendChild(b);
+  }
+  $('int-val').textContent = setup.blindIntervalMin + ' min';
+  $('deal-toggle').classList.toggle('on', setup.dealSoundEnabled);
+  $('deal-toggle-lbl').textContent = setup.dealSoundEnabled ? 'ON' : 'OFF';
+  const body = $('blinds-body');
+  body.innerHTML = '';
+  setup.blindSchedule.forEach((lvl, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td class="lvl">' + (i + 1) + '</td>' +
+      '<td><input type="number" min="1" inputmode="numeric" value="' + lvl.sb + '" data-i="' + i + '" data-k="sb"></td>' +
+      '<td class="slash">/</td>' +
+      '<td><input type="number" min="1" inputmode="numeric" value="' + lvl.bb + '" data-i="' + i + '" data-k="bb"></td>' +
+      '<td class="blinds-actions"><button class="btn small" data-del="' + i + '" title="Delete level">🗑</button></td>';
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => {
+      const i = +inp.dataset.i, k = inp.dataset.k;
+      const v = Math.max(1, Math.round(Number(inp.value) || 1));
+      setup.blindSchedule[i][k] = v; inp.value = v;
+    };
+  });
+  body.querySelectorAll('[data-del]').forEach(btn => {
+    btn.onclick = () => {
+      if (setup.blindSchedule.length <= 1) { toast('Keep at least one level'); return; }
+      setup.blindSchedule.splice(+btn.dataset.del, 1); renderSetup();
+    };
+  });
+  const saved = loadLocal();
+  $('btn-resume').disabled = !saved;
+  $('saved-hint').textContent = saved ? ('Saved game: "' + saved.name + '" · ' + (saved.status === 'playing' ? 'Hand ' + (saved.hand ? saved.hand.number : 1) : 'Lobby') + ' · use Resume Saved Game to continue it.') : '';
+}
+
+/* ---------- Seat geometry ---------- */
+function layoutTable(tableEl, stageEl, seatCount) {
+  const W = stageEl.clientWidth || window.innerWidth;
+  const H = stageEl.clientHeight || window.innerHeight;
+  const tw = Math.min(W * 0.70, 1180);
+  const th = Math.min(H * 0.66, 640);
+  tableEl.style.width = tw + 'px';
+  tableEl.style.height = th + 'px';
+  return { W, H, tw, th, cx: W / 2, cy: H / 2 };
+}
+
+function seatPosition(geo, i, N) {
+  // Seat 1 at bottom centre; numbering increases clockwise (bottom → left → top → right)
+  const theta = (i / N) * Math.PI * 2; // 0 = bottom, clockwise
+  const a = geo.tw / 2, b = geo.th / 2;
+  const x = geo.cx - a * Math.sin(theta);
+  const y = geo.cy + b * Math.cos(theta);
+  const nx = -Math.sin(theta) / a, ny = Math.cos(theta) / b;
+  const rot = -Math.atan2(nx, ny) * 180 / Math.PI; // left seats +90°, top 180°, right −90°, bottom 0° // outward normal angle; 0 bottom, +90 left, 180 top, -90 right
+  return { x, y, rot, theta };
+}
+
+function seatSize(N, geo) {
+  const scale = Math.max(0.62, Math.min(1, geo.th / 560));
+  const base = N <= 6 ? 1 : N <= 8 ? 0.9 : 0.8;
+  return { s: base * scale };
+}
+
+function buildSeatEl(n, geo, i, N, mode) {
+  const s = G.seats[n] || { seat: n, status: 'open' };
+  const pos = seatPosition(geo, i, N);
+  const { s: sc } = seatSize(N, geo);
+  const el = document.createElement('div');
+  const open = s.status === 'open' || !s.name;
+  el.className = 'seat ' + (open ? 'open' : s.status);
+  el.dataset.seat = n;
+  const w = Math.round(150 * sc);
+  el.style.width = w + 'px';
+  el.style.left = pos.x + 'px';
+  el.style.top = pos.y + 'px';
+  el.style.transform = 'translate(-50%, -50%) rotate(' + pos.rot.toFixed(1) + 'deg)';
+  const nameSize = Math.round(16 * sc);
+  const cardW = Math.round(44 * sc);
+
+  let html = '<div class="seat-box">';
+  const h = G.hand;
+  const isPlaying = mode === 'game' && h;
+  // badges
+  let badges = '';
+  if (isPlaying && !open) {
+    if (h.dealerSeat === n) badges += '<span class="badge d">D</span>';
+    if (h.sbSeat === n) badges += '<span class="badge sb">SB</span>';
+    if (h.bbSeat === n) badges += '<span class="badge bb">BB</span>';
+    if (s.status === 'out' || s.status === 'eliminating') badges += '<span class="badge out">OUT</span>';
+  }
+  if (badges) html += '<div class="badges">' + badges + '</div>';
+  if (mode === 'lobby' && G.draw && G.draw.winnerSeat === n) {
+    html += '<span class="badge fd">FIRST DEALER</span>';
+    el.classList.add('winner');
+  }
+  html += '<div class="seat-head"><span class="seat-num">Seat ' + n + '</span>' +
+    '<span class="seat-name" style="font-size:' + nameSize + 'px">' + (open ? 'Open' : esc(s.name)) + '</span></div>';
+
+  if (mode === 'game') {
+    const cards = h && h.holeCards && h.holeCards[n];
+    if (!open && cards && inHandStatus(s)) {
+      const revealed = !!(h.revealedSeats && h.revealedSeats[n]);
+      if (revealed) el.classList.add('revealed');
+      let shown = 2;
+      if (dealAnimActive) shown = dealtSeats[n] || 0;
+      html += '<div class="seat-cards' + (shown === 0 ? ' hidden-cards' : '') + '">';
+      for (let c = 0; c < 2; c++) {
+        const face = revealed ? cardSrc(cards[c]) : 'images/back.png';
+        html += '<img src="' + face + '" alt="" style="width:' + cardW + 'px;' + (c >= shown ? 'visibility:hidden;' : '') + '" draggable="false">';
+      }
+      html += '</div>';
+    } else if (!open) {
+      html += '<div class="seat-cards" style="height:' + Math.round(cardW * 1.4) + 'px"></div>';
+    }
+  } else if (mode === 'lobby') {
+    if (!open && G.draw && G.draw.cards && G.draw.cards[n]) {
+      html += '<div class="highcard"><img src="' + cardSrc(G.draw.cards[n]) + '" alt="' + esc(cardLabel(G.draw.cards[n])) + '" style="width:' + Math.round(cardW * 1.25) + 'px" draggable="false"></div>';
+    }
+  }
+  if (mode === 'game' && !open && s.status === 'active') {
+    html += '<button class="elim-btn" data-elim="' + n + '" title="Eliminate ' + esc(s.name) + '">×</button>';
+  }
+  html += '</div>';
+  el.innerHTML = html;
+  return el;
+}
+
+/* ---------- Lobby ---------- */
+function renderLobby() {
+  if (!G) return;
+  const N = G.config.seatCount;
+  const geo = layoutTable($('lobby-table'), $('lobby-stage'), N);
+  const wrap = $('lobby-seats');
+  wrap.innerHTML = '';
+  for (let i = 0; i < N; i++) wrap.appendChild(buildSeatEl(i + 1, geo, i, N, 'lobby'));
+  $('lobby-gname').textContent = G.name;
+  const taken = seatsTakenCount();
+  $('lobby-gsub').textContent = taken + ' / ' + N + ' seats claimed · Game ID ' + G.gameId;
+
+  const msg = $('draw-msg');
+  const acts = $('lobby-actions');
+  acts.innerHTML = '';
+  if (G.draw && G.draw.winnerSeat) {
+    const w = G.seats[G.draw.winnerSeat];
+    msg.textContent = '🎴 ' + (w ? w.name : 'Seat ' + G.draw.winnerSeat) + ' drew ' + cardLabel(G.draw.cards[G.draw.winnerSeat]) + ' — FIRST DEALER (Seat ' + G.draw.winnerSeat + ')';
+    const start = document.createElement('button');
+    start.className = 'btn gold'; start.textContent = G.hand && G.hand.number ? 'Start Next Hand' : 'Start Hand 1';
+    start.onclick = () => {
+      if (G.hand && G.hand.number) { showScreen('game'); }
+      else startHand(true);
+    };
+    const redraw = document.createElement('button');
+    redraw.className = 'btn'; redraw.textContent = 'Redraw';
+    redraw.onclick = runHighCardDraw;
+    if (G.hand && G.hand.number) { start.textContent = 'Return to Table'; acts.appendChild(start); }
+    else { acts.appendChild(start); acts.appendChild(redraw); }
+  } else {
+    msg.textContent = taken < 2 ? 'Waiting for players to join from their phones… (' + taken + ' / ' + N + ')' : taken + ' players seated — ready for the high-card draw';
+    const draw = document.createElement('button');
+    draw.className = 'btn gold'; draw.textContent = 'Draw High Card for Dealer';
+    draw.disabled = taken < 2;
+    draw.onclick = runHighCardDraw;
+    acts.appendChild(draw);
+    if (G.hand && G.hand.number) {
+      const back = document.createElement('button');
+      back.className = 'btn'; back.textContent = 'Return to Table';
+      back.onclick = () => showScreen('game');
+      acts.appendChild(back);
+    }
+  }
+}
+
+/* ---------- Game ---------- */
+function renderGame() {
+  if (!G || !G.hand) return;
+  const N = G.config.seatCount;
+  const geo = layoutTable($('game-table'), $('game-stage'), N);
+  const wrap = $('game-seats');
+  wrap.innerHTML = '';
+  for (let i = 0; i < N; i++) wrap.appendChild(buildSeatEl(i + 1, geo, i, N, 'game'));
+  wrap.querySelectorAll('[data-elim]').forEach(b => {
+    b.onclick = async (e) => {
+      e.stopPropagation();
+      const n = +b.dataset.elim;
+      const s = G.seats[n];
+      const ok = await confirmDialog('Eliminate player?', (s.name || 'Seat ' + n) + ' will be marked OUT and finishes this hand, then is skipped from the next hand.', 'Eliminate', true);
+      if (!ok) return;
+      eliminateSeat(n);
+    };
+  });
+  const h = G.hand;
+  $('hand-label').textContent = G.name + ' · Hand ' + h.number + (h.street && h.street !== 'preflop' ? ' · ' + h.street.toUpperCase() : '');
+  renderBoard(geo);
+  renderStreetActions();
+  updateTimerDisplays();
+  updatePauseButtons();
+}
+
+function renderBoard(geo) {
+  const h = G.hand;
+  const board = $('board');
+  board.innerHTML = '';
+  const cw = Math.round(Math.max(44, Math.min(76, geo.th * 0.13)));
+  const visible = boardShownOverride != null ? boardShownOverride : (h.visibleBoardCount || 0);
+  for (let i = 0; i < 5; i++) {
+    if (i === 3 || i === 4) { const g = document.createElement('div'); g.className = 'gap'; board.appendChild(g); }
+    if (i < visible && h.board[i]) {
+      const img = document.createElement('img');
+      img.src = cardSrc(h.board[i]); img.style.width = cw + 'px'; img.draggable = false;
+      img.alt = cardLabel(h.board[i]);
+      board.appendChild(img);
+    } else {
+      const slot = document.createElement('div');
+      slot.className = 'slot'; slot.style.width = cw + 'px'; slot.style.height = Math.round(cw * 1.4) + 'px';
+      board.appendChild(slot);
+    }
+  }
+  const burnsShown = visible >= 5 ? 3 : visible >= 4 ? 2 : visible >= 3 ? 1 : 0;
+  if (burnsShown > 0) {
+    const bp = document.createElement('div');
+    bp.className = 'burn-pile';
+    for (let i = 0; i < burnsShown; i++) { const im = document.createElement('img'); im.src = 'images/back.png'; bp.appendChild(im); }
+    board.appendChild(bp);
+  }
+}
+
+function renderStreetActions() {
+  const h = G.hand;
+  const box = $('street-actions');
+  box.innerHTML = '';
+  const mk = (label, cls, fn, disabled) => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + cls; b.textContent = label; b.disabled = !!disabled || animating;
+    b.onclick = fn; box.appendChild(b); return b;
+  };
+  if (h.street === 'preflop') mk('Burn & Deal Flop', 'gold', () => burnAndDeal('flop'));
+  else if (h.street === 'flop') mk('Burn & Deal Turn', 'gold', () => burnAndDeal('turn'));
+  else if (h.street === 'turn') mk('Burn & Deal River', 'gold', () => burnAndDeal('river'));
+  if (h.street !== 'river') {
+    mk('New Hand', h.street === 'preflop' ? '' : 'gold', () => startHand(false));
+  } else {
+    mk('New Hand', 'gold', () => startHand(false));
+  }
+}
+
+function updateTimerDisplays() {
+  if (!G) return;
+  const sch = G.config.blindSchedule;
+  const li = Math.min(G.timer.levelIndex, sch.length - 1);
+  const cur = sch[li];
+  const nxt = sch[Math.min(li + 1, sch.length - 1)];
+  const rem = currentSecondsRemaining();
+  const pill = $('timer-pill');
+  if (pill) {
+    let html = '<span class="blinds">BLINDS ' + fmtNum(cur.sb) + ' / ' + fmtNum(cur.bb) + '</span>' +
+      '<span class="lvl">LVL ' + (li + 1) + '</span><span class="sep">|</span>' +
+      '<span class="clock">' + fmtClock(rem) + '</span>';
+    if (G.timer.paused) html += '<span class="paused-tag">PAUSED</span>';
+    if (G.timer.pendingNextLevel) html += '<span class="next-hand-tag">Next hand: ' + fmtNum(nxt.sb) + '/' + fmtNum(nxt.bb) + '</span>';
+    pill.innerHTML = html;
+    pill.classList.toggle('paused', !!G.timer.paused);
+  }
+  if ($('adm-clock')) {
+    $('adm-level').textContent = 'Level ' + (li + 1) + ' · ' + fmtNum(cur.sb) + ' / ' + fmtNum(cur.bb) + (G.timer.pendingNextLevel ? ' · next hand: ' + fmtNum(nxt.sb) + '/' + fmtNum(nxt.bb) : '');
+    $('adm-clock').textContent = fmtClock(rem);
+    $('adm-paused').textContent = G.timer.paused ? 'PAUSED' : (G.status === 'playing' ? 'Running' : 'Not started');
+    $('adm-pause').textContent = G.timer.paused ? '▶ Resume Timer' : '⏸ Pause Timer';
+  }
+}
+
+function updatePauseButtons() {
+  const paused = G && G.timer.paused;
+  document.querySelectorAll('.pause-btn').forEach(b => {
+    b.textContent = paused ? '▶ Resume Timer' : '⏸ Pause Timer';
+    b.classList.toggle('is-paused', !!paused);
+  });
+}
+function updateSoundButtons() {
+  const on = prefs.soundEnabled;
+  document.querySelectorAll('.sound-btn').forEach(b => { b.textContent = on ? '🔊' : '🔇'; b.title = 'Sound: ' + (on ? 'ON' : 'OFF'); });
+  $('btn-sound-setup').textContent = (on ? '🔊' : '🔇') + ' Sound: ' + (on ? 'ON' : 'OFF');
+  if ($('adm-sound') && G) $('adm-sound').textContent = '🔊 Dealing Sound: ' + (G.config.dealSoundEnabled ? 'ON' : 'OFF');
+}
+function toggleSound() { prefs.soundEnabled = !prefs.soundEnabled; savePrefs(); render(); }
+
+/* ====================================================================
+   Animations
+   ==================================================================== */
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function flyCard(fromRect, toEl, rot, faceSrc, duration) {
+  return new Promise((resolve) => {
+    const img = document.createElement('img');
+    img.className = 'fly-card';
+    img.src = faceSrc || 'images/back.png';
+    const target = toEl.getBoundingClientRect();
+    img.style.width = target.width + 'px';
+    img.style.left = fromRect.left + 'px';
+    img.style.top = fromRect.top + 'px';
+    img.style.transform = 'translate(0,0) rotate(0deg) scale(0.9)';
+    document.body.appendChild(img);
+    const dx = (target.left + target.width / 2) - (fromRect.left + target.width / 2);
+    const dy = (target.top + target.height / 2) - (fromRect.top + target.height / 2);
+    img.style.transitionDuration = duration + 'ms';
+    requestAnimationFrame(() => {
+      img.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg) scale(1)';
+    });
+    setTimeout(() => { img.remove(); resolve(); }, duration + 20);
+  });
+}
+
+function deckRect() {
+  const felt = (uiScreen === 'game' ? $('game-table') : $('lobby-table')).getBoundingClientRect();
+  return { left: felt.left + felt.width / 2 - 22, top: felt.top + felt.height / 2 - 30 };
+}
+
+async function runDealAnimation() {
+  const h = G.hand;
+  const animated = G.config.dealSoundEnabled !== false;
+  if (!animated) { dealAnimActive = false; render(); return; }
+  animating = true;
+  dealAnimActive = true;
+  dealtSeats = {};
+  render();
+  const order = h.dealOrder || dealOrder(h.dealerSeat);
+  const N = G.config.seatCount;
+  try {
+    for (let round = 0; round < 2; round++) {
+      for (const n of order) {
+        if (!G.hand || G.hand !== h) return;
+        const seatEl = $('game-seats').querySelector('.seat[data-seat="' + n + '"]');
+        const imgs = seatEl ? seatEl.querySelectorAll('.seat-cards img') : [];
+        const targetImg = imgs[round] || imgs[0];
+        const rot = seatPosition({ tw: 1, th: 1, cx: 0, cy: 0 }, n - 1, N).rot;
+        Sound.flick();
+        if (targetImg) {
+          const r = targetImg.getBoundingClientRect();
+          await flyCard(deckRect(), { getBoundingClientRect: () => r }, rot, 'images/back.png', 260);
+        } else {
+          await sleep(200);
+        }
+        dealtSeats[n] = round + 1;
+        // reveal the landed card without full re-render (keep targets stable)
+        if (targetImg) targetImg.style.visibility = 'visible';
+        const cardsBox = seatEl ? seatEl.querySelector('.seat-cards') : null;
+        if (cardsBox) cardsBox.classList.remove('hidden-cards');
+        await sleep(90);
+      }
+    }
+  } finally {
+    animating = false;
+    dealAnimActive = false;
+    render();
+  }
+}
+
+async function runBoardAnimation(target) {
+  const h = G.hand;
+  const animated = G.config.dealSoundEnabled !== false;
+  const start = target === 3 ? 0 : target - 1;
+  if (!animated) { boardShownOverride = null; render(); return; }
+  animating = true;
+  boardShownOverride = start;
+  render();
+  try {
+    // burn card
+    Sound.flick();
+    await sleep(260);
+    for (let i = start; i < target; i++) {
+      const slots = $('board').querySelectorAll('.slot');
+      const slot = slots[0];
+      Sound.flick();
+      if (slot) {
+        const r = slot.getBoundingClientRect();
+        await flyCard(deckRect(), { getBoundingClientRect: () => r }, 0, cardSrc(h.board[i]), 280);
+      } else await sleep(220);
+      boardShownOverride = i + 1;
+      render();
+      await sleep(110);
+    }
+  } finally {
+    animating = false;
+    boardShownOverride = null;
+    render();
+  }
+}
+
+/* ====================================================================
+   Admin actions
+   ==================================================================== */
+function eliminateSeat(n) {
+  const s = G.seats[n];
+  if (!s || s.status !== 'active') return;
+  s.status = G.status === 'playing' ? 'eliminating' : 'out';
+  commit((s.name || 'Seat ' + n) + ' eliminated');
+}
+function reinstateSeat(n) {
+  const s = G.seats[n];
+  if (!s) return;
+  if (s.status === 'eliminating' || s.status === 'out') {
+    s.status = 'active';
+    delete s.leftGame;
+    commit((s.name || 'Seat ' + n) + ' reinstated');
+  }
+}
+async function freeSeat(n) {
+  const s = G.seats[n];
+  if (!s || s.status === 'open') return;
+  const ok = await confirmDialog('Free Seat ' + n + '?', 'Remove ' + (s.name || 'this player') + ' from Seat ' + n + '? Their phone will return to the lobby.', 'Free Seat', true);
+  if (!ok) return;
+  const nm = s.name;
+  s.status = 'open'; s.name = ''; s.uid = ''; delete s.leftGame;
+  if (G.hand && G.hand.holeCards) { delete G.hand.holeCards[n]; if (G.hand.revealedSeats) delete G.hand.revealedSeats[n]; }
+  if (G.draw && G.draw.cards) { delete G.draw.cards[n]; if (G.draw.winnerSeat === n) { G.draw = null; G.firstDealerSeat = 0; if (G.status === 'draw') G.status = 'lobby'; } }
+  commit('Seat ' + n + ' freed (' + nm + ')');
+}
+function setDealer(n) {
+  const s = G.seats[n];
+  if (!s || s.status !== 'active') { toast('Dealer must be an active player'); return; }
+  if (G.status === 'playing' && G.hand) {
+    G.hand.dealerSeat = n;
+    computeBlinds();
+  } else {
+    G.firstDealerSeat = n;
+    if (G.draw) G.draw.winnerSeat = n;
+  }
+  commit('Dealer set to ' + (s.name || 'Seat ' + n));
+}
+
+function renderAdmin() {
+  if (!G) return;
+  updateTimerDisplays();
+  const box = $('adm-seats');
+  box.innerHTML = '';
+  for (let n = 1; n <= G.config.seatCount; n++) {
+    const s = G.seats[n] || { seat: n, status: 'open' };
+    const open = s.status === 'open' || !s.name;
+    const st = open ? 'open' : s.status;
+    const row = document.createElement('div');
+    row.className = 'seat-row';
+    let marks = '';
+    if (G.hand && G.status === 'playing') {
+      if (G.hand.dealerSeat === n) marks += ' <span class="badge d" style="min-width:18px;height:18px;font-size:10px">D</span>';
+      if (G.hand.sbSeat === n) marks += ' <span class="badge sb" style="min-width:18px;height:18px;font-size:10px">SB</span>';
+      if (G.hand.bbSeat === n) marks += ' <span class="badge bb" style="min-width:18px;height:18px;font-size:10px">BB</span>';
+    }
+    row.innerHTML = '<div class="who"><b>Seat ' + n + '</b> · ' + (open ? '<i>Open</i>' : esc(s.name)) + ' <span class="st ' + st + '">' + st.toUpperCase() + '</span>' + marks + '</div><div class="acts"></div>';
+    const acts = row.querySelector('.acts');
+    if (!open) {
+      if (s.status === 'active') {
+        const e = document.createElement('button'); e.className = 'btn small danger'; e.textContent = 'Eliminate';
+        e.onclick = () => eliminateSeat(n); acts.appendChild(e);
+      } else {
+        const r = document.createElement('button'); r.className = 'btn small'; r.textContent = 'Reinstate';
+        r.onclick = () => reinstateSeat(n); acts.appendChild(r);
+      }
+      if (s.status === 'active') {
+        const d = document.createElement('button'); d.className = 'btn small'; d.textContent = 'Set Dealer';
+        d.onclick = () => setDealer(n); acts.appendChild(d);
+      }
+      const f = document.createElement('button'); f.className = 'btn small'; f.textContent = 'Free Seat';
+      f.onclick = () => freeSeat(n); acts.appendChild(f);
+    }
+    box.appendChild(row);
+  }
+  $('adm-misdeal').disabled = !(G.status === 'playing' && G.hand);
+  $('adm-gameid').textContent = 'Game ID: ' + G.gameId;
+  renderAdminSchedule();
+}
+
+function renderAdminSchedule() {
+  const box = $('adm-sched');
+  if (box.style.display === 'none' || !G) return;
+  const sch = G.config.blindSchedule;
+  let html = '<table>';
+  sch.forEach((l, i) => {
+    html += '<tr><td style="color:#e8c45e;font-weight:800;width:26px">' + (i + 1) + '</td>' +
+      '<td><input type="number" min="1" value="' + l.sb + '" data-i="' + i + '" data-k="sb"></td>' +
+      '<td style="color:#9aa5b1">/</td>' +
+      '<td><input type="number" min="1" value="' + l.bb + '" data-i="' + i + '" data-k="bb"></td>' +
+      '<td><button class="btn small" data-del="' + i + '">🗑</button></td></tr>';
+  });
+  html += '</table><div style="display:flex;gap:6px;margin-top:6px"><button class="btn small" id="adm-add-level">+ Add Level</button></div>';
+  box.innerHTML = html;
+  box.querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => {
+      const v = Math.max(1, Math.round(Number(inp.value) || 1));
+      sch[+inp.dataset.i][inp.dataset.k] = v;
+      saveLocal(); publish(true); render();
+    };
+  });
+  box.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = () => {
+      if (sch.length <= 1) return;
+      sch.splice(+b.dataset.del, 1);
+      if (G.timer.levelIndex >= sch.length) G.timer.levelIndex = sch.length - 1;
+      saveLocal(); publish(true); render();
+    };
+  });
+  $('adm-add-level').onclick = () => {
+    const last = sch[sch.length - 1];
+    sch.push({ sb: last.sb * 2, bb: last.bb * 2 });
+    saveLocal(); publish(true); render();
+  };
+}
+
+function openAdmin() { if (!G) { toast('Open a table first'); return; } $('admin-overlay').classList.add('active'); renderAdmin(); }
+function closeAdmin() { $('admin-overlay').classList.remove('active'); }
+
+async function endGameNight() {
+  if (!G) return;
+  const ok = await confirmDialog('End Game Night?', 'This deletes "' + G.name + '" from the lobby and removes its table data. This cannot be undone.', 'End Game Night', true);
+  if (!ok) return;
+  const gid = G.gameId;
+  detachActions();
+  stopHeartbeat();
+  try {
+    if (fbReady) {
+      await lobbyRef(gid).remove();
+      await gameRef(gid).remove();
+    }
+  } catch (e) { console.warn('end cleanup failed', e); }
+  G = null;
+  clearLocal();
+  closeAdmin();
+  showScreen('setup');
+  pruneExpiredGames();
+  toast('Game night ended');
+}
+
+/* ====================================================================
+   Game lifecycle
+   ==================================================================== */
+function createGame() {
+  const N = setup.seatCount;
+  const seats = {};
+  for (let n = 1; n <= N; n++) seats[n] = { seat: n, name: '', uid: '', status: 'open' };
+  G = {
+    gameId: newGameId(),
+    name: ($('inp-name').value || '').trim().slice(0, 40) || 'Friday Poker Night',
+    status: 'lobby',
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    config: {
+      seatCount: N,
+      blindIntervalMin: setup.blindIntervalMin,
+      dealSoundEnabled: setup.dealSoundEnabled,
+      blindSchedule: clone(setup.blindSchedule)
+    },
+    timer: {
+      levelIndex: 0,
+      secondsRemaining: setup.blindIntervalMin * 60,
+      paused: false,
+      pendingNextLevel: false,
+      expiredHandled: false,
+      endsAt: 0
+    },
+    seats,
+    hand: null,
+    draw: null,
+    firstDealerSeat: 0,
+    timerStarted: false,
+    uiScreen: 'lobby'
+  };
+  saveLocal();
+  attachActions();
+  startHeartbeat();
+  publish(true);
+  showScreen('lobby');
+}
+
+function resumeGame() {
+  const saved = loadLocal();
+  if (!saved) { toast('No saved game'); return; }
+  G = saved;
+  // normalise
+  G.seats = G.seats || {};
+  G.timer = G.timer || { levelIndex: 0, secondsRemaining: 1200, paused: true };
+  if (!G.timer.paused && G.status === 'playing' && !G.timer.endsAt) G.timer.endsAt = Date.now() + G.timer.secondsRemaining * 1000;
+  attachActions();
+  startHeartbeat();
+  publish(true);
+  const scr = G.uiScreen === 'setup' ? (G.status === 'playing' ? 'game' : 'lobby') : (G.uiScreen || (G.status === 'playing' ? 'game' : 'lobby'));
+  showScreen(scr === 'game' && !G.hand ? 'lobby' : scr);
+  toast('Resumed "' + G.name + '"');
+}
+
+/* ====================================================================
+   UI wiring
+   ==================================================================== */
+$('int-minus').onclick = () => { setup.blindIntervalMin = Math.max(1, setup.blindIntervalMin - 1); renderSetup(); };
+$('int-plus').onclick = () => { setup.blindIntervalMin = Math.min(120, setup.blindIntervalMin + 1); renderSetup(); };
+$('deal-toggle').onclick = () => { setup.dealSoundEnabled = !setup.dealSoundEnabled; renderSetup(); };
+$('btn-add-level').onclick = () => {
+  const last = setup.blindSchedule[setup.blindSchedule.length - 1] || { sb: 500, bb: 1000 };
+  setup.blindSchedule.push({ sb: last.sb * 2, bb: last.bb * 2 });
+  renderSetup();
+};
+$('btn-reset-levels').onclick = () => { setup.blindSchedule = clone(DEFAULT_BLINDS); renderSetup(); };
+$('btn-sound-setup').onclick = toggleSound;
+$('btn-resume').onclick = resumeGame;
+$('btn-open-lobby').onclick = async () => {
+  const saved = loadLocal();
+  if (saved) {
+    const ok = await confirmDialog('Start a new game night?', 'A saved game "' + saved.name + '" exists. Opening a new table lobby replaces the saved session on this tablet (the old game stays in the lobby until it expires or is ended).', 'Start New');
+    if (!ok) return;
+    detachActions(); stopHeartbeat();
+  }
+  pruneExpiredGames();
+  createGame();
+};
+$('btn-back-setup').onclick = () => { showScreen('setup'); pruneExpiredGames(); };
+$('btn-lobby-host').onclick = openAdmin;
+$('btn-sound-lobby').onclick = toggleSound;
+document.querySelectorAll('.pause-btn').forEach(b => b.onclick = togglePause);
+document.querySelectorAll('.host-btn').forEach(b => b.onclick = openAdmin);
+document.querySelectorAll('#screen-game .sound-btn').forEach(b => b.onclick = toggleSound);
+$('admin-close').onclick = closeAdmin;
+$('admin-overlay').addEventListener('click', (e) => { if (e.target === $('admin-overlay')) closeAdmin(); });
+$('adm-pause').onclick = togglePause;
+$('adm-minus').onclick = () => adjustTimer(-60);
+$('adm-plus').onclick = () => adjustTimer(60);
+$('adm-prev').onclick = () => jumpLevel(-1);
+$('adm-next').onclick = () => jumpLevel(1);
+$('adm-edit').onclick = () => {
+  const box = $('adm-sched');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  renderAdminSchedule();
+};
+$('adm-sound').onclick = () => { if (!G) return; G.config.dealSoundEnabled = !G.config.dealSoundEnabled; saveLocal(); render(); };
+$('adm-misdeal').onclick = async () => {
+  if (!G || !G.hand) return;
+  const ok = await confirmDialog('Misdeal / Redeal?', 'Redeal Hand ' + G.hand.number + ' with a fresh shuffle. Dealer, small blind and big blind stay the same.', 'Redeal');
+  if (!ok) return;
+  closeAdmin();
+  redealHand();
+};
+$('adm-lobby').onclick = () => { closeAdmin(); if (G) showScreen('lobby'); };
+$('adm-end').onclick = endGameNight;
+
+window.addEventListener('resize', () => render());
+window.addEventListener('beforeunload', () => { if (G) { syncTimerFromClock(); saveLocal(); } });
+
+/* ====================================================================
+   Boot
+   ==================================================================== */
+loadPrefs();
+renderSetup();
+requestWakeLock();
+timerLoop();
+
+const connEl = $('conn');
+function setConn(state, text) { connEl.className = 'conn ' + state; connEl.textContent = text; }
+
+auth.signInAnonymously().catch(e => { setConn('bad', '● Auth error'); console.error(e); toast('Firebase sign-in failed: ' + e.message, 6000); });
+auth.onAuthStateChanged(async (user) => {
+  if (!user) return;
+  fbReady = true;
+  db.ref('.info/connected').on('value', (s) => {
+    if (s.val() === true) { setConn('ok', '● Live'); if (G) { publish(true); writeLobbyHeartbeat(); } }
+    else setConn('bad', '○ Offline');
+  });
+  await pruneExpiredGames();
+  if (G) { attachActions(); startHeartbeat(); publish(true); }
+  render();
+});
+
+// Debug/testing hook (read-only view of state)
+window.PokerHost = {
+  get state() { return G; },
+  get screen() { return uiScreen; },
+  handleAction, startHand, nextSeatWhere, computeBlinds
+};
+</script>
+</body>
+</html>

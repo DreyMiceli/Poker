@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Poker Cards Index</title>
+	<style>
+		:root{--card-width:288px}
+		body { font-family: Arial, Helvetica, sans-serif; margin: 20px; background:#111; color:#eee }
+		h1 { margin-bottom: 8px }
+		.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: start }
+		.suit { background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px }
+		.suit h2 { text-transform: capitalize; font-size: 1.05rem; margin: 4px 0 12px }
+		.cards { display: grid; grid-auto-rows: auto; gap: 12px }
+
+		/* card row: image stack + rank label */
+		.card { display:flex; align-items:center; gap:12px }
+		.stack { position: relative; width: var(--card-width); flex: 0 0 var(--card-width) }
+		.stack img { display:block; width:100%; height:auto; border-radius:8px; box-shadow:0 6px 14px rgba(0,0,0,0.6) }
+		.stack .back { position:absolute; inset:0; z-index:2; transition: opacity 220ms ease; cursor:pointer; object-fit:fill }
+		.stack:hover .back { opacity:0 }
+		.rank { text-transform: capitalize; width: 72px; color:#ddd }
+		.legend { margin-top:10px; font-size:0.95rem; color:#bbb }
+
+		@media (max-width:1200px){ :root{--card-width:220px} }
+		@media (max-width:800px){ .grid{grid-template-columns:repeat(2,1fr)} :root{--card-width:200px} }
+		@media (max-width:480px){ .grid{grid-template-columns:1fr} :root{--card-width:160px} }
+	</style>
+</head>
+<body>
+	<h1>Playing Cards — Index</h1>
+	<p class="legend">Hover a card to reveal its face. Images are three times larger.</p>
+
+	<div id="cardsGrid" class="grid" aria-live="polite"></div>
+
+	<script>
+		(function(){
+			const suits = ['clubs','diamonds','hearts','spades'];
+			const ranks = ['2','3','4','5','6','7','8','9','10','jack','queen','king','ace'];
+			const grid = document.getElementById('cardsGrid');
+
+			// Create a column for each suit
+			suits.forEach(suit=>{
+				const col = document.createElement('section');
+				col.className = 'suit';
+				const title = document.createElement('h2');
+				title.textContent = suit;
+				col.appendChild(title);
+
+				const cards = document.createElement('div');
+				cards.className = 'cards';
+
+				ranks.forEach(rank=>{
+					const row = document.createElement('div');
+					row.className = 'card';
+
+					const stack = document.createElement('div');
+					stack.className = 'stack';
+
+					// front face
+					const front = document.createElement('img');
+					front.className = 'front';
+					front.src = `images/${rank}_of_${suit}.png`;
+					front.alt = `${rank} of ${suit}`;
+					front.loading = 'lazy';
+
+					// back image covers the face initially
+					const back = document.createElement('img');
+					back.className = 'back';
+          back.src = `images/back.png`;
+					back.alt = `card back`;
+
+					stack.appendChild(front);
+					stack.appendChild(back);
+
+					const lab = document.createElement('div');
+					lab.className = 'rank';
+					lab.textContent = rank;
+
+					row.appendChild(stack);
+					row.appendChild(lab);
+					cards.appendChild(row);
+				});
+
+				col.appendChild(cards);
+				grid.appendChild(col);
+			});
+		})();
+	</script>
+</body>
+</html>
+
