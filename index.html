@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Poker Night</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230b0e11%22/><text x=%2216%22 y=%2224%22 font-size=%2222%22 text-anchor=%22middle%22 fill=%22%23e8c45e%22>♠</text></svg>">
+<style>
+  :root {
+    --bg: #0b0e11;
+    --panel: #12171d;
+    --panel-2: #1a212a;
+    --gold: #d4af37;
+    --gold-2: #e8c45e;
+    --wood: #3b281c;
+    --text: #f2f4f6;
+    --muted: #9aa5b1;
+    --line: rgba(212,175,55,0.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 40%, #151a20 0%, #0b0e11 60%, #07090b 100%);
+  }
+
+  /* ---------- Poker table ---------- */
+  .table {
+    position: relative;
+    background:
+      repeating-linear-gradient(100deg, rgba(255,255,255,0.025) 0 2px, rgba(0,0,0,0.06) 2px 7px),
+      radial-gradient(ellipse at 50% 40%, #4d3424 0%, var(--wood) 55%, #2a1c13 100%);
+    border-radius: 9999px;
+    box-shadow: 0 0 0 3px var(--gold), 0 0 0 6px #2a1c13, 0 30px 80px rgba(0,0,0,0.85);
+  }
+  .felt {
+    position: absolute;
+    border-radius: 9999px;
+    background: radial-gradient(ellipse at 50% 45%, #0b4d2c 0%, #083d23 55%, #062d1a 100%);
+    box-shadow: inset 0 0 0 2px rgba(232,196,94,0.75), inset 0 0 70px rgba(0,0,0,0.55);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .betting-line {
+    position: absolute; inset: 7%;
+    border: 1.5px solid rgba(232,196,94,0.28); border-radius: 9999px; pointer-events: none;
+  }
+
+  .title-block { position: relative; z-index: 2; text-align: center; }
+  .title {
+    margin: 0; color: var(--gold-2); font-weight: 900; letter-spacing: 6px;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.7), 0 0 24px rgba(232,196,94,0.25);
+    white-space: nowrap;
+  }
+  .subtitle { margin: 6px 0 0; color: #e3e8ee; font-weight: 600; letter-spacing: 1px; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+
+  .choices { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; }
+
+  .role {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-decoration: none; color: var(--text);
+    background: linear-gradient(180deg, #1b222b 0%, #12171d 60%, #0e1217 100%);
+    border: 2px solid rgba(212,175,55,0.55);
+    border-radius: 26px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+    transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease;
+    cursor: pointer;
+  }
+  .role:hover { border-color: var(--gold-2); box-shadow: 0 16px 40px rgba(0,0,0,0.65), 0 0 26px rgba(232,196,94,0.28), inset 0 1px 0 rgba(255,255,255,0.06); transform: translateY(-3px); }
+  .role:active { transform: translateY(1px) scale(0.97); box-shadow: 0 6px 16px rgba(0,0,0,0.6), 0 0 18px rgba(232,196,94,0.35); border-color: var(--gold-2); }
+  .role:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 4px; }
+  .role svg { display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+  .role .name { font-weight: 900; color: #fff; letter-spacing: 0.5px; }
+  .role .sub { color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+  /* ---------- Landscape tablet / desktop ---------- */
+  @media (orientation: landscape) {
+    .table { width: min(92vw, 1180px); height: min(86vh, 690px); }
+    .felt { inset: clamp(16px, 2.6vh, 26px); padding: 2% 6% 4%; }
+    .title { font-size: clamp(34px, 6.2vh, 58px); }
+    .subtitle { font-size: clamp(15px, 2.6vh, 22px); }
+    .title-block { margin-bottom: clamp(18px, 4.5vh, 40px); }
+    .choices { flex-direction: row; gap: clamp(28px, 5vw, 72px); }
+    .role { width: clamp(230px, 36vh, 310px); height: clamp(210px, 34vh, 290px); }
+    .role svg { width: clamp(92px, 16vh, 136px); height: clamp(92px, 16vh, 136px); }
+    .role .name { font-size: clamp(24px, 4vh, 34px); margin-top: clamp(8px, 1.6vh, 14px); }
+    .role .sub { font-size: clamp(13px, 2vh, 17px); margin-top: 4px; }
+  }
+  @media (orientation: landscape) and (max-height: 740px) {
+    .table { height: 88vh; }
+  }
+
+  /* ---------- Portrait phone ---------- */
+  @media (orientation: portrait) {
+    .table { width: min(92vw, 420px); height: min(94vh, 820px); }
+    .felt { inset: 16px; padding: 6% 7% 8%; }
+    .betting-line { inset: 4% 6%; }
+    .title { font-size: clamp(30px, 9vw, 42px); letter-spacing: 4px; }
+    .subtitle { font-size: clamp(15px, 4.4vw, 19px); }
+    .title-block { margin-bottom: clamp(18px, 4vh, 36px); }
+    .choices { flex-direction: column; gap: clamp(18px, 3.2vh, 30px); width: 100%; }
+    .role { width: min(78%, 280px); height: clamp(190px, 29vh, 250px); border-radius: 24px; }
+    .role svg { width: clamp(84px, 13vh, 116px); height: clamp(84px, 13vh, 116px); }
+    .role .name { font-size: clamp(24px, 7vw, 30px); margin-top: 10px; }
+    .role .sub { font-size: clamp(13px, 3.8vw, 16px); margin-top: 4px; }
+  }
+</style>
+</head>
+<body>
+  <main class="table" aria-label="Poker Night role selection">
+    <div class="felt">
+      <div class="betting-line"></div>
+      <div class="title-block">
+        <h1 class="title">POKER NIGHT</h1>
+        <p class="subtitle">Choose your role</p>
+      </div>
+      <nav class="choices" aria-label="Choose your role">
+        <a class="role" id="role-host" href="./host.html">
+          <!-- Gold tablet showing a poker table -->
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f3d98a"/><stop offset="1" stop-color="#c9a12f"/>
+              </linearGradient>
+            </defs>
+            <rect x="8" y="20" width="104" height="76" rx="10" fill="none" stroke="url(#gGold)" stroke-width="5"/>
+            <rect x="16" y="28" width="88" height="60" rx="5" fill="rgba(11,77,44,0.55)"/>
+            <ellipse cx="60" cy="58" rx="32" ry="19" fill="none" stroke="url(#gGold)" stroke-width="4"/>
+            <ellipse cx="60" cy="58" rx="22" ry="11" fill="none" stroke="#e8c45e" stroke-width="1.5" opacity="0.6"/>
+            <circle cx="60" cy="58" r="4" fill="#e8c45e"/>
+            <circle cx="60" cy="92" r="2.2" fill="#e8c45e"/>
+          </svg>
+          <span class="name">Host App</span>
+          <span class="sub">Table · Dealer &amp; Blinds</span>
+        </a>
+        <a class="role" id="role-player" href="./player.html">
+          <!-- Gold smartphone with two playing cards -->
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <rect x="34" y="6" width="52" height="108" rx="10" fill="none" stroke="url(#gGold)" stroke-width="5"/>
+            <line x1="53" y1="14" x2="67" y2="14" stroke="#e8c45e" stroke-width="3" stroke-linecap="round"/>
+            <g transform="rotate(-12 52 62)">
+              <rect x="41" y="38" width="24" height="36" rx="3" fill="#f7f5ef" stroke="#c9a12f" stroke-width="1.5"/>
+              <path d="M53 48c-4-6-10-1-7 4 1.5 2.5 5 4.5 7 6.5 2-2 5.5-4 7-6.5 3-5-3-10-7-4z" fill="#c0392b"/>
+            </g>
+            <g transform="rotate(10 70 64)">
+              <rect x="57" y="42" width="24" height="36" rx="3" fill="#f7f5ef" stroke="#c9a12f" stroke-width="1.5"/>
+              <path d="M69 51c-1.5 4-6 5-6 9 0 2.5 2 3.5 4 3l-1 4h6l-1-4c2 .5 4-.5 4-3 0-4-4.5-5-6-9z" fill="#111"/>
+            </g>
+            <circle cx="60" cy="106" r="2.4" fill="#e8c45e"/>
+          </svg>
+          <span class="name">Player App</span>
+          <span class="sub">Phone · Join &amp; Peek</span>
+        </a>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>

@@ -22,7 +22,7 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+    margin: 0; padding: 0; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden;
     background: var(--bg); color: var(--text);
     font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     user-select: none; -webkit-user-select: none;
@@ -120,7 +120,7 @@
     background: linear-gradient(180deg, #161c23, #0f1419);
     border: 1.5px solid rgba(212,175,55,0.45);
     border-radius: 12px;
-    padding: 5px 8px 6px;
+    padding: 4px 6px 6px;
     display: flex; flex-direction: column; align-items: center;
     box-shadow: 0 6px 16px rgba(0,0,0,0.55);
     min-width: 100%;
@@ -130,7 +130,9 @@
   .seat-num { font-size: 11px; font-weight: 800; color: var(--gold-2); background: rgba(212,175,55,0.14); border-radius: 6px; padding: 1px 5px; white-space: nowrap; }
   .seat-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
   .seat.open .seat-name { color: var(--muted); font-weight: 600; }
-  .seat-cards { display: flex; gap: 4px; margin-top: 4px; position: relative; }
+  .seat-cards { display: flex; gap: 4px; margin-top: 4px; position: relative; align-items: flex-end; justify-content: center; }
+  .seat-cards.revealed { gap: 6px; }
+  .seat { width: auto; }
   .seat-cards img { border-radius: 4px; box-shadow: 0 3px 8px rgba(0,0,0,0.6); background: #fff; display: block; }
   .seat-cards.hidden-cards { visibility: hidden; }
   .seat.revealed .seat-box { border-color: var(--gold-2); box-shadow: 0 0 0 2px var(--gold-2), 0 0 26px rgba(232,196,94,0.75); }
@@ -180,13 +182,17 @@
   .timer-pill .paused-tag { background: #c0392b; color: #fff; font-size: 13px; padding: 2px 8px; border-radius: 8px; letter-spacing: 1px; animation: blink 1s infinite; }
   @keyframes blink { 50% { opacity: 0.45; } }
   .next-hand-tag { background: rgba(212,175,55,0.18); color: var(--gold-2); border: 1px solid var(--gold); font-size: 13px; padding: 2px 8px; border-radius: 8px; }
-  .board { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+  .center-stack { gap: 8px; }
+  .board { display: flex; align-items: center; gap: 6px; min-height: 40px; }
   .board .slot, .board img { border-radius: 6px; display: block; }
   .board img { box-shadow: 0 5px 12px rgba(0,0,0,0.65); background: #fff; }
   .board .slot { border: 2px dashed rgba(255,255,255,0.25); background: rgba(0,0,0,0.18); }
-  .board .gap { width: 10px; }
-  .burn-pile { display: flex; align-items: center; gap: 3px; margin-left: 10px; opacity: 0.85; }
-  .burn-pile img { width: 26px; border-radius: 3px; transform: rotate(90deg); margin: 0 6px; }
+  .board .gap { width: 6px; }
+  .burn-slot { position: absolute; left: 100%; bottom: 0; margin-left: 16px; pointer-events: none; }
+  .burn-slot:empty { display: none; }
+  .burn-pile { display: flex; align-items: center; justify-content: center; gap: 3px; opacity: 0.8; }
+  .burn-pile img { width: 24px; border-radius: 2px; transform: rotate(90deg); margin: 0 6px; }
+  .actions-row { position: relative; display: flex; justify-content: center; }
   .street-actions { display: flex; gap: 10px; }
   .street-actions .btn { font-size: 16px; padding: 11px 20px; border-radius: 12px; }
   .hand-label { font-size: 13px; color: rgba(255,255,255,0.7); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
@@ -234,6 +240,15 @@
   .dialog p { font-size: 17px; margin: 6px 0 18px; line-height: 1.4; }
   .dialog .row { display: flex; gap: 10px; justify-content: flex-end; }
   .dialog input { width: 100%; font-size: 18px; margin-bottom: 16px; }
+
+
+  .lobby-qr { position: absolute; z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+  .lobby-qr.tr { top: 10px; right: 10px; }
+  .lobby-qr.bl { bottom: 10px; left: 10px; }
+  .lobby-qr .qr-box { background: #fff; padding: 0; border-radius: 8px; border: 2px solid var(--gold); box-shadow: 0 6px 18px rgba(0,0,0,0.6); line-height: 0; }
+  .lobby-qr .qr-svg { display: block; width: clamp(96px, 12.5vh, 124px); height: clamp(96px, 12.5vh, 124px); }
+  .lobby-qr .qr-label { font-size: 12px; font-weight: 800; color: var(--gold-2); letter-spacing: .5px; background: rgba(10,13,17,0.75); padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
+  @media (max-height: 740px) { .lobby-qr .qr-svg { width: 96px; height: 96px; } }
 
   .toast {
     position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 300;
@@ -323,6 +338,8 @@
     </div>
   </div>
   <div class="corner tl upright"><button class="btn ghost" id="btn-back-setup">← Back to Setup</button></div>
+  <div class="lobby-qr tr"><div class="qr-box"><svg class="qr-svg" role="img" aria-label="QR code: poker.azureweb.workers.dev/player.html" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 41 41" shape-rendering="crispEdges"><rect x="-4" y="-4" width="41" height="41" fill="#fff"/><path d="M0 0h7v1h-7zM9 0h1v1h-1zM11 0h1v1h-1zM13 0h8v1h-8zM23 0h2v1h-2zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM12 1h1v1h-1zM14 1h2v1h-2zM17 1h2v1h-2zM22 1h2v1h-2zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM14 2h2v1h-2zM18 2h3v1h-3zM22 2h2v1h-2zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM10 3h8v1h-8zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM16 4h2v1h-2zM19 4h1v1h-1zM21 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM9 7h2v1h-2zM13 7h1v1h-1zM15 7h3v1h-3zM23 7h1v1h-1zM1 8h3v1h-3zM5 8h2v1h-2zM9 8h2v1h-2zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM24 8h1v1h-1zM30 8h2v1h-2zM1 9h1v1h-1zM4 9h2v1h-2zM8 9h3v1h-3zM12 9h1v1h-1zM14 9h2v1h-2zM17 9h5v1h-5zM23 9h1v1h-1zM26 9h2v1h-2zM29 9h4v1h-4zM0 10h3v1h-3zM6 10h2v1h-2zM11 10h1v1h-1zM13 10h1v1h-1zM17 10h2v1h-2zM23 10h3v1h-3zM27 10h3v1h-3zM31 10h2v1h-2zM1 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM20 11h1v1h-1zM24 11h4v1h-4zM29 11h1v1h-1zM32 11h1v1h-1zM1 12h2v1h-2zM4 12h6v1h-6zM13 12h1v1h-1zM15 12h2v1h-2zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h3v1h-3zM31 12h2v1h-2zM0 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM10 13h2v1h-2zM14 13h3v1h-3zM19 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM29 13h1v1h-1zM31 13h1v1h-1zM0 14h2v1h-2zM3 14h4v1h-4zM8 14h2v1h-2zM13 14h1v1h-1zM15 14h1v1h-1zM18 14h2v1h-2zM22 14h1v1h-1zM24 14h1v1h-1zM26 14h2v1h-2zM30 14h1v1h-1zM5 15h1v1h-1zM7 15h4v1h-4zM12 15h1v1h-1zM16 15h3v1h-3zM21 15h3v1h-3zM25 15h3v1h-3zM29 15h2v1h-2zM1 16h1v1h-1zM5 16h6v1h-6zM13 16h1v1h-1zM19 16h1v1h-1zM21 16h2v1h-2zM25 16h2v1h-2zM28 16h3v1h-3zM0 17h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM14 17h1v1h-1zM18 17h1v1h-1zM20 17h2v1h-2zM23 17h2v1h-2zM26 17h1v1h-1zM28 17h2v1h-2zM31 17h2v1h-2zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h4v1h-4zM13 18h2v1h-2zM16 18h3v1h-3zM20 18h2v1h-2zM25 18h1v1h-1zM27 18h2v1h-2zM30 18h2v1h-2zM0 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM22 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM4 20h3v1h-3zM9 20h1v1h-1zM12 20h2v1h-2zM15 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM0 21h2v1h-2zM3 21h3v1h-3zM9 21h1v1h-1zM14 21h3v1h-3zM19 21h2v1h-2zM23 21h2v1h-2zM26 21h1v1h-1zM32 21h1v1h-1zM2 22h7v1h-7zM10 22h2v1h-2zM13 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM20 22h2v1h-2zM23 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM30 22h3v1h-3zM1 23h1v1h-1zM3 23h2v1h-2zM8 23h2v1h-2zM11 23h1v1h-1zM14 23h1v1h-1zM16 23h2v1h-2zM20 23h1v1h-1zM22 23h4v1h-4zM28 23h2v1h-2zM31 23h2v1h-2zM0 24h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM6 24h2v1h-2zM12 24h3v1h-3zM19 24h1v1h-1zM22 24h1v1h-1zM24 24h5v1h-5zM31 24h2v1h-2zM8 25h4v1h-4zM13 25h1v1h-1zM16 25h4v1h-4zM22 25h3v1h-3zM28 25h2v1h-2zM31 25h1v1h-1zM0 26h7v1h-7zM9 26h1v1h-1zM11 26h1v1h-1zM13 26h5v1h-5zM19 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM13 27h2v1h-2zM16 27h4v1h-4zM21 27h4v1h-4zM28 27h3v1h-3zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM11 28h1v1h-1zM13 28h2v1h-2zM18 28h1v1h-1zM20 28h9v1h-9zM30 28h2v1h-2zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM15 29h3v1h-3zM23 29h2v1h-2zM27 29h1v1h-1zM29 29h1v1h-1zM31 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h3v1h-3zM12 30h1v1h-1zM16 30h3v1h-3zM21 30h3v1h-3zM26 30h2v1h-2zM29 30h2v1h-2zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM10 31h2v1h-2zM14 31h2v1h-2zM18 31h3v1h-3zM22 31h1v1h-1zM24 31h5v1h-5zM32 31h1v1h-1zM0 32h7v1h-7zM13 32h3v1h-3zM18 32h4v1h-4zM23 32h1v1h-1zM28 32h3v1h-3z" fill="#000"/></svg></div><div class="qr-label">📱 Scan to join</div></div>
+  <div class="lobby-qr bl"><div class="qr-box"><svg class="qr-svg" role="img" aria-label="QR code: poker.azureweb.workers.dev/player.html" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 41 41" shape-rendering="crispEdges"><rect x="-4" y="-4" width="41" height="41" fill="#fff"/><path d="M0 0h7v1h-7zM9 0h1v1h-1zM11 0h1v1h-1zM13 0h8v1h-8zM23 0h2v1h-2zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM12 1h1v1h-1zM14 1h2v1h-2zM17 1h2v1h-2zM22 1h2v1h-2zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM14 2h2v1h-2zM18 2h3v1h-3zM22 2h2v1h-2zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM10 3h8v1h-8zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM16 4h2v1h-2zM19 4h1v1h-1zM21 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM9 7h2v1h-2zM13 7h1v1h-1zM15 7h3v1h-3zM23 7h1v1h-1zM1 8h3v1h-3zM5 8h2v1h-2zM9 8h2v1h-2zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM24 8h1v1h-1zM30 8h2v1h-2zM1 9h1v1h-1zM4 9h2v1h-2zM8 9h3v1h-3zM12 9h1v1h-1zM14 9h2v1h-2zM17 9h5v1h-5zM23 9h1v1h-1zM26 9h2v1h-2zM29 9h4v1h-4zM0 10h3v1h-3zM6 10h2v1h-2zM11 10h1v1h-1zM13 10h1v1h-1zM17 10h2v1h-2zM23 10h3v1h-3zM27 10h3v1h-3zM31 10h2v1h-2zM1 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM20 11h1v1h-1zM24 11h4v1h-4zM29 11h1v1h-1zM32 11h1v1h-1zM1 12h2v1h-2zM4 12h6v1h-6zM13 12h1v1h-1zM15 12h2v1h-2zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h3v1h-3zM31 12h2v1h-2zM0 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM10 13h2v1h-2zM14 13h3v1h-3zM19 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM29 13h1v1h-1zM31 13h1v1h-1zM0 14h2v1h-2zM3 14h4v1h-4zM8 14h2v1h-2zM13 14h1v1h-1zM15 14h1v1h-1zM18 14h2v1h-2zM22 14h1v1h-1zM24 14h1v1h-1zM26 14h2v1h-2zM30 14h1v1h-1zM5 15h1v1h-1zM7 15h4v1h-4zM12 15h1v1h-1zM16 15h3v1h-3zM21 15h3v1h-3zM25 15h3v1h-3zM29 15h2v1h-2zM1 16h1v1h-1zM5 16h6v1h-6zM13 16h1v1h-1zM19 16h1v1h-1zM21 16h2v1h-2zM25 16h2v1h-2zM28 16h3v1h-3zM0 17h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM14 17h1v1h-1zM18 17h1v1h-1zM20 17h2v1h-2zM23 17h2v1h-2zM26 17h1v1h-1zM28 17h2v1h-2zM31 17h2v1h-2zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h4v1h-4zM13 18h2v1h-2zM16 18h3v1h-3zM20 18h2v1h-2zM25 18h1v1h-1zM27 18h2v1h-2zM30 18h2v1h-2zM0 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM22 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM4 20h3v1h-3zM9 20h1v1h-1zM12 20h2v1h-2zM15 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM0 21h2v1h-2zM3 21h3v1h-3zM9 21h1v1h-1zM14 21h3v1h-3zM19 21h2v1h-2zM23 21h2v1h-2zM26 21h1v1h-1zM32 21h1v1h-1zM2 22h7v1h-7zM10 22h2v1h-2zM13 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM20 22h2v1h-2zM23 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM30 22h3v1h-3zM1 23h1v1h-1zM3 23h2v1h-2zM8 23h2v1h-2zM11 23h1v1h-1zM14 23h1v1h-1zM16 23h2v1h-2zM20 23h1v1h-1zM22 23h4v1h-4zM28 23h2v1h-2zM31 23h2v1h-2zM0 24h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM6 24h2v1h-2zM12 24h3v1h-3zM19 24h1v1h-1zM22 24h1v1h-1zM24 24h5v1h-5zM31 24h2v1h-2zM8 25h4v1h-4zM13 25h1v1h-1zM16 25h4v1h-4zM22 25h3v1h-3zM28 25h2v1h-2zM31 25h1v1h-1zM0 26h7v1h-7zM9 26h1v1h-1zM11 26h1v1h-1zM13 26h5v1h-5zM19 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM13 27h2v1h-2zM16 27h4v1h-4zM21 27h4v1h-4zM28 27h3v1h-3zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM11 28h1v1h-1zM13 28h2v1h-2zM18 28h1v1h-1zM20 28h9v1h-9zM30 28h2v1h-2zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM15 29h3v1h-3zM23 29h2v1h-2zM27 29h1v1h-1zM29 29h1v1h-1zM31 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h3v1h-3zM12 30h1v1h-1zM16 30h3v1h-3zM21 30h3v1h-3zM26 30h2v1h-2zM29 30h2v1h-2zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM10 31h2v1h-2zM14 31h2v1h-2zM18 31h3v1h-3zM22 31h1v1h-1zM24 31h5v1h-5zM32 31h1v1h-1zM0 32h7v1h-7zM13 32h3v1h-3zM18 32h4v1h-4zM23 32h1v1h-1zM28 32h3v1h-3z" fill="#000"/></svg></div><div class="qr-label">📱 Scan to join</div></div>
   <div class="corner br"><button class="btn ghost" id="btn-lobby-host">⚙ Host Controls</button><button class="btn ghost sound-btn" id="btn-sound-lobby">🔊</button></div>
 </section>
 
@@ -335,7 +352,10 @@
       <div class="hand-label" id="hand-label">Hand 1</div>
       <div class="timer-pill" id="timer-pill"></div>
       <div class="board" id="board"></div>
-      <div class="street-actions" id="street-actions"></div>
+      <div class="actions-row" id="actions-row">
+        <div class="street-actions" id="street-actions"></div>
+        <div class="burn-slot" id="burn-slot"></div>
+      </div>
     </div>
   </div>
   <div class="corner tl"><button class="btn ghost pause-btn">⏸ Pause Timer</button></div>
@@ -536,22 +556,60 @@ const Sound = {
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     return this.ctx;
   },
+  // Recorded card sounds: Kenney "Casino Audio" (CC0) - card-slide-5, card-slide-6, card-place-1,
+  // trimmed of leading silence and normalized, mono MP3. Embedded so the app stays a single file.
+  samples: [
+    'data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/+2DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAcAAAgqAD8/Pz8/Pz8/Pz8/Pz8/YGBgYGBgYGBgYGBgYGCAgICAgICAgICAgICAgJ+fn5+fn5+fn5+fn5+fn7+/v7+/v7+/v7+/v7+/4ODg4ODg4ODg4ODg4OD//////////////////wAAAABMYXZjNjEuMTkAAAAAAAAAAAAAAAAkBQMAAAAAAAAIKhPc0AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+2DEAAALtRM0lBMAChGsa/swgAEgG5gIDkAAFtnMeC73tHZr3//+4jHs8nbEyaetEZZAghj3d+9///7/tERniCBBDPf/e7vWIAMLtoz+CZNO7u9gmTtoiMeI/7RjkCABmH/gAdPH///8cPLB4e/8HZh81d3cw7w7sqsvoiACEimE6HJhoMIrM6krjDntYd+N0z8SyGsRGF0GgoF7QG6h/Qg2XWaUH4KAoWNLQtiFNQoTGDEkbYdqjvXaSPqZuhk0INRP8OkGt89GGEZGnxwYyxqz3RddPczTpXo1J9kLcO0T/mWvA+7iOkv3/++CUV+X8HsmhPX8YkiHg1d2QkMBgQAAQkn/+2LEBwAPDTlv2YWAAeoiLXsw0ABl+nyAU2D9sSmJOPS27lDq277zp0oBwCa9E9cJmAnQqzh+NTQHWXHIuL6l7crHebkxCai6jab2zpM3s5cR7OW1xzwT3n6TT/64j/vj+UFj91//9d///f+zl5xjD7kNvOvX1JtfSGIIA+XCwCbtJksO6oxGSoIIS6aQkjVDtQ9l6WoFMpw8Kl6KDDothlLJwQABNj4eFoPYFtHCmpSYkiiASaRkS5KnaK1LmUuk4ezXvRvLxiXTBFHtW7KvLqjpdmKNX0NetExYxLqPV/sg6lrZ0q1KdFReNkmmEcgMO5UGodFwn/8oBrbjhRAAIKpDgRJJ//tgxAYADY0pY7zygAH9pKtg9Jm4j7FhQ4sWYx/IUaK9U2zJduAIIhwIiokHnDrsIkMZ2ldBYaQREFFxVxE0m9pEOikV10V6kXIdDjFOOunRCVIq5bP9FqznYxRJrWuzF6aXIqceczJdzzpKslF1B0cgOdg5ydnmACLiLIPMkpZHkuTcLEfz9xTztcigNEOqwkrSJr9WDStSvEJxsys2zmRjGMemyRESMlLE4lImxSVPES40laLIkrIilonJMsiKTCTrZrmiwk5MgATEgUQOk5MkXCRsXjRT5s5r3LU7bLf/9tymW4Kkdanuf6xGZYJRVyhYCkYBxuNoAAAZbRVDdOkuxpMJ//tgxAgAjgTdSYewyIH1pGfRhhn46MyICVWXySeDknTIgopGT2l/jOjWFO8q9IbPI18JHIvWS2hgImAQbAoJMY0CMFpIlHAp1GsUGJTAo2EkruCXxKe3w7mtSUgk8GRS2LTItR20VtbtSp1ETOOmtp4MnQXJgZkNoAoamE1qvATDWAvBD1Sao3/jcFyyekJ+xCs05mJ2ZVdDPNLpt8FKvdRpChqSoz4zj3zQe/JIdCUex4uLpMXJjlTeyJ3XNOHk0+LGUitbMjaKbpd9zUBo02TV38VkUbjff//2jz+84/p8ovohQCjwR3CWpb1sfELar3DqCkhrQAAqGD0mC07g3pS5EPP9//tgxAkATz1jPWwkccHOI6cs9I34D29O6y6mr0dahymm1VXNwgbzI1h2LLo7JlpEqcpalHvrENkIZGV5DcREcZLRIS5yOS1le0Mj5li4Hey0ym7ondnBiVVB2VZGwKBy6Mzf/1dbuX13U1/v8Zvz+5HyZdLLkDSKEVOOLAIV8jaIgIYXckpuIUH6hCvb0UeLconNlRyw+VsiJmXK2lfVRTyckUam9WkWqxihrqH+ocHrW0qjRSEsLySk9ZYRSaWeqkVHIJxjZ0pRxQVhxriQGhi35SKl4L9y7qDVxgxkDK0Ywr7kzeqdaeeccKNlHgaldQ4nJEUADgXyFkkMpXKWZMKZEIxi//tixAoAzczdMIeYb8moHOQg9JgYOZCrsDcTYcSs4kckbDmm800bn01pL5zJFMLQpjjLsJO0jDykOw1RI3UA6WYck1h1URGcj12b/husCiWbDQgT3fcViiXJgrmZTuPpl/evyzGyoYuLv27J4r8UQJKUhjAITXFRNKQDABCTlkcdjgCq0Tj0VCx07j4DLKRw7SOFaRS30aRyqKS5aMnBR2fzIBMd6LRNyjiTuRI5XbXqtNykvv8zm98eZc1GUEgaxAsBBVwsHQKGc9qDywkJqArUJTpGyRKnsYoKonZNUOl1/+2zlWic2y1FqAQk9XY/JkakwVDWkaxlEgUOUSGFAIKA0OAxIP/7YMQWA8ytfP4HmGXIAAA0gAAABEHFBRLH0mJjX5rSaoYWHs6wy1qsYVBVL6TdUMgqlw1KrDX2t9WNeExrDX//JqS/6wwtJrtSAoE/slVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==',
+    'data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/+2DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAcAAAgqAD8/Pz8/Pz8/Pz8/Pz8/YGBgYGBgYGBgYGBgYGCAgICAgICAgICAgICAgJ+fn5+fn5+fn5+fn5+fn7+/v7+/v7+/v7+/v7+/4ODg4ODg4ODg4ODg4OD//////////////////wAAAABMYXZjNjEuMTkAAAAAAAAAAAAAAAAkBpEAAAAAAAAIKpL3vKEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+2DEAAALhUszFBGAAhOsK7segAHXCAAAkQFMgDG4FIAGLNERP/RC4ju7vxEd3fQImiIiIif+XxAMW7u74QDAzhVzgGBi3d+IBgZxC//0L/9ERCoAIT6fHfiIhBwAASu7//oibgAAIOA+fB9+XeIPy9M8xDsZiZoSEUAACCFA22EYkYmp2NTAPglqSHgh7Yvl+PeOHFiMoQihlwKiiQHgwwcMoYg4UcFYOB5J0qPmyTzyyxOgjJvdoxsQRRyDqEN4aeriU6Gac3R8uMrv6d2LqJSllIHb9Q91xzP/EXdVxXosd1Ux7oOiOGr3/z7JIruuxklPt4xbuZplZn6ZF7bZzZQMokP/+2LEB4AOkL9n3YeAAbykLTjxmnG4TeVZ9+2nhhKONPFi8NtDzYNM8C3koH2MAJOVYyoL+m4ksK9Nf+bF42H8au6RYbDGdX19fOswIL6Bu2fmnzi0v3j/OcfeM4rKI5sQO1GVLNv9FQeQhJgYZp6s40Y1QUO1Ol3qaQdmhnVCQcAAAR0thbV2ZakIQo1OhiEx5E4aDidbmxx8RGTO/mcUGCCIIZEL3eB3ggrYXad+EbnFcWHYOOggqLFwW76JOx3Mpe/8bYMBEKIIOeTW0O07afbN/bxD2Zj34MQ8BtOP/9h+19wNROh7fyJ16sqYd23jZALbIjoqRUBjDh3RKf4OMKlTTBAN//tgxA4AEGCtc+0w0Qm8GypBpJnYkC34Qi2WtaAic3rpNtFgtDBc4dFld5NODJ9bpKMozExSno5ABcdHz5JdaXe1ctv8vW7ppHKJQAgFZEjgoK/Y6scgWEV/vAob0Kimnf0F38r/BcQXI4FebqWMN//93QVwKwFYlXfCCSxKNyUMCBCCMqXCtZ45pQ5HdyJfMs+Xi/z/CkQBOmUxI2UTZmNkwlf00RMjyYNvN6T4nviYLhk9aTz3RorlE8znCzXi4NLqc/PaMbYjYsuDXI9k9nRYvOpnQbaGTaQmoAjAm5iAqLqlSLUbiN076wIAADBOUwjVHeDdIIDeTZVRDrUTGjA8BWTg//tgxA0BjvjrSKekzVHWHuithJn5kSjFyiTBYfoKIyyFQ9tzE6G5HTkokAsBL50QkU3WSgDQfMGOKMTGs7kTAoo7NRKWWUdJIoFR2GSmkv2bTQm4ZepdfOKIPEpoHhQSkgUFiQmSYVCqwkjfyqGpJK7noEIAGXiGjP40lwpTAT8UDcXefOzi8T6xayFjtOfEZiyIkSxEZRNEgfkpsWGvFODYzPZem/5wTgyTH0/6DxEWGZuIuhUxlJJS6opIJLlKSQEGbm5m/620dVaz1Ls2IwVzkIShMpuOZUQ6EdYZb9/6cRca6r9m/qolCAABAxBcl6DBQCWOccLCT46i9HllJIN3BOJg//tgxA4AjzUVPQekccHcI+ag9I44j6bVIOIz4YkGQoLGRQRtow0u2U9onKJF7T9Sl44WFXjFNTpFmirK7bX50QiVjOqzjcW00EWbVSRS1RX6oOowmkSivhL5P5ku4kKnTYK0FRR7YlIPUebewfhA7dfXSAZKABHggxBi/FySx/HkXE6DFgopyXRpJk0YTMqqAsDZjDYrACgEAqA4nEIZKqlREPH4ZBkqNNNKQ9M/eqw0ba0mfohhiJAYQ4oiVRNu+wu4NRm8y+JKl8wHz4KdYDXNf5eGsNtfNQvbr7OJYE8RHYu6YGoY7pilLr1AAixCEh0oaVCchh1cJieYHbANj0SiVUwP//tixA2Ajiy5KQexI4F+FaFA9Jkw6IiqFCSpiVtkZMSiklIZQCp/oLYiVhpChZ9Saq1noUJMIXSKhlUhUUNUFhUTaKYqswqUkSJpJEDoSBoWBlwiDsSho8s5NS06BXHYdIjjxW6Wkaoa3/1Cung0stZG8yUk6XZkITIWecBEDgKKwRFTwiMhZGo2GYIgsZBiYBjWSBQMJkjBIklvrWsjlb67EkjQCE6bMsWidekVEtxFEpFgSPESR3hMBRKKlYdhQ8sJBXU/f/+S6h5MQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7YMQdg8AAAaQAAAAgAAA0gAAABKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==',
+    'data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/+2DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAYAAAclAElJSUlJSUlJSUlJSUlJSUltbW1tbW1tbW1tbW1tbW1tbZKSkpKSkpKSkpKSkpKSkpK2tra2tra2tra2tra2tra2ttvb29vb29vb29vb29vb29vb/////////////////////wAAAABMYXZjNjEuMTkAAAAAAAAAAAAAAAAkA+8AAAAAAAAHJZXmtg0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+2DEAAANfX01FBQACc2srb8eUAAXG6MA4AJYAZjffCe97u/wlf//yifu7uiIlOWffpUli9kArBuH596J/u7vo4uLi59oKCgNxd4RERBc93v4R3d3e+HcXFz34Ryxc+0FDJBoKVLvcILn3Cc5ANxeyBQyv+EIFDE0r9EqSDA8/xG5/f/XNPMw0Q+raSBQBAaAQd20rYjQxjwOcuKVQkukRVqNn74eo8aYaHGHjAHiouzCovKJh8HYrPQUDgqVFO28PkMyEPsk7sx2I7H0OlNkdkaYhiSM7aWVTs+VaiL7efpRqVkXq/+RFnds5X7HGHoFTm6J1dtEiiBoAAJsth7jzFcOk6z/+2LECAAOOV1hnPQACfCWLj2sGeLsWEMYVG2OKjRCdOMFYhBAD5woWUYj2ii+kpaSyFxST17xVS1X1cZi8XsPl49K+jLaLZPmag5lq3Rz4XGEOsSJrmuTf/45HR3B3apTpcVKytyy/+k381VssaSPd8sKBH01GZodmZEQ3EQQATSiQ58apeCZhyd5yrJqhhw/QxVCBRosoXcGrRGmjm4JBkIyREYNAZhtEWFkVTOohSRICDL5cd5YMh+kwoLcVdlwnORxR6W2wRYy+T5OnnkLIgrreKLILJHoEn+//f+z+krQOLVTVg04GTDO5H////+W5FSu+5qFU0mQAKUMlFY0CpzIViMB//tgxAmAD2xvc+5hJQHFLWqllI24M0ySAjAYbElARqnh1oew7miAhCTNXlE4BbXDgGkKB5KRLNmH+E4FSEDh4Uqng0DoGEKTeRWezioSAwSAoSNYhETSpFRpPXKtQeSCoJNAoyRQbAJE6hZJOoenvpJtlQEAixVmkJBXgIDAqwAAANmnYQAgI1EJd7XYBeFiMBwBPyqlflsPCsTKkIWiSHyFaVRy5TrcgWDbEPis7ql8WV+L4tPJJ1ZzGUH3jv0tQgoEbtqpQylLq5Rj9gsX/TWT6UNYR2N7Xnw7nmp3/vDpTP7wp1Vh7FRNATbisRUGMiAAAGCMnQnyCj3Vy0eh2nsvKZtJ//tgxAsAjg0lS2ekT8HXGyj09I3x0cs4/ZQxFFEgEZCK5GW0ScJV+3ZhESoB9weDMihKlTKiDjKBtFrKFeBCdShDpr9aT0nzZXgQdY74VCkfMqKoxWcyOjyMwtkrur6PUm9tPcMYQ5VBlMXdPB1dSVdhQABJg4T/Lyeh0oU3G+fh8E4QtTTqVMQV4nAaI+FV5liyWLN02zvtGJTKh9WEoonBpqmlzj4oWSaaoWNrtJSBhSudAZmg4UMowgVmeKBE2hrZA8fWhbw1I7Ej5Ps/vK3X81gos/v8xZf9v4b2zQr3nVX83SpwAAIQi1QcagRSGHWURMUbVWJ9Sp0uR6jqAsnA8flc//tgxA+AkDT1NKewz8GRJObo9I2oJB2aWFsrnh28mf+hsEovCYeyyPwkjyIg7HbtvOl5TCV8nNAZOx1K/Tg/IbSmd5s+yq5tgQh9mkSGnw5YSwnMCfJ6mSTxnRkFySTvZg0jheGwsGckesou1knESJ2YrIlr3N9F6PCBNxOj8FjPQvwcagOAplOhKmOcyTlIRKRQaDPoVETSLLrZbUt8mWgqxuUAyaa0QGDBxIyDmVIU3Sy13VRPKomrdeVVL+LSalSgk50jXzC+3Gh/9Uvnn/Qq9IaBo9q7xl301wBVofwtShH0MsGiCaJGc4tfMXfq08ysEJGzEsCTSpLGOeMolSXoYasi//tixBSDjNy7FiexKNGGD9KAkZpIIiEMoCZERPIShKIh4UoADGorRkmhj/aHVmlWYxQsqocv3iJF1kQND3cFRQHREeBUO8KP67JZ//lTsS+erDoqIREIRoPjAjFCBtzSEiKlhkQiIZDw2ICMgAw6P/1mk404SBCzCjzLUlJxoKKEgQswmhYOGgZFRQWFhYWFRUVCIoLCwsLCoqz+Ks6xUV4qKCwsLC36hYWFWO/////iwsKiqkxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg=='
+  ],
+  buffers: [],
+  loading: null,
+  decoded: 0,
+  decodeErrors: [],
+  lastIdx: -1,
+  load() {
+    const ctx = this.ensure();
+    if (!ctx || this.loading) return this.loading;
+    this.loading = Promise.all(this.samples.map(async (uri, i) => {
+      try {
+        const bin = atob(uri.split(',')[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+        const buf = await new Promise((resolve, reject) => {
+          const p = ctx.decodeAudioData(bytes.buffer, resolve, reject);
+          if (p && p.then) p.then(resolve, reject);
+        });
+        this.buffers[i] = buf;
+        this.decoded++;
+      } catch (e) { this.decodeErrors.push(String(e && e.message || e)); }
+    }));
+    return this.loading;
+  },
+  unlock() {
+    const ctx = this.ensure();
+    if (ctx) this.load();
+  },
   flick() {
     if (!prefs.soundEnabled || (G && G.config && G.config.dealSoundEnabled === false)) return;
-    const ctx = this.ensure(); if (!ctx) return;
-    const t = ctx.currentTime;
-    const len = Math.floor(ctx.sampleRate * 0.07);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
-    const src = ctx.createBufferSource(); src.buffer = buf;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600 + Math.random() * 800; bp.Q.value = 0.9;
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-    src.connect(bp).connect(g).connect(ctx.destination); src.start(t);
-    // soft "thup" of the card landing
-    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t + 0.02); o.frequency.exponentialRampToValueAtTime(90, t + 0.08);
-    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, t); g2.gain.setValueAtTime(0.18, t + 0.02); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-    o.connect(g2).connect(ctx.destination); o.start(t); o.stop(t + 0.11);
+    const ctx = this.ensure();
+    if (!ctx || ctx.state !== 'running') return; // not unlocked yet - stay silent rather than queue
+    const ready = this.buffers.filter(Boolean);
+    if (!ready.length) { this.load(); return; }
+    // pick a random variation, avoiding an immediate repeat
+    let idx = Math.floor(Math.random() * this.buffers.length);
+    if (this.buffers.length > 1 && idx === this.lastIdx) idx = (idx + 1 + Math.floor(Math.random() * (this.buffers.length - 1))) % this.buffers.length;
+    if (!this.buffers[idx]) idx = this.buffers.indexOf(ready[0]);
+    this.lastIdx = idx;
+    const src = ctx.createBufferSource();
+    src.buffer = this.buffers[idx];
+    src.playbackRate.value = 0.96 + Math.random() * 0.08; // slight natural variation
+    const g = ctx.createGain();
+    g.gain.value = 0.85 + Math.random() * 0.15;
+    src.connect(g).connect(ctx.destination);
+    src.start(0); // overlapping playback is fine: each card gets its own source
+    window.__dealSoundLog = window.__dealSoundLog || [];
+    window.__dealSoundLog.push({ idx, rate: src.playbackRate.value, t: ctx.currentTime, dur: src.buffer.duration });
   },
   chime() {
     if (!prefs.soundEnabled) return;
@@ -573,7 +631,9 @@ const Sound = {
     o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.26);
   }
 };
-document.addEventListener('pointerdown', () => Sound.ensure(), { once: false });
+document.addEventListener('pointerdown', () => Sound.unlock(), { once: false });
+document.addEventListener('keydown', () => Sound.unlock(), { once: false });
+document.addEventListener('touchend', () => Sound.unlock(), { once: false });
 
 /* ====================================================================
    Wake Lock
@@ -1122,22 +1182,42 @@ function renderSetup() {
 function layoutTable(tableEl, stageEl, seatCount) {
   const W = stageEl.clientWidth || window.innerWidth;
   const H = stageEl.clientHeight || window.innerHeight;
-  const tw = Math.min(W * 0.70, 1180);
-  const th = Math.min(H * 0.66, 640);
+  const tw = Math.min(W * 0.76, 1240);
+  const th = Math.min(H * 0.72, 680);
   tableEl.style.width = tw + 'px';
   tableEl.style.height = th + 'px';
-  return { W, H, tw, th, cx: W / 2, cy: H / 2 };
+  return { W, H, tw, th, cx: W / 2, cy: H / 2, N: seatCount || 6 };
 }
 
-function seatPosition(geo, i, N) {
+function seatPosition(geo, i, N, mode) {
   // Seat 1 at bottom centre; numbering increases clockwise (bottom → left → top → right)
   const theta = (i / N) * Math.PI * 2; // 0 = bottom, clockwise
   const a = geo.tw / 2, b = geo.th / 2;
-  const x = geo.cx - a * Math.sin(theta);
-  const y = geo.cy + b * Math.cos(theta);
+  const cnt = geo.N || N || 6;
+  const outX = cnt <= 6 ? 0.11 : cnt <= 8 ? 0.08 : 0.05;
+  let inY = cnt <= 8 ? 0.05 : 0.04;
+  // Lobby high-card draw uses bigger cards: pull top/bottom seats inward so they clear the title and screen edge
+  if (mode === 'lobby') inY = cnt <= 8 ? 0.14 : 0.09;
+  const sideOut = cnt <= 6 ? 0.06 : 0;
+  const a2 = a * (1 + outX * Math.pow(Math.abs(Math.sin(theta)), 1.5)) + sideOut * a * Math.pow(Math.abs(Math.sin(theta)), 4);
+  const b2 = b * (1 - inY * Math.pow(Math.abs(Math.cos(theta)), 1.5));
+  const x = geo.cx - a2 * Math.sin(theta);
+  const y = geo.cy + b2 * Math.cos(theta);
   const nx = -Math.sin(theta) / a, ny = Math.cos(theta) / b;
   const rot = -Math.atan2(nx, ny) * 180 / Math.PI; // left seats +90°, top 180°, right −90°, bottom 0° // outward normal angle; 0 bottom, +90 left, 180 top, -90 right
   return { x, y, rot, theta };
+}
+
+// Big card sizes (about 2x linear / 4x+ area versus the previous build), scaled by seat count and viewport.
+function cardSizes(N, geo) {
+  const vs = Math.max(0.7, Math.min(1.15, Math.min(geo.W / 1280, geo.H / 800)));
+  let hole, high;
+  if (N <= 4) { hole = 92; high = 118; }
+  else if (N <= 6) { hole = 86; high = 112; }
+  else if (N <= 8) { hole = 76; high = 98; }
+  else { hole = 68; high = 86; }
+  const board = N <= 8 ? 138 : 124;
+  return { hole: Math.round(hole * vs), high: Math.round(high * vs), board: Math.round(board * vs) };
 }
 
 function seatSize(N, geo) {
@@ -1148,19 +1228,21 @@ function seatSize(N, geo) {
 
 function buildSeatEl(n, geo, i, N, mode) {
   const s = G.seats[n] || { seat: n, status: 'open' };
-  const pos = seatPosition(geo, i, N);
+  const pos = seatPosition(geo, i, N, mode);
   const { s: sc } = seatSize(N, geo);
   const el = document.createElement('div');
   const open = s.status === 'open' || !s.name;
   el.className = 'seat ' + (open ? 'open' : s.status);
   el.dataset.seat = n;
-  const w = Math.round(150 * sc);
-  el.style.width = w + 'px';
+  el.style.width = 'auto';
+  el.style.minWidth = Math.round(110 * sc) + 'px';
   el.style.left = pos.x + 'px';
   el.style.top = pos.y + 'px';
   el.style.transform = 'translate(-50%, -50%) rotate(' + pos.rot.toFixed(1) + 'deg)';
-  const nameSize = Math.round(16 * sc);
-  const cardW = Math.round(44 * sc);
+  const nameSize = Math.max(13, Math.round(16 * sc));
+  const cs = cardSizes(N, geo);
+  const cardW = cs.hole;
+  const cardH = Math.round(cardW * 1.452);
 
   let html = '<div class="seat-box">';
   const h = G.hand;
@@ -1188,18 +1270,21 @@ function buildSeatEl(n, geo, i, N, mode) {
       if (revealed) el.classList.add('revealed');
       let shown = 2;
       if (dealAnimActive) shown = dealtSeats[n] || 0;
-      html += '<div class="seat-cards' + (shown === 0 ? ' hidden-cards' : '') + '">';
+      html += '<div class="seat-cards' + (shown === 0 ? ' hidden-cards' : '') + (revealed ? ' revealed' : '') + '">';
       for (let c = 0; c < 2; c++) {
         const face = revealed ? cardSrc(cards[c]) : 'images/back.png';
-        html += '<img src="' + face + '" alt="" style="width:' + cardW + 'px;' + (c >= shown ? 'visibility:hidden;' : '') + '" draggable="false">';
+        // face-down: slight fan overlap; revealed: side by side so both cards are fully visible
+        const ml = (c === 1 && !revealed) ? -Math.round(cardW * 0.22) : 0;
+        const tilt = revealed ? 0 : (c === 0 ? -4 : 4);
+        html += '<img src="' + face + '" alt="" style="width:' + cardW + 'px;height:' + cardH + 'px;object-fit:fill;' + (ml ? 'margin-left:' + ml + 'px;' : '') + 'transform:rotate(' + tilt + 'deg);' + (c >= shown ? 'visibility:hidden;' : '') + '" draggable="false">';
       }
       html += '</div>';
     } else if (!open) {
-      html += '<div class="seat-cards" style="height:' + Math.round(cardW * 1.4) + 'px"></div>';
+      html += '<div class="seat-cards" style="height:' + cardH + 'px"></div>';
     }
   } else if (mode === 'lobby') {
     if (!open && G.draw && G.draw.cards && G.draw.cards[n]) {
-      html += '<div class="highcard"><img src="' + cardSrc(G.draw.cards[n]) + '" alt="' + esc(cardLabel(G.draw.cards[n])) + '" style="width:' + Math.round(cardW * 1.25) + 'px" draggable="false"></div>';
+      html += '<div class="highcard"><img src="' + cardSrc(G.draw.cards[n]) + '" alt="' + esc(cardLabel(G.draw.cards[n])) + '" style="width:' + cs.high + 'px;height:' + Math.round(cs.high * 1.452) + 'px" draggable="false"></div>';
     }
   }
   if (mode === 'game' && !open && s.status === 'active') {
@@ -1211,6 +1296,21 @@ function buildSeatEl(n, geo, i, N, mode) {
 }
 
 /* ---------- Lobby ---------- */
+// Nudge lobby seats so they never run under the title/subtitle at the top or off the bottom edge
+// (matters on shorter viewports such as Chrome with its toolbar on the tablet).
+function keepLobbySeatsClear(wrap, geo) {
+  const title = document.querySelector('.lobby-title');
+  const topLimit = (title ? title.getBoundingClientRect().bottom : 50) + 6;
+  const botLimit = geo.H - 6;
+  wrap.querySelectorAll('.seat').forEach(el => {
+    const r = el.getBoundingClientRect();
+    let dy = 0;
+    if (r.top < topLimit) dy = topLimit - r.top;
+    else if (r.bottom > botLimit) dy = botLimit - r.bottom;
+    if (dy) el.style.top = (parseFloat(el.style.top) + dy) + 'px';
+  });
+}
+
 function renderLobby() {
   if (!G) return;
   const N = G.config.seatCount;
@@ -1218,6 +1318,7 @@ function renderLobby() {
   const wrap = $('lobby-seats');
   wrap.innerHTML = '';
   for (let i = 0; i < N; i++) wrap.appendChild(buildSeatEl(i + 1, geo, i, N, 'lobby'));
+  keepLobbySeatsClear(wrap, geo);
   $('lobby-gname').textContent = G.name;
   const taken = seatsTakenCount();
   $('lobby-gsub').textContent = taken + ' / ' + N + ' seats claimed · Game ID ' + G.gameId;
@@ -1285,7 +1386,8 @@ function renderBoard(geo) {
   const h = G.hand;
   const board = $('board');
   board.innerHTML = '';
-  const cw = Math.round(Math.max(44, Math.min(76, geo.th * 0.13)));
+  if ($('burn-slot')) $('burn-slot').innerHTML = '';
+  const cw = cardSizes(G.config.seatCount, geo).board;
   const visible = boardShownOverride != null ? boardShownOverride : (h.visibleBoardCount || 0);
   for (let i = 0; i < 5; i++) {
     if (i === 3 || i === 4) { const g = document.createElement('div'); g.className = 'gap'; board.appendChild(g); }
@@ -1305,7 +1407,7 @@ function renderBoard(geo) {
     const bp = document.createElement('div');
     bp.className = 'burn-pile';
     for (let i = 0; i < burnsShown; i++) { const im = document.createElement('img'); im.src = 'images/back.png'; bp.appendChild(im); }
-    board.appendChild(bp);
+    $('burn-slot').appendChild(bp);
   }
 }
 

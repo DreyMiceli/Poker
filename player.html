@@ -102,7 +102,8 @@
     box-shadow: 0 10px 24px rgba(0,0,0,0.6); background: #fff; overflow: hidden; touch-action: none;
   }
   .hole .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
-  .hole .card .back { transition: transform .08s linear, opacity .08s linear; will-change: transform; }
+  .hole .card .back { opacity: 1; transition: opacity .16s ease-out; will-change: opacity; }
+  .hole.dragging .card .back { transition: none; }
   .hole.peeking .card { box-shadow: 0 0 0 2px var(--gold-2), 0 10px 30px rgba(232,196,94,0.45); }
   .peek-hint { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 13px; pointer-events: none; }
   .wait-state { text-align: center; padding: 0 24px; }
@@ -280,7 +281,8 @@ const auth = firebase.auth();
 const db = firebase.database();
 
 const LS_SESSION = 'pokerPlayer.session.v1'; // { gameId, seat, name }
-const LS_NAME = 'pokerPlayer.name.v1';
+const LS_NAME = 'pokerPlayer.savedName.v1'; // remembered player name, kept across leaves/ended games
+const LS_NAME_OLD = 'pokerPlayer.name.v1';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -405,13 +407,23 @@ function openSeatPicker(gid, switching) {
   const cb = (snap) => { seatPickPub = snap.val(); if (uiScreen === 'seat') renderSeatPick(); };
   ref.on('value', cb);
   seatPickSub = () => ref.off('value', cb);
-  const savedName = (joined && joined.name) || lsGet(LS_NAME) || '';
+  let stored = lsGet(LS_NAME);
+  if (!stored) { const old = lsGet(LS_NAME_OLD); if (old) { stored = old; lsSet(LS_NAME, old); } }
+  const savedName = stored || (joined && joined.name) || '';
   $('inp-player-name').value = savedName;
+  updateClaimButton();
   $('btn-seat-back').textContent = switching ? '← Back' : '← Lobby';
   showScreen('seat');
 }
 function closeSeatPicker() {
   if (seatPickSub) { seatPickSub(); seatPickSub = null; }
+}
+
+function updateClaimButton() {
+  const btn = $('btn-claim');
+  const hasName = !!($('inp-player-name').value || '').trim();
+  btn.disabled = !selectedSeat || !hasName;
+  btn.textContent = selectedSeat ? ((switchingSeat ? 'Switch to Seat ' : 'Claim Seat ') + selectedSeat) : 'Claim Seat';
 }
 
 function seatMapFrom(p) {
@@ -460,7 +472,8 @@ function renderSeatPick() {
   }
   $('pick-hint').textContent = selectedSeat ? ('Selected: Seat ' + selectedSeat) : 'Tap an open seat that matches your chair';
   const btn = $('btn-claim');
-  btn.disabled = !selectedSeat;
+  const hasName = !!($('inp-player-name').value || '').trim();
+  btn.disabled = !selectedSeat || !hasName;
   btn.textContent = selectedSeat ? ((switchingSeat ? 'Switch to Seat ' : 'Claim Seat ') + selectedSeat) : 'Claim Seat';
 }
 
@@ -687,7 +700,7 @@ function renderHand() {
       (revealed ? '' : '<img class="back" src="images/back.png" alt="" draggable="false">') + '</div>';
   }
   html += '</div>';
-  if (!revealed) html += '<div class="peek-hint">Drag up to peek · release to hide</div>';
+  if (!revealed) html += '<div class="peek-hint">Drag on cards to fade backs &amp; peek · release to hide</div>';
   if (isOut) html += '<div class="out-notice" style="position:absolute;bottom:26px">You are OUT</div>';
   zone.innerHTML = html;
   bindPeek();
@@ -698,36 +711,40 @@ function renderHand() {
    Drag-to-peek
    ==================================================================== */
 let peeking = false;
-let peekStartY = 0;
+let peekStartX = 0, peekStartY = 0;
+const PEEK_FULL_DRAG_PX = 140; // drag distance at which the backs are fully transparent
 function setPeek(amount) {
-  // amount 0..1
+  // amount 0..1 → back overlay opacity 1..0 (backs stay in place, faces underneath never move)
+  const a = Math.max(0, Math.min(1, amount));
   document.querySelectorAll('#hole .back').forEach(b => {
-    b.style.transform = 'translateY(' + (-amount * 105) + '%)';
-    b.style.opacity = String(1 - amount * 0.15);
+    b.style.transform = 'none';
+    b.style.opacity = String(1 - a);
   });
   const hole = $('hole');
-  if (hole) hole.classList.toggle('peeking', amount > 0.05);
+  if (hole) hole.classList.toggle('peeking', a > 0.05);
 }
 function endPeek() {
   peeking = false;
-  document.querySelectorAll('#hole .back').forEach(b => { b.style.transform = 'translateY(0)'; b.style.opacity = '1'; });
   const hole = $('hole');
+  if (hole) hole.classList.remove('dragging');
+  document.querySelectorAll('#hole .back').forEach(b => { b.style.transform = 'none'; b.style.opacity = '1'; });
   if (hole) hole.classList.remove('peeking');
 }
 function bindPeek() {
   const hole = $('hole');
   if (!hole) return;
-  if (!$('hole').querySelector('.back')) return; // revealed on table: faces already shown
+  if (!hole.querySelector('.back')) return; // revealed on table: faces already shown
   hole.addEventListener('pointerdown', (e) => {
-    peeking = true; peekStartY = e.clientY;
+    peeking = true; peekStartX = e.clientX; peekStartY = e.clientY;
+    hole.classList.add('dragging');
     try { hole.setPointerCapture(e.pointerId); } catch (err) {}
     e.preventDefault();
   });
   hole.addEventListener('pointermove', (e) => {
     if (!peeking) return;
-    const dy = peekStartY - e.clientY;
-    const h = hole.getBoundingClientRect().height || 200;
-    setPeek(Math.max(0, Math.min(1, dy / (h * 0.55))));
+    const dx = e.clientX - peekStartX, dy = e.clientY - peekStartY;
+    // dragging away from the start point fades the backs out; dragging back fades them in again
+    setPeek(Math.min(1, Math.hypot(dx, dy) / PEEK_FULL_DRAG_PX));
     e.preventDefault();
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => hole.addEventListener(ev, endPeek));
@@ -857,6 +874,12 @@ $('btn-seat-back').onclick = () => {
   else showScreen('lobby');
 };
 $('btn-claim').onclick = claimSelected;
+// Remember the typed name right away, and keep the Claim button in sync with name + seat
+$('inp-player-name').addEventListener('input', () => {
+  const v = ($('inp-player-name').value || '').trim().slice(0, 16);
+  if (v) lsSet(LS_NAME, v);
+  updateClaimButton();
+});
 window.addEventListener('resize', () => render());
 
 function updateConn() {
