@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0e11">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poker Night">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/host-apple-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/host-favicon-32.png">
 <title>Poker Night</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230b0e11%22/><text x=%2216%22 y=%2224%22 font-size=%2222%22 text-anchor=%22middle%22 fill=%22%23e8c45e%22>♠</text></svg>">
 <style>
@@ -108,6 +116,26 @@
     .role .name { font-size: clamp(24px, 7vw, 30px); margin-top: 10px; }
     .role .sub { font-size: clamp(13px, 3.8vw, 16px); margin-top: 4px; }
   }
+
+  /* ---------- Install app (only shown when the browser offers installation) ---------- */
+  [hidden] { display: none !important; }
+  .install-bar {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 20;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 8px;
+  }
+  .install-btn {
+    font: inherit; font-size: 14px; font-weight: 700; color: var(--gold-2); cursor: pointer;
+    background: rgba(18,23,29,0.92); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+  }
+  .install-btn:active { transform: translateY(1px); }
+  .install-hint {
+    font-size: 13px; font-weight: 600; color: #d5dbe2; white-space: nowrap;
+    background: rgba(18,23,29,0.92); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px;
+  }
+  .install-hint b { color: var(--gold-2); }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 </style>
 </head>
 <body>
@@ -158,5 +186,44 @@
       </nav>
     </div>
   </main>
+
+<div class="install-bar">
+  <button type="button" class="install-btn" id="btn-install-index" data-install-btn hidden>⬇ Install app</button>
+  <div class="install-hint" id="install-hint-index" data-install-hint hidden>To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</div>
+</div>
+<script>
+/* Installable app: service worker, Install button, iPhone hint. All optional; failures are ignored (e.g. file://). */
+(function () {
+  const isHttp = location.protocol === 'https:' || location.protocol === 'http:';
+  if ('serviceWorker' in navigator && isHttp) {
+    window.addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} });
+  }
+  // Live site (Cloudflare) serves /host and /player; opened as files, link straight to host.html / player.html.
+  if (isHttp) {
+    const h = document.getElementById('role-host'), p = document.getElementById('role-player');
+    if (h) h.setAttribute('href', './host');
+    if (p) p.setAttribute('href', './player');
+  }
+  const isStandalone = () => {
+    try { return ['fullscreen', 'standalone', 'minimal-ui'].some(m => window.matchMedia && matchMedia('(display-mode: ' + m + ')').matches) || navigator.standalone === true; } catch (e) { return false; }
+  };
+  const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferredPrompt = null;
+  const btn = document.getElementById('btn-install-index'), hint = document.getElementById('install-hint-index');
+  function refresh() {
+    const installed = isStandalone();
+    if (btn) btn.hidden = installed || !deferredPrompt;
+    if (hint) hint.hidden = installed || !isIos() || !!deferredPrompt;
+  }
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; refresh(); });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; refresh(); });
+  if (btn) btn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    const pr = deferredPrompt; deferredPrompt = null; refresh();
+    try { await pr.prompt(); await pr.userChoice; } catch (e) {}
+  });
+  refresh();
+})();
+</script>
 </body>
 </html>

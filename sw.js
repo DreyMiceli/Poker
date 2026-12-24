@@ -2,7 +2,7 @@
    - HTML pages: network-first, so a new deploy shows up on the next load; cached copy only when offline.
    - Card images, icons, manifests: cache-first.
    - Firebase and every other cross-origin request: never intercepted. */
-const VERSION = 'v1';
+const VERSION = 'v2'; // navigations: manual redirects (Cloudflare /host.html -> /host), offline .html aliases
 const STATIC_CACHE = 'poker-static-' + VERSION;
 const PAGE_CACHE = 'poker-pages-' + VERSION;
 const PRECACHE = [
@@ -44,6 +44,17 @@ self.addEventListener('fetch', (event) => {
   if (isHtml(req, url)) {
     event.respondWith((async () => {
       try {
+        if (req.mode === 'navigate') {
+          // Let the browser follow server redirects itself (e.g. Cloudflare /host.html -> 307 /host):
+          // a service worker may not answer a navigation with a response that followed a redirect.
+          const nav = await fetch(req.url, { cache: 'no-store', credentials: 'same-origin', redirect: 'manual' });
+          if (nav.type === 'opaqueredirect') return nav;
+          if (nav && nav.ok) {
+            const cache = await caches.open(PAGE_CACHE);
+            cache.put(req, nav.clone()).catch(() => {});
+          }
+          return nav;
+        }
         const fresh = await fetch(req.url, { cache: 'no-store', credentials: 'same-origin', redirect: 'follow' });
         if (fresh && fresh.ok && !fresh.redirected) {
           const cache = await caches.open(PAGE_CACHE);
@@ -53,6 +64,11 @@ self.addEventListener('fetch', (event) => {
       } catch (e) {
         const cached = await caches.match(req, { ignoreSearch: true });
         if (cached) return cached;
+        // offline: /host.html and /host (and /index.html and /) are the same page
+        const alt = url.pathname.replace(/\.html?$/i, '').replace(/^\/index$/i, '/');
+        const cachedAlt = (await caches.match(url.origin + (alt || '/'), { ignoreSearch: true })) ||
+                          (await caches.match(url.origin + alt + '.html', { ignoreSearch: true }));
+        if (cachedAlt) return cachedAlt;
         throw e;
       }
     })());
