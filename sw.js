@@ -2,7 +2,7 @@
    - HTML pages: network-first, so a new deploy shows up on the next load; cached copy only when offline.
    - Card images, icons, manifests: cache-first.
    - Firebase and every other cross-origin request: never intercepted. */
-const VERSION = 'v2'; // navigations: manual redirects (Cloudflare /host.html -> /host), offline .html aliases
+const VERSION = 'v3'; // new black-spade-on-gold icons; navigations: manual redirects (Cloudflare /host.html -> /host), offline .html aliases
 const STATIC_CACHE = 'poker-static-' + VERSION;
 const PAGE_CACHE = 'poker-pages-' + VERSION;
 const PRECACHE = [
