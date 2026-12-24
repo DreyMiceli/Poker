@@ -3,8 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Poker Night — Player</title>
+<!-- Installable web app (PWA). Relative paths work at /player.html and at /player (live site redirect). -->
+<script>if (/^https?:$/.test(location.protocol)) { const l = document.createElement("link"); l.rel = "manifest"; l.href = "player.webmanifest"; document.head.appendChild(l); }</script>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/player-favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/player-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/player-apple-180.png">
+<meta name="theme-color" content="#0b0e11">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poker Player">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -163,6 +172,14 @@
     font-weight: 700; display: none; max-width: 90vw; text-align: center;
   }
   .toast.show { display: block; }
+
+  /* ---------- Install app ---------- */
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .btn.install { border-color: var(--gold); color: var(--gold-2); }
+  .install-hint { margin: 0 16px 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+    color: #d5dbe2; font-size: 13px; line-height: 1.35; }
+  .install-hint b { color: var(--gold-2); }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -171,8 +188,9 @@
 <section id="screen-lobby" class="screen active">
   <div class="topbar">
     <h1>♠ Poker <span>Night</span></h1>
-    <button class="btn small" id="btn-refresh">↻ Refresh</button>
+    <div class="topbar-actions"><button class="btn small install" id="btn-install-player" data-install-btn hidden>⬇ Install app</button><button class="btn small" id="btn-refresh">↻ Refresh</button></div>
   </div>
+  <div class="install-hint" id="install-hint-player" data-install-hint hidden>Install this app: tap <b>Share</b>, then <b>Add to Home Screen</b>.</div>
   <div class="lbl" style="padding: 0 16px;">Active Games</div>
   <div class="lobby-list" id="lobby-list"></div>
 </section>
@@ -909,6 +927,68 @@ auth.onAuthStateChanged(async (user) => {
 });
 
 window.PokerPlayer = { get joined() { return joined; }, get pub() { return pub; }, get cards() { return myCards; }, get screen() { return uiScreen; } };
+</script>
+<script>
+/* ====================================================================
+   Installable app (PWA): service worker, Install button, iPhone hint, full screen
+   Everything here is optional: failures (file:// pages, unsupported browsers) are ignored.
+   ==================================================================== */
+(function () {
+  const isHttp = location.protocol === 'https:' || location.protocol === 'http:';
+  if ('serviceWorker' in navigator && isHttp) {
+    window.addEventListener('load', () => {
+      try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+    });
+  }
+  const isStandalone = () => {
+    try {
+      return ['fullscreen', 'standalone', 'minimal-ui'].some(m => window.matchMedia && matchMedia('(display-mode: ' + m + ')').matches) || navigator.standalone === true;
+    } catch (e) { return false; }
+  };
+  const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferredPrompt = null;
+  const installBtns = () => [...document.querySelectorAll('[data-install-btn]')];
+  const hints = () => [...document.querySelectorAll('[data-install-hint]')];
+  function refreshInstallUi() {
+    const installed = isStandalone();
+    installBtns().forEach(b => { b.hidden = installed || !deferredPrompt; });
+    hints().forEach(h => { h.hidden = installed || !isIos() || !!deferredPrompt; });
+  }
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; refreshInstallUi(); });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; refreshInstallUi(); });
+  document.addEventListener('DOMContentLoaded', () => {
+    installBtns().forEach(b => b.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      const p = deferredPrompt;
+      deferredPrompt = null;
+      refreshInstallUi();
+      try { await p.prompt(); await p.userChoice; } catch (e) {}
+    }));
+    refreshInstallUi();
+  });
+  if (document.readyState !== 'loading') refreshInstallUi();
+
+  // Full-screen toggle (host): hidden when unsupported or already full screen / installed full screen.
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  function refreshFsButtons() {
+    document.querySelectorAll('[data-fs-btn]').forEach(b => { b.hidden = !fsSupported || !!fsEl() || isStandalone(); });
+  }
+  function goFullscreen() {
+    const el = document.documentElement;
+    try {
+      const r = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
+      if (r && r.catch) r.catch(() => {});
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', refreshFsButtons);
+  document.addEventListener('webkitfullscreenchange', refreshFsButtons);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-fs-btn]').forEach(b => b.addEventListener('click', goFullscreen));
+    refreshFsButtons();
+  });
+  if (document.readyState !== 'loading') refreshFsButtons();
+})();
 </script>
 </body>
 </html>

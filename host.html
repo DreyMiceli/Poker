@@ -2,8 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Poker Night — Tablet Host</title>
+<!-- Installable web app (PWA). Relative paths work at /host.html and at /host (live site redirect). -->
+<script>if (/^https?:$/.test(location.protocol)) { const l = document.createElement("link"); l.rel = "manifest"; l.href = "host.webmanifest"; document.head.appendChild(l); }</script>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/host-favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/host-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/host-apple-180.png">
+<meta name="theme-color" content="#0b0e11">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poker Host">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -29,7 +39,7 @@
   }
   button { font-family: inherit; cursor: pointer; border: none; }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
-  input[type=text], input[type=number] {
+  input[type=text], input[type=password], input[type=number] {
     font-family: inherit; background: #0d1116; color: var(--text);
     border: 1px solid #2c3642; border-radius: 8px; padding: 8px 10px; font-size: 16px; outline: none;
   }
@@ -56,7 +66,8 @@
   .setup-head h1 { margin: 0; font-size: 30px; letter-spacing: 0.5px; }
   .setup-head h1 span { color: var(--gold-2); }
   .setup-head .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
-  .head-actions { display: flex; gap: 10px; }
+  .head-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .head-actions .btn { white-space: nowrap; }
   .setup-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
   .panel { background: var(--panel); border: 1px solid #232c36; border-radius: 16px; padding: 16px 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
   .panel h2 { margin: 0 0 12px; font-size: 17px; color: var(--gold-2); letter-spacing: 0.4px; text-transform: uppercase; }
@@ -250,6 +261,94 @@
   .lobby-qr .qr-label { font-size: 12px; font-weight: 800; color: var(--gold-2); letter-spacing: .5px; background: rgba(10,13,17,0.75); padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
   @media (max-height: 740px) { .lobby-qr .qr-svg { width: 96px; height: 96px; } }
 
+  /* Corner blind/timer HUDs beside each Pause Timer button (top one rotated 180° with its corner) */
+  .corner-hud {
+    display: flex; align-items: center; gap: 9px; padding: 5px 14px; border-radius: 14px;
+    background: rgba(8,11,14,0.86); border: 1.5px solid var(--gold); box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    font-weight: 800; white-space: nowrap; line-height: 1.1;
+  }
+  .corner-hud .hud-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .corner-hud .hud-lvl { color: var(--gold-2); font-size: 14px; letter-spacing: .3px; }
+  .corner-hud .hud-blinds { color: #f2f4f6; font-size: 17px; }
+  .corner-hud .hud-sep { width: 1px; align-self: stretch; background: #3a4552; }
+  .corner-hud .clock { font-size: 28px; font-variant-numeric: tabular-nums; letter-spacing: 1px; color: #fff; }
+  .corner-hud.paused { border-color: #ff7b6b; }
+  .corner-hud .paused-tag { background: #c0392b; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 7px; letter-spacing: 1px; animation: blink 1s infinite; }
+  .corner-hud .next-hand-tag { background: rgba(212,175,55,0.18); color: var(--gold-2); border: 1px solid var(--gold); font-size: 11px; padding: 1px 6px; border-radius: 7px; }
+  .corner-hud .hud-tags { display: flex; flex-direction: column; gap: 3px; }
+  .corner-hud .hud-tags:empty { display: none; }
+  @media (max-height: 740px), (max-width: 1100px) {
+    .corner-hud { padding: 4px 11px; gap: 7px; }
+    .corner-hud .clock { font-size: 24px; }
+    .corner-hud .hud-blinds { font-size: 15px; }
+    .corner-hud .hud-lvl { font-size: 12px; }
+  }
+
+  /* ---------- Inline password field on Setup (create game) ---------- */
+  .setup-pw { margin-bottom: 6px; }
+  .setup-pw-error { min-height: 18px; margin-top: 5px; color: #ff8a7a; font-weight: 700; font-size: 14px; }
+  .setup-pw-error:empty { min-height: 0; margin-top: 0; }
+  .setup-pw input.bad { border-color: #ff7b6b; }
+  /* Keep Setup (now with the inline password field) fully visible without scrolling on short tablet viewports */
+  @media (max-height: 860px) {
+    .setup-wrap { padding-top: 12px; padding-bottom: 12px; }
+    .setup-head { margin-bottom: 10px; }
+    #screen-setup .panel { padding-top: 12px; padding-bottom: 12px; }
+    #screen-setup .field { margin-bottom: 10px; }
+    #screen-setup .setup-pw { margin-bottom: 4px; }
+    .blinds-table td { padding-top: 2px; padding-bottom: 2px; }
+    .setup-foot { margin-top: 10px; }
+    .setup-foot .btn { padding-top: 12px; padding-bottom: 12px; }
+  }
+  @media (max-width: 1100px) {
+    .setup-head { margin-bottom: 6px; }
+    #screen-setup .panel h2 { margin-bottom: 8px; }
+    .setup-foot .btn { padding-top: 10px; padding-bottom: 10px; }
+  }
+  @media (max-height: 740px) {
+    .setup-wrap { padding-top: 8px; padding-bottom: 8px; }
+    .setup-head { margin-bottom: 6px; }
+    #screen-setup .field { margin-bottom: 8px; }
+    .blinds-table td { padding-top: 1px; padding-bottom: 1px; }
+    .blinds-table input { padding-top: 4px; padding-bottom: 4px; }
+    .setup-foot { margin-top: 8px; }
+  }
+  .pw-row { display: flex; gap: 8px; align-items: stretch; }
+  .pw-row input { flex: 1; min-width: 0; font-size: 20px; padding: 10px 12px; letter-spacing: 1px; }
+  .pw-row .btn { padding: 8px 14px; font-size: 15px; }
+  .pw-error { min-height: 22px; margin: 8px 0 10px; color: #ff8a7a; font-weight: 700; font-size: 15px; }
+  .pw-modal .row { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ---------- Active Games panel ---------- */
+  #games-overlay { z-index: 240; }
+  .games-modal { width: min(1120px, 96vw); height: min(720px, 94vh); }
+  .games-modal .modal-head .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .games-head-actions { display: flex; gap: 8px; align-items: center; }
+  .games-unlock { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 10px;
+    border: 1px solid #2a3440; border-radius: 12px; background: var(--panel-2); font-size: 14px; }
+  .games-unlock .lock-state { font-weight: 700; }
+  .games-unlock.unlocked .lock-state { color: #5fd38a; }
+  .games-unlock .pw-inline { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+  .games-unlock .pw-inline input { font-size: 16px; padding: 7px 10px; width: 210px; }
+  .games-unlock .err { color: #ff8a7a; font-weight: 700; }
+  .games-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; border: 1px solid #232c36; border-radius: 12px; -webkit-overflow-scrolling: touch; }
+  table.games-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.games-table th { position: sticky; top: 0; background: #161c23; color: var(--muted); font-size: 12px; text-transform: uppercase;
+    text-align: left; padding: 8px 10px; z-index: 1; }
+  table.games-table td { padding: 8px 10px; border-top: 1px solid #1f2731; vertical-align: middle; }
+  table.games-table tr.mine td { background: rgba(212,175,55,0.10); }
+  table.games-table .g-name { font-weight: 800; font-size: 16px; overflow-wrap: anywhere; max-width: 260px; }
+  table.games-table .g-id { font-family: Consolas, Menlo, monospace; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  table.games-table .g-players { overflow-wrap: anywhere; max-width: 250px; color: #d5dbe2; }
+  table.games-table .mine-tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: #1a1406; background: var(--gold-2); border-radius: 7px; padding: 1px 6px; vertical-align: middle; }
+  table.games-table .orphan-tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #ffd9a0; border: 1px solid #8a6a2a; border-radius: 7px; padding: 0 5px; vertical-align: middle; }
+  table.games-table .st-pill { display: inline-block; padding: 2px 8px; border-radius: 8px; font-weight: 700; font-size: 12px; background: #1c242e; border: 1px solid #303b48; }
+  table.games-table .st-pill.playing { color: #5fd38a; border-color: #2e7d4f; }
+  .games-empty { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 17px; }
+  .games-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 10px; }
+  .games-foot .hint { margin: 0; }
+  @media (max-height: 740px) { .games-modal { height: 94vh; } table.games-table td, table.games-table th { padding: 6px 8px; } }
+
   .toast {
     position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 300;
     background: rgba(18,23,29,0.96); border: 1px solid var(--gold); color: #fff; padding: 10px 18px; border-radius: 12px;
@@ -260,6 +359,15 @@
   .conn.ok { color: #5fd38a; }
   .conn.bad { color: #ff7b6b; }
   #screen-setup .conn { bottom: 8px; }
+
+  /* ---------- Install app / full screen ---------- */
+  .btn.install { border-color: var(--gold); color: var(--gold-2); }
+  .install-hint { color: var(--muted); font-size: 13px; font-weight: 600; align-self: center; max-width: 260px; line-height: 1.25; }
+  .install-hint b { color: var(--gold-2); }
+  /* Keep content clear of notches / rounded corners when installed full screen (viewport-fit=cover) */
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .screen { box-sizing: border-box; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -273,6 +381,10 @@
         <div class="sub">Tablet Host · configure the game night, then open the table lobby</div>
       </div>
       <div class="head-actions">
+        <button class="btn ghost install" id="btn-install-setup" data-install-btn hidden>⬇ Install app</button>
+        <button class="btn ghost" id="btn-fs-setup" data-fs-btn hidden>⛶ Full screen</button>
+        <span class="install-hint" id="install-hint-setup" data-install-hint hidden>To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span>
+        <button class="btn ghost" id="btn-active-games">🗂 Active Games</button>
         <button class="btn ghost" id="btn-sound-setup">🔊 Sound: ON</button>
         <button class="btn ghost" id="btn-resume" disabled>↻ Resume Saved Game</button>
       </div>
@@ -283,7 +395,7 @@
         <h2>Game</h2>
         <div class="field">
           <label for="inp-name">Game Name</label>
-          <input type="text" id="inp-name" value="Friday Poker Night" maxlength="40">
+          <input type="text" id="inp-name" value="" maxlength="40" placeholder="YYYY MMM DD - Poker Night">
         </div>
         <div class="field">
           <label>Players / Seats (2–11)</label>
@@ -303,6 +415,15 @@
             <button class="switch on" id="deal-toggle" aria-label="Toggle dealing sound and animation"></button>
             <span class="lbl" id="deal-toggle-lbl">ON</span>
           </div>
+        </div>
+        <div class="field setup-pw">
+          <label for="setup-pw-input">🔒 Password (needed to create a game)</label>
+          <div class="pw-row">
+            <input type="password" id="setup-pw-input" maxlength="64" placeholder="Password" aria-label="Password"
+                   autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
+            <button type="button" class="btn ghost" id="setup-pw-toggle" aria-label="Show password">👁 Show</button>
+          </div>
+          <div class="setup-pw-error" id="setup-pw-error" role="alert"></div>
         </div>
         <div class="hint" id="saved-hint"></div>
       </div>
@@ -350,7 +471,6 @@
     <div id="game-seats"></div>
     <div class="center-stack" id="game-center">
       <div class="hand-label" id="hand-label">Hand 1</div>
-      <div class="timer-pill" id="timer-pill"></div>
       <div class="board" id="board"></div>
       <div class="actions-row" id="actions-row">
         <div class="street-actions" id="street-actions"></div>
@@ -358,8 +478,8 @@
       </div>
     </div>
   </div>
-  <div class="corner tl"><button class="btn ghost pause-btn">⏸ Pause Timer</button></div>
-  <div class="corner br"><button class="btn ghost pause-btn">⏸ Pause Timer</button></div>
+  <div class="corner tl"><div class="corner-hud" id="hud-tl"></div><button class="btn ghost pause-btn">⏸ Pause Timer</button></div>
+  <div class="corner br"><button class="btn ghost pause-btn">⏸ Pause Timer</button><div class="corner-hud" id="hud-br"></div></div>
   <div class="corner tr"><button class="btn ghost sound-btn">🔊</button><button class="btn ghost host-btn">⚙ Host Controls</button></div>
   <div class="corner bl"><button class="btn ghost host-btn">⚙ Host Controls</button><button class="btn ghost sound-btn">🔊</button></div>
 </section>
@@ -390,6 +510,7 @@
         <button class="btn" id="adm-sound">🔊 Dealing Sound: ON</button>
         <button class="btn" id="adm-misdeal">🃏 Misdeal / Redeal Hand</button>
         <button class="btn" id="adm-lobby">↩ Back to Lobby</button>
+        <button class="btn" id="adm-fs" data-fs-btn hidden>⛶ Full Screen</button>
         <button class="btn danger" id="adm-end">■ End Game Night</button>
         <div class="hint" id="adm-gameid"></div>
       </div>
@@ -406,6 +527,34 @@
     <div class="row">
       <button class="btn" id="dlg-cancel">Cancel</button>
       <button class="btn gold" id="dlg-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Active Games: list and delete games -->
+<div class="overlay" id="games-overlay">
+  <div class="modal games-modal" role="dialog" aria-modal="true" aria-labelledby="games-title">
+    <div class="modal-head">
+      <div><h2 id="games-title">🗂 Active Games</h2><div class="sub" id="games-sub">Loading…</div></div>
+      <div class="games-head-actions">
+        <button class="btn ghost" id="games-refresh">↻ Refresh</button>
+        <button class="btn" id="games-close">✕ Close</button>
+      </div>
+    </div>
+    <div class="games-unlock" id="games-unlock">
+      <span class="lock-state" id="games-lock-state">🔒 Deleting is locked — enter the password to delete games.</span>
+      <div class="pw-inline" id="games-pw-inline">
+        <input type="password" id="games-pw-input" maxlength="64" placeholder="Password" aria-label="Password to unlock deleting"
+               autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
+        <button type="button" class="btn ghost small" id="games-pw-toggle" aria-label="Show password">👁</button>
+        <button type="button" class="btn gold small" id="games-pw-unlock">Unlock</button>
+        <span class="err" id="games-pw-error" role="alert"></span>
+      </div>
+    </div>
+    <div class="games-list" id="games-list"></div>
+    <div class="games-foot">
+      <div class="hint">Times are tablet local time. Deleting removes the game from the lobby and its table data.</div>
     </div>
   </div>
 </div>
@@ -734,6 +883,7 @@ function publish(immediate) {
   const run = () => {
     if (!G) return;
     const gid = G.gameId;
+    if (gameIsGone(gid)) return;
     publicRef(gid).set(buildPublic()).catch(e => console.warn('publish failed', e));
     const h = G.hand;
     const upd = {};
@@ -741,13 +891,14 @@ function publish(immediate) {
       const cards = h && h.holeCards && h.holeCards[n];
       upd[n] = cards ? { handNumber: h.number, cards: cards } : null;
     }
-    db.ref('poker/games/' + gid + '/seatCards').update(upd).catch(e => console.warn('seatCards failed', e));
+    if (!gameIsGone(gid)) db.ref('poker/games/' + gid + '/seatCards').update(upd).catch(e => console.warn('seatCards failed', e));
   };
   if (immediate) run(); else publishTimer = setTimeout(run, 120);
 }
 
 function writeLobbyHeartbeat() {
   if (!G || !fbReady) return;
+  if (gameIsGone(G.gameId)) return;
   const now = Date.now();
   lobbyRef(G.gameId).set({
     gameId: G.gameId,
@@ -1124,6 +1275,7 @@ function showScreen(name) {
   uiScreen = name;
   ['setup', 'lobby', 'game'].forEach(s => $('screen-' + s).classList.toggle('active', s === name));
   if (G) { G.uiScreen = name; saveLocal(); }
+  if (name === 'setup') refreshDefaultGameName();
   render();
 }
 
@@ -1437,16 +1589,18 @@ function updateTimerDisplays() {
   const cur = sch[li];
   const nxt = sch[Math.min(li + 1, sch.length - 1)];
   const rem = currentSecondsRemaining();
-  const pill = $('timer-pill');
-  if (pill) {
-    let html = '<span class="blinds">BLINDS ' + fmtNum(cur.sb) + ' / ' + fmtNum(cur.bb) + '</span>' +
-      '<span class="lvl">LVL ' + (li + 1) + '</span><span class="sep">|</span>' +
-      '<span class="clock">' + fmtClock(rem) + '</span>';
-    if (G.timer.paused) html += '<span class="paused-tag">PAUSED</span>';
-    if (G.timer.pendingNextLevel) html += '<span class="next-hand-tag">Next hand: ' + fmtNum(nxt.sb) + '/' + fmtNum(nxt.bb) + '</span>';
+  document.querySelectorAll('.corner-hud').forEach(pill => {
+    let tags = '';
+    if (G.timer.paused) tags += '<span class="paused-tag">PAUSED</span>';
+    if (G.timer.pendingNextLevel) tags += '<span class="next-hand-tag">Next hand: ' + fmtNum(nxt.sb) + '/' + fmtNum(nxt.bb) + '</span>';
+    let html = '<span class="hud-info"><span class="hud-lvl">Lvl ' + (li + 1) + '</span>' +
+      '<span class="hud-blinds">' + fmtNum(cur.sb) + ' / ' + fmtNum(cur.bb) + '</span></span>' +
+      '<span class="hud-sep"></span>' +
+      '<span class="clock">' + fmtClock(rem) + '</span>' +
+      '<span class="hud-tags">' + tags + '</span>';
     pill.innerHTML = html;
     pill.classList.toggle('paused', !!G.timer.paused);
-  }
+  });
   if ($('adm-clock')) {
     $('adm-level').textContent = 'Level ' + (li + 1) + ' · ' + fmtNum(cur.sb) + ' / ' + fmtNum(cur.bb) + (G.timer.pendingNextLevel ? ' · next hand: ' + fmtNum(nxt.sb) + '/' + fmtNum(nxt.bb) : '');
     $('adm-clock').textContent = fmtClock(rem);
@@ -1701,6 +1855,7 @@ async function endGameNight() {
   const gid = G.gameId;
   detachActions();
   stopHeartbeat();
+  stopGoneWatch(); // our own delete must not be reported as "deleted from another device"
   try {
     if (fbReady) {
       await lobbyRef(gid).remove();
@@ -1715,6 +1870,370 @@ async function endGameNight() {
   toast('Game night ended');
 }
 
+
+/* ====================================================================
+   Password gate for creating a game and deleting games
+   ==================================================================== */
+// SHA-256 (hex) of the host password AFTER trimming and converting to lower case.
+// The hash MUST be computed from the lower-case form, because entries are normalised
+// with trim + toLowerCase before hashing (so the password is case-insensitive).
+// If this constant is empty or not a 64-character hex string, creating and deleting games is BLOCKED.
+const CREATE_PASSWORD_SHA256 = '91c0b7c9c0fa9864fb4e5216123a286d625394476cfc0a4f89f4fbd04ab6270e';
+const LS_CREATE_PW = 'pokerHost.createPassword.v1'; // last correct password typed on this device (pre-fills the field)
+
+function passwordConfigured() { return /^[0-9a-f]{64}$/.test(String(CREATE_PASSWORD_SHA256 || '').trim().toLowerCase()); }
+function normalisePassword(p) { return String(p == null ? '' : p).trim().toLowerCase(); }
+
+async function sha256Hex(text) {
+  const bytes = new TextEncoder().encode(text);
+  if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+    const buf = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return sha256Fallback(bytes);
+}
+// Pure-JS SHA-256, only used if Web Crypto is unavailable (e.g. page served over plain http on a LAN address)
+function sha256Fallback(bytes) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2134,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const l = bytes.length, bitLen = l * 8;
+  const withPad = new Uint8Array(((l + 9 + 63) >> 6) << 6);
+  withPad.set(bytes); withPad[l] = 0x80;
+  const dv = new DataView(withPad.buffer);
+  dv.setUint32(withPad.length - 4, bitLen >>> 0); dv.setUint32(withPad.length - 8, Math.floor(bitLen / 0x100000000));
+  const w = new Uint32Array(64);
+  const rr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < withPad.length; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rr(w[i-15], 7) ^ rr(w[i-15], 18) ^ (w[i-15] >>> 3);
+      const s1 = rr(w[i-2], 17) ^ rr(w[i-2], 19) ^ (w[i-2] >>> 10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25), ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22), mj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + mj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H = H.map((x, i) => (x + [a,b,c,d,e,f,g,h][i]) >>> 0);
+  }
+  return H.map(x => x.toString(16).padStart(8, '0')).join('');
+}
+
+async function checkPassword(entry) {
+  if (!passwordConfigured()) return false;
+  const n = normalisePassword(entry);
+  if (!n) return false;
+  const h = await sha256Hex(n);
+  return h === String(CREATE_PASSWORD_SHA256).trim().toLowerCase();
+}
+function loadSavedPassword() { try { return localStorage.getItem(LS_CREATE_PW) || ''; } catch (e) { return ''; } }
+function savePassword(entry) { try { localStorage.setItem(LS_CREATE_PW, normalisePassword(entry)); } catch (e) {} }
+
+// Inline Setup password field
+function prefillSetupPassword() {
+  const inp = $('setup-pw-input');
+  if (inp && !inp.value) inp.value = loadSavedPassword();
+  if (!passwordConfigured() && $('setup-pw-error')) $('setup-pw-error').textContent = 'No password is set up on this app, so creating games is blocked.';
+}
+async function setupFieldPasswordOk() {
+  const inp = $('setup-pw-input');
+  if (!inp || !normalisePassword(inp.value)) return false;
+  try { return await checkPassword(inp.value); } catch (e) { return false; }
+}
+
+// Deleting from Active Games is unlocked for this page view once the password was entered correctly.
+let deleteUnlocked = false;
+async function savedPasswordUnlocks() {
+  const saved = loadSavedPassword();
+  return !!saved && await checkPassword(saved);
+}
+
+function setPwVisible(input, btn, visible) {
+  input.type = visible ? 'text' : 'password';
+  btn.textContent = visible ? '🙈 Hide' : '👁 Show';
+  btn.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+}
+
+/* ====================================================================
+   Detect when this tablet's game is deleted from somewhere else
+   ==================================================================== */
+let goneWatch = null; // { gid, lobbySeen, publicSeen, off }
+function stopGoneWatch() {
+  if (goneWatch) { try { goneWatch.off(); } catch (e) {} goneWatch = null; }
+}
+function gameIsGone(gid) { return !!(goneWatch && goneWatch.gid === gid && goneWatch.gone); }
+function startGoneWatch() {
+  stopGoneWatch();
+  if (!G || !fbReady) return;
+  const gid = G.gameId;
+  const w = { gid, lobbySeen: false, publicSeen: false, gone: false, lobbyExists: null, publicExists: null };
+  const lref = lobbyRef(gid), pref = publicRef(gid);
+  const check = () => {
+    if (w.gone || !G || G.gameId !== gid) return;
+    // Only treat it as deleted once we have seen it exist, so a freshly created game isn't flagged.
+    if ((w.lobbySeen || w.publicSeen) && w.lobbyExists === false && w.publicExists === false) handleGameDeletedRemotely(gid);
+  };
+  const lcb = (s) => { w.lobbyExists = s.exists(); if (w.lobbyExists) w.lobbySeen = true; check(); };
+  const pcb = (s) => { w.publicExists = s.exists(); if (w.publicExists) w.publicSeen = true; check(); };
+  lref.on('value', lcb);
+  pref.on('value', pcb);
+  w.off = () => { lref.off('value', lcb); pref.off('value', pcb); };
+  goneWatch = w;
+}
+// Before (re)writing, e.g. on reconnect: make sure the game wasn't deleted while we weren't listening.
+async function verifyGameStillExists() {
+  if (!G || !fbReady) return false;
+  const gid = G.gameId;
+  const w = goneWatch;
+  if (!w || w.gid !== gid) return true;
+  try {
+    const [l, p] = await Promise.all([lobbyRef(gid).once('value'), publicRef(gid).once('value')]);
+    if (!G || G.gameId !== gid || goneWatch !== w) return false;
+    if (l.exists()) w.lobbySeen = true;
+    if (p.exists()) w.publicSeen = true;
+    w.lobbyExists = l.exists(); w.publicExists = p.exists();
+    if ((w.lobbySeen || w.publicSeen) && !l.exists() && !p.exists()) { handleGameDeletedRemotely(gid); return false; }
+    return true;
+  } catch (e) { return true; } // read failed (offline/permission) — don't assume deletion
+}
+function handleGameDeletedRemotely(gid) {
+  if (!G || G.gameId !== gid) return;
+  if (goneWatch && goneWatch.gid === gid) goneWatch.gone = true;
+  const name = G.name;
+  detachActions();
+  stopHeartbeat();
+  stopGoneWatch();
+  if (publishTimer) { clearTimeout(publishTimer); publishTimer = null; }
+  G = null;
+  clearLocal();
+  closeAdmin();
+  showScreen('setup');
+  renderSetup();
+  confirmDialog('Game was deleted', 'The game "' + name + '" was deleted from the Active Games list on another device. Nothing more will be written for it. You can open a new table lobby from Setup.', 'OK');
+}
+
+/* ====================================================================
+   Active Games menu
+   ==================================================================== */
+let gamesSubs = [];
+let gamesData = { lobby: null, games: null, lobbyErr: null, gamesErr: null };
+
+function fmtTime(t) {
+  t = Number(t || 0);
+  if (!t) return '—';
+  const d = new Date(t);
+  const today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  const hm = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return sameDay ? hm : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' ' + hm;
+}
+function createdFromId(gid) {
+  const m = /^game_(\d{12,14})_/.exec(String(gid));
+  return m ? Number(m[1]) : 0;
+}
+function statusLabel(st) {
+  return st === 'playing' ? 'In play' : (st === 'draw' ? 'Dealer draw' : (st === 'lobby' ? 'Seating' : (st || '—')));
+}
+
+function collectGames() {
+  const L = gamesData.lobby || {}, GG = gamesData.games || {};
+  const ids = new Set([...Object.keys(L), ...Object.keys(GG)]);
+  const saved = loadLocal();
+  const ownId = (G && G.gameId) || (saved && saved.gameId) || '';
+  const rows = [];
+  ids.forEach((gid) => {
+    const l = L[gid] && typeof L[gid] === 'object' ? L[gid] : null;
+    const g = GG[gid] && typeof GG[gid] === 'object' ? GG[gid] : null;
+    const p = g && g.public && typeof g.public === 'object' ? g.public : null;
+    if (!l && !g) return;
+    const seatsObj = p && p.seats && typeof p.seats === 'object' ? p.seats : {};
+    const names = Object.values(seatsObj).filter(s => s && typeof s === 'object' && s.status !== 'open' && s.name).map(s => String(s.name));
+    const seated = l && l.seatsTaken != null ? Number(l.seatsTaken) : names.length;
+    const seatCount = (l && l.seatCount) || (p && p.seatCount) || '';
+    const lastActive = Math.max(Number((l && l.updatedAt) || 0), Number((p && p.updatedAt) || 0));
+    rows.push({
+      gid, inLobby: !!l, orphan: !l,
+      name: String((l && l.name) || (p && p.name) || '(no name)'),
+      status: String((l && l.status) || (p && p.status) || ''),
+      seated, seatCount, names,
+      created: createdFromId(gid),
+      lastActive,
+      expiresAt: Number((l && l.expiresAt) || 0),
+      mine: !!ownId && gid === ownId
+    });
+  });
+  rows.sort((a, b) => (b.created || b.lastActive) - (a.created || a.lastActive));
+  return rows;
+}
+
+function renderGamesList() {
+  const box = $('games-list');
+  const loaded = gamesData.lobby !== null || gamesData.games !== null || gamesData.lobbyErr || gamesData.gamesErr;
+  if (!loaded) { box.innerHTML = '<div class="games-empty">Loading games…</div>'; return; }
+  const rows = collectGames();
+  const errs = [];
+  if (gamesData.lobbyErr) errs.push('Could not read the lobby list: ' + gamesData.lobbyErr);
+  if (gamesData.gamesErr) errs.push('Could not read the games list: ' + gamesData.gamesErr);
+  $('games-sub').textContent = rows.length + (rows.length === 1 ? ' game' : ' games') + ' in the database' + (errs.length ? ' · ' + errs.join(' · ') : '');
+  if (!rows.length) {
+    box.innerHTML = '<div class="games-empty">' + (errs.length ? esc(errs.join(' · ')) : '🂠 No active games right now.') + '</div>';
+    return;
+  }
+  const expired = (r) => r.expiresAt && r.expiresAt < Date.now();
+  let html = '<table class="games-table"><thead><tr><th>Game</th><th>Status</th><th>Players seated</th><th>Created</th><th>Last active</th><th></th></tr></thead><tbody>';
+  rows.forEach((r) => {
+    html += '<tr data-gid="' + esc(r.gid) + '"' + (r.mine ? ' class="mine"' : '') + '>' +
+      '<td><div class="g-name">' + esc(r.name) + (r.mine ? '<span class="mine-tag">THIS TABLET</span>' : '') + (r.orphan ? '<span class="orphan-tag" title="No lobby entry — only game data exists">no lobby entry</span>' : '') + '</div>' +
+        '<div class="g-id">' + esc(r.gid) + '</div></td>' +
+      '<td><span class="st-pill ' + (r.status === 'playing' ? 'playing' : '') + '">' + esc(statusLabel(r.status)) + '</span>' + (expired(r) ? ' <span class="orphan-tag">expired</span>' : '') + '</td>' +
+      '<td><b>' + esc(r.seated) + '</b>' + (r.seatCount ? ' / ' + esc(r.seatCount) : '') + (r.names.length ? '<div class="g-players">' + esc(r.names.join(', ')) + '</div>' : '') + '</td>' +
+      '<td>' + esc(r.created ? fmtTime(r.created) : '—') + '</td>' +
+      '<td>' + esc(fmtTime(r.lastActive)) + '</td>' +
+      '<td><button class="btn danger small" data-del="' + esc(r.gid) + '">🗑 Delete</button></td>' +
+      '</tr>';
+  });
+  html += '</tbody></table>';
+  box.innerHTML = html;
+  box.querySelectorAll('button[data-del]').forEach((b) => { b.onclick = () => deleteGameFromList(b.getAttribute('data-del')); });
+}
+
+function renderGamesUnlock() {
+  const u = $('games-unlock');
+  u.classList.toggle('unlocked', deleteUnlocked);
+  $('games-lock-state').textContent = deleteUnlocked ? '🔓 Deleting unlocked on this page.' : '🔒 Deleting is locked — enter the password to delete games.';
+  $('games-pw-inline').style.display = deleteUnlocked ? 'none' : 'flex';
+}
+async function unlockDeleting() {
+  const inp = $('games-pw-input'), err = $('games-pw-error');
+  err.textContent = '';
+  if (!passwordConfigured()) { err.textContent = 'No password is set up — deleting is blocked.'; return false; }
+  if (!normalisePassword(inp.value)) { err.textContent = 'Please enter the password.'; inp.focus(); return false; }
+  const entry = inp.value;
+  let good = false;
+  try { good = await checkPassword(entry); } catch (e) {}
+  if (!good) { err.textContent = 'Wrong password.'; inp.select(); return false; }
+  savePassword(entry);
+  deleteUnlocked = true;
+  inp.value = '';
+  renderGamesUnlock();
+  return true;
+}
+
+function stopGamesSubs() { gamesSubs.forEach(f => { try { f(); } catch (e) {} }); gamesSubs = []; }
+async function refreshGames() {
+  if (!fbReady) { gamesData.lobbyErr = 'not connected to Firebase'; renderGamesList(); return; }
+  try { const s = await db.ref('poker/lobby').once('value'); gamesData.lobby = s.val() || {}; gamesData.lobbyErr = null; }
+  catch (e) { gamesData.lobby = gamesData.lobby || {}; gamesData.lobbyErr = e.message || String(e); }
+  try { const s = await db.ref('poker/games').once('value'); gamesData.games = s.val() || {}; gamesData.gamesErr = null; }
+  catch (e) { gamesData.games = gamesData.games || {}; gamesData.gamesErr = e.message || String(e); }
+  renderGamesList();
+}
+async function openActiveGames() {
+  gamesData = { lobby: null, games: null, lobbyErr: null, gamesErr: null };
+  $('games-pw-error').textContent = '';
+  $('games-overlay').classList.add('active');
+  renderGamesList();
+  // Unlocked if this device saved the password earlier, or the Setup password field currently holds the correct password.
+  if (!deleteUnlocked && (await savedPasswordUnlocks() || await setupFieldPasswordOk())) deleteUnlocked = true;
+  renderGamesUnlock();
+  if (!deleteUnlocked) {
+    const inp = $('games-pw-input');
+    inp.value = loadSavedPassword();
+    setTimeout(() => inp.focus(), 60);
+  }
+  stopGamesSubs();
+  if (fbReady) {
+    const lref = db.ref('poker/lobby'), gref = db.ref('poker/games');
+    const lcb = (s) => { gamesData.lobby = s.val() || {}; gamesData.lobbyErr = null; renderGamesList(); };
+    const gcb = (s) => { gamesData.games = s.val() || {}; gamesData.gamesErr = null; renderGamesList(); };
+    const lerr = (e) => { gamesData.lobby = gamesData.lobby || {}; gamesData.lobbyErr = e.message || String(e); renderGamesList(); };
+    const gerr = (e) => { gamesData.games = gamesData.games || {}; gamesData.gamesErr = e.message || String(e); renderGamesList(); };
+    lref.on('value', lcb, lerr); gref.on('value', gcb, gerr);
+    gamesSubs.push(() => lref.off('value', lcb), () => gref.off('value', gcb));
+  } else {
+    gamesData.lobbyErr = 'not connected to Firebase';
+    renderGamesList();
+  }
+}
+function closeActiveGames() { stopGamesSubs(); $('games-overlay').classList.remove('active'); }
+
+async function deleteGameFromList(gid) {
+  if (!gid) return;
+  if (!deleteUnlocked) {
+    if (await setupFieldPasswordOk()) { deleteUnlocked = true; savePassword($('setup-pw-input').value); renderGamesUnlock(); }
+    else {
+      $('games-pw-error').textContent = 'Enter the password above and press Unlock to delete games.';
+      const gi = $('games-pw-input'); if (gi) gi.focus();
+      return;
+    }
+  }
+  const row = collectGames().find(r => r.gid === gid);
+  const name = row ? row.name : gid;
+  const ok = await confirmDialog('Delete game?', 'Delete "' + name + '" (' + gid + ')?' + (row && row.mine ? ' This is this tablet\'s own saved game.' : '') + ' Its lobby entry and table data will be removed. This cannot be undone.', 'Delete', true);
+  if (!ok) return;
+  if (!fbReady) { toast('Not connected to Firebase — nothing was deleted.', 5000); return; }
+  const deletingOwnLive = !!(G && G.gameId === gid);
+  if (deletingOwnLive) stopGoneWatch();
+  try {
+    // Only this gameId is touched.
+    await db.ref('poker/lobby/' + gid).remove();
+    await db.ref('poker/games/' + gid).remove();
+    const saved = loadLocal();
+    if (G && G.gameId === gid) {
+      // we deleted our own live game from this tablet
+      detachActions(); stopHeartbeat(); stopGoneWatch();
+      if (publishTimer) { clearTimeout(publishTimer); publishTimer = null; }
+      G = null; clearLocal(); closeAdmin();
+    } else if (saved && saved.gameId === gid) {
+      clearLocal();
+    }
+    renderSetup();
+    toast('Deleted "' + name + '"');
+  } catch (e) {
+    console.warn('delete failed', e);
+    if (deletingOwnLive && G && G.gameId === gid) startGoneWatch();
+    if (/permission/i.test(String(e && e.message || e))) toast('Firebase refused the delete (permission denied). Nothing was deleted.', 6000);
+    else toast('Could not delete "' + name + '": ' + (e && e.message ? e.message : e), 6000);
+  }
+  renderGamesList();
+}
+
+
+/* ---------- Default game name: local date as "YYYY MMM DD - Poker Night" (e.g. 2026 Dec 24 - Poker Night) ---------- */
+// Uses the device's LOCAL date (not toISOString/UTC), so just after midnight in Malta it shows the new day.
+function defaultGameName(d) {
+  d = d || new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; // English, independent of device language
+  return d.getFullYear() + ' ' + MON[d.getMonth()] + ' ' + pad(d.getDate()) + ' - Poker Night';
+}
+let nameIsAutoDefault = true;   // the field still holds an auto default (not a custom name typed by the host)
+let lastAutoDefault = '';
+function refreshDefaultGameName() {
+  const inp = $('inp-name');
+  const cur = (inp.value || '').trim();
+  // Replace only an untouched/auto default (or an empty field); keep a custom name as typed.
+  if (nameIsAutoDefault || !cur || cur === lastAutoDefault) {
+    lastAutoDefault = defaultGameName();
+    inp.value = lastAutoDefault;
+    nameIsAutoDefault = true;
+  }
+}
+$('inp-name').addEventListener('input', () => {
+  const cur = ($('inp-name').value || '').trim();
+  nameIsAutoDefault = !cur || cur === defaultGameName();
+});
+// A tablet left on the Setup screen past midnight picks up the new date.
+setInterval(() => { if (uiScreen === 'setup' && nameIsAutoDefault) refreshDefaultGameName(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && uiScreen === 'setup') refreshDefaultGameName(); });
+
 /* ====================================================================
    Game lifecycle
    ==================================================================== */
@@ -1724,7 +2243,7 @@ function createGame() {
   for (let n = 1; n <= N; n++) seats[n] = { seat: n, name: '', uid: '', status: 'open' };
   G = {
     gameId: newGameId(),
-    name: ($('inp-name').value || '').trim().slice(0, 40) || 'Friday Poker Night',
+    name: ($('inp-name').value || '').trim().slice(0, 40) || defaultGameName(),
     status: 'lobby',
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -1751,20 +2270,32 @@ function createGame() {
   };
   saveLocal();
   attachActions();
+  startGoneWatch();
   startHeartbeat();
   publish(true);
   showScreen('lobby');
 }
 
-function resumeGame() {
+async function resumeGame() {
   const saved = loadLocal();
   if (!saved) { toast('No saved game'); return; }
+  if (fbReady) {
+    try {
+      const [l, p] = await Promise.all([lobbyRef(saved.gameId).once('value'), publicRef(saved.gameId).once('value')]);
+      if (!l.exists() && !p.exists()) {
+        clearLocal(); renderSetup();
+        toast('The saved game "' + saved.name + '" was deleted, so it cannot be resumed.', 5000);
+        return;
+      }
+    } catch (e) { console.warn('resume check failed', e); }
+  }
   G = saved;
   // normalise
   G.seats = G.seats || {};
   G.timer = G.timer || { levelIndex: 0, secondsRemaining: 1200, paused: true };
   if (!G.timer.paused && G.status === 'playing' && !G.timer.endsAt) G.timer.endsAt = Date.now() + G.timer.secondsRemaining * 1000;
   attachActions();
+  startGoneWatch();
   startHeartbeat();
   publish(true);
   const scr = G.uiScreen === 'setup' ? (G.status === 'playing' ? 'game' : 'lobby') : (G.uiScreen || (G.status === 'playing' ? 'game' : 'lobby'));
@@ -1787,6 +2318,15 @@ $('btn-reset-levels').onclick = () => { setup.blindSchedule = clone(DEFAULT_BLIN
 $('btn-sound-setup').onclick = toggleSound;
 $('btn-resume').onclick = resumeGame;
 $('btn-open-lobby').onclick = async () => {
+  const pwInp = $('setup-pw-input'), pwErr = $('setup-pw-error');
+  const fail = (msg) => { pwErr.textContent = msg; pwInp.classList.add('bad'); pwInp.focus(); pwInp.select(); };
+  if (!passwordConfigured()) { fail('No password is set up on this app, so creating games is blocked.'); return; }
+  if (!normalisePassword(pwInp.value)) { fail('Please enter the password.'); return; }
+  let allowed = false;
+  try { allowed = await checkPassword(pwInp.value); } catch (e) { console.warn('password check failed', e); }
+  if (!allowed) { fail('Wrong password. Please try again.'); return; }
+  pwErr.textContent = ''; pwInp.classList.remove('bad');
+  savePassword(pwInp.value);
   const saved = loadLocal();
   if (saved) {
     const ok = await confirmDialog('Start a new game night?', 'A saved game "' + saved.name + '" exists. Opening a new table lobby replaces the saved session on this tablet (the old game stays in the lobby until it expires or is ended).', 'Start New');
@@ -1796,6 +2336,18 @@ $('btn-open-lobby').onclick = async () => {
   pruneExpiredGames();
   createGame();
 };
+$('btn-active-games').onclick = openActiveGames;
+$('games-close').onclick = closeActiveGames;
+$('games-refresh').onclick = refreshGames;
+$('games-overlay').addEventListener('click', (e) => { if (e.target === $('games-overlay')) closeActiveGames(); });
+$('games-pw-unlock').onclick = unlockDeleting;
+$('games-pw-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); unlockDeleting(); } });
+$('games-pw-toggle').onclick = () => { const i = $('games-pw-input'); i.type = i.type === 'password' ? 'text' : 'password'; i.focus(); };
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if ($('games-overlay').classList.contains('active') && !$('dlg-overlay').classList.contains('active')) closeActiveGames();
+});
+
 $('btn-back-setup').onclick = () => { showScreen('setup'); pruneExpiredGames(); };
 $('btn-lobby-host').onclick = openAdmin;
 $('btn-sound-lobby').onclick = toggleSound;
@@ -1831,7 +2383,13 @@ window.addEventListener('beforeunload', () => { if (G) { syncTimerFromClock(); s
 /* ====================================================================
    Boot
    ==================================================================== */
+$('setup-pw-toggle').onclick = () => { const i = $('setup-pw-input'); setPwVisible(i, $('setup-pw-toggle'), i.type === 'password'); i.focus(); };
+$('setup-pw-input').addEventListener('input', () => { $('setup-pw-error').textContent = ''; $('setup-pw-input').classList.remove('bad'); });
+$('setup-pw-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('btn-open-lobby').click(); } });
+prefillSetupPassword();
+
 loadPrefs();
+refreshDefaultGameName();
 renderSetup();
 requestWakeLock();
 timerLoop();
@@ -1844,11 +2402,14 @@ auth.onAuthStateChanged(async (user) => {
   if (!user) return;
   fbReady = true;
   db.ref('.info/connected').on('value', (s) => {
-    if (s.val() === true) { setConn('ok', '● Live'); if (G) { publish(true); writeLobbyHeartbeat(); } }
+    if (s.val() === true) {
+      setConn('ok', '● Live');
+      if (G) { verifyGameStillExists().then(ok => { if (ok && G) { publish(true); writeLobbyHeartbeat(); } }); }
+    }
     else setConn('bad', '○ Offline');
   });
   await pruneExpiredGames();
-  if (G) { attachActions(); startHeartbeat(); publish(true); }
+  if (G) { attachActions(); startGoneWatch(); startHeartbeat(); publish(true); }
   render();
 });
 
@@ -1859,5 +2420,69 @@ window.PokerHost = {
   handleAction, startHand, nextSeatWhere, computeBlinds
 };
 </script>
+<script>
+/* ====================================================================
+   Installable app (PWA): service worker, Install button, iPhone hint, full screen
+   Everything here is optional: failures (file:// pages, unsupported browsers) are ignored.
+   ==================================================================== */
+(function () {
+  const isHttp = location.protocol === 'https:' || location.protocol === 'http:';
+  if ('serviceWorker' in navigator && isHttp) {
+    window.addEventListener('load', () => {
+      try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+    });
+  }
+  const isStandalone = () => {
+    try {
+      return ['fullscreen', 'standalone', 'minimal-ui'].some(m => window.matchMedia && matchMedia('(display-mode: ' + m + ')').matches) || navigator.standalone === true;
+    } catch (e) { return false; }
+  };
+  const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferredPrompt = null;
+  const installBtns = () => [...document.querySelectorAll('[data-install-btn]')];
+  const hints = () => [...document.querySelectorAll('[data-install-hint]')];
+  function refreshInstallUi() {
+    const installed = isStandalone();
+    installBtns().forEach(b => { b.hidden = installed || !deferredPrompt; });
+    hints().forEach(h => { h.hidden = installed || !isIos() || !!deferredPrompt; });
+  }
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; refreshInstallUi(); });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; refreshInstallUi(); });
+  document.addEventListener('DOMContentLoaded', () => {
+    installBtns().forEach(b => b.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      const p = deferredPrompt;
+      deferredPrompt = null;
+      refreshInstallUi();
+      try { await p.prompt(); await p.userChoice; } catch (e) {}
+    }));
+    refreshInstallUi();
+  });
+  if (document.readyState !== 'loading') refreshInstallUi();
+
+  // Full-screen toggle (host): hidden when unsupported or already full screen / installed full screen.
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  function refreshFsButtons() {
+    document.querySelectorAll('[data-fs-btn]').forEach(b => { b.hidden = !fsSupported || !!fsEl() || isStandalone(); });
+  }
+  function goFullscreen() {
+    const el = document.documentElement;
+    try {
+      const r = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
+      if (r && r.catch) r.catch(() => {});
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', refreshFsButtons);
+  document.addEventListener('webkitfullscreenchange', refreshFsButtons);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-fs-btn]').forEach(b => b.addEventListener('click', goFullscreen));
+    refreshFsButtons();
+  });
+  if (document.readyState !== 'loading') refreshFsButtons();
+})();
+</script>
 </body>
 </html>
+
+
