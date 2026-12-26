@@ -417,6 +417,21 @@
     .corner-hud .hud-pause-ico { width: 30px; height: 30px; font-size: 15px; }
   }
 
+  /* Host-approved seat reclaim prompt */
+  #reclaim-overlay { z-index: 480; background: rgba(2,4,6,0.8); padding: 20px; }
+  .reclaim-modal { width: min(640px, 94vw); text-align: center; border: 3px solid var(--gold); background: linear-gradient(180deg, #171c25, #0c0f14); padding: 26px 30px 24px; }
+  .reclaim-modal .rc-ico { font-size: 44px; line-height: 1; }
+  .reclaim-modal h2 { margin: 8px 0 12px; font-size: 32px; color: #f1d98a; letter-spacing: .3px; }
+  .reclaim-modal .rc-body { margin: 0 0 6px; font-size: 24px; font-weight: 800; line-height: 1.35; color: #fff; }
+  .reclaim-modal .rc-body b { color: #f1d98a; }
+  .reclaim-modal .rc-entered { margin: 4px 0 0; font-size: 16px; color: var(--muted); font-weight: 700; }
+  .reclaim-modal .rc-note { margin: 10px 0 0; font-size: 15px; color: #c9d1d9; }
+  .reclaim-modal .rc-queue { margin-top: 8px; font-size: 14px; color: #f1d98a; font-weight: 800; }
+  .reclaim-modal .rc-actions { display: flex; gap: 16px; margin-top: 22px; }
+  .reclaim-modal .rc-actions .btn { flex: 1; font-size: 24px; font-weight: 900; padding: 18px 12px; border-radius: 14px; }
+  .reclaim-modal .rc-actions .btn.allow { background: linear-gradient(180deg, #3fbf73, #1f8a4c); border-color: #7ee2a4; color: #04150b; }
+  @media (max-height: 600px) { .reclaim-modal { padding: 16px 22px; } .reclaim-modal h2 { font-size: 26px; } .reclaim-modal .rc-body { font-size: 20px; } .reclaim-modal .rc-actions .btn { font-size: 20px; padding: 12px; } }
+
   /* Single-host tab lock overlay */
   .host-lock { position: fixed; inset: 0; z-index: 500; background: rgba(4,6,8,0.78); display: flex; align-items: center; justify-content: center; padding: 20px; }
   .host-lock[hidden] { display: none !important; }
@@ -625,6 +640,22 @@
     <h2 id="host-lock-title">Another host tab took control of this game</h2>
     <p>This tab has stopped updating the table so the two tabs can't overwrite each other. Nothing on this tab was deleted. Close the other tab, or take control back here.</p>
     <button class="btn gold" id="host-lock-take">Take Back Control</button>
+  </div>
+</div>
+
+<!-- Host-approved seat reclaim request (shown in front of everyone at the table) -->
+<div class="overlay" id="reclaim-overlay" role="alertdialog" aria-modal="true" aria-labelledby="reclaim-title">
+  <div class="modal reclaim-modal">
+    <div class="rc-ico">🪑</div>
+    <h2 id="reclaim-title">Seat Reclaim Request</h2>
+    <p class="rc-body" id="reclaim-body"></p>
+    <p class="rc-entered" id="reclaim-entered" hidden></p>
+    <p class="rc-note">Allow only if this is really the player who sits in that seat. Their cards and the current hand stay exactly as they are.</p>
+    <div class="rc-queue" id="reclaim-queue" hidden></div>
+    <div class="rc-actions">
+      <button class="btn danger" id="reclaim-deny">Deny</button>
+      <button class="btn allow" id="reclaim-allow">Allow Reclaim</button>
+    </div>
   </div>
 </div>
 
@@ -923,6 +954,19 @@ function actionClientId(p) {
   const c = (p.clientId != null && String(p.clientId).trim() !== '') ? p.clientId : p.uid;
   return c == null ? '' : String(c).trim();
 }
+// All identities a phone sent (persistent clientId and/or legacy anonymous uid).
+function actionIds(p) {
+  const out = [];
+  if (p && typeof p === 'object') {
+    [p.clientId, p.uid].forEach(v => { const t = v == null ? '' : String(v).trim(); if (t && !out.includes(t)) out.push(t); });
+  }
+  return out;
+}
+function ownerMatchesAny(s, ids) {
+  if (!s) return false;
+  const owner = s.ownerId ? String(s.ownerId) : (s.uid ? String(s.uid) : '');
+  return !!owner && ids.includes(owner);
+}
 function clearSeatOwner(s) { if (s) { s.ownerId = null; } }
 // Make sure every seat carries ownerId (string | null); legacy saves adopt their uid as the owner.
 function normaliseSeatOwners() {
@@ -979,6 +1023,7 @@ function buildPublic() {
       intervalMin: G.config.blindIntervalMin
     },
     seats,
+    reclaimDecisions: (G.reclaimDecisions && Object.keys(G.reclaimDecisions).length) ? G.reclaimDecisions : null,
     updatedAt: Date.now()
   };
 }
@@ -1062,6 +1107,7 @@ async function pruneExpiredGames() {
 function detachActions() {
   actionRefs.forEach(r => r.off());
   actionRefs = [];
+  clearReclaimPrompt();
 }
 function attachActions() {
   detachActions();
@@ -1080,7 +1126,144 @@ function attachActions() {
     ref.on('child_added', handler);
     actionRefs.push({ off: () => ref.off('child_added', handler) });
   });
+  attachReclaimListener(gid);
 }
+
+/* ---------- host-approved seat reclaim ---------- */
+let reclaimQueue = [];    // FIFO of { gid, seat, payload }
+let reclaimCurrent = null;
+function reclaimActionRef(gid, seat) { return actionsRef(gid).child('reclaimSeat').child(String(seat)); }
+function attachReclaimListener(gid) {
+  const ref = actionsRef(gid).child('reclaimSeat');
+  const onReq = (snap) => {
+    if (!G || G.gameId !== gid) return;
+    if (hostLocked) return; // another host tab is in control; leave the request for it
+    const seat = parseInt(snap.key, 10);
+    const payload = snap.val();
+    if (!payload || typeof payload !== 'object') return;
+    handleReclaimRequest(gid, seat, payload);
+  };
+  const onGone = (snap) => {
+    // requester cancelled (or another host answered): drop it from the queue / close the prompt
+    if (!G || G.gameId !== gid) return;
+    const seat = parseInt(snap.key, 10);
+    const rid = (snap.val() && snap.val().requestId) || '';
+    const same = (q) => q && q.gid === gid && q.seat === seat && (!rid || !q.payload.requestId || String(q.payload.requestId) === String(rid));
+    reclaimQueue = reclaimQueue.filter(q => !same(q));
+    if (same(reclaimCurrent) && !reclaimCurrent.deciding) {
+      reclaimCurrent = null;
+      hideReclaimModal();
+      showNextReclaim();
+    } else renderReclaimQueueCount();
+  };
+  ref.on('child_added', onReq);
+  ref.on('child_changed', onReq);
+  ref.on('child_removed', onGone);
+  actionRefs.push({ off: () => { ref.off('child_added', onReq); ref.off('child_changed', onReq); ref.off('child_removed', onGone); } });
+}
+function handleReclaimRequest(gid, seat, payload) {
+  if (!(seat >= 1 && seat <= G.config.seatCount)) { reclaimActionRef(gid, seat).remove().catch(() => {}); return; }
+  const cid = actionClientId(payload);
+  if (!cid) { reclaimActionRef(gid, seat).remove().catch(() => {}); return; }
+  const s = G.seats[seat];
+  if (!seatOccupied(s) || s.leftGame) {
+    // nothing to reclaim: seat is open
+    reclaimActionRef(gid, seat).remove().catch(() => {});
+    return;
+  }
+  if (ownerMatchesAny(s, actionIds(payload)) || String(s.ownerId || '') === cid) {
+    // already this device's seat: just re-publish so it can rejoin
+    publish(true);
+    reclaimActionRef(gid, seat).remove().catch(() => {});
+    return;
+  }
+  const rid = String(payload.requestId || '');
+  if (reclaimCurrent && reclaimCurrent.gid === gid && reclaimCurrent.seat === seat) {
+    if (String(reclaimCurrent.payload.requestId || '') !== rid || String(actionClientId(reclaimCurrent.payload)) !== cid) {
+      reclaimCurrent.payload = payload; // newer request replaced the old one on the same seat
+      if (!reclaimCurrent.deciding) renderReclaimModal();
+    }
+    return;
+  }
+  const qi = reclaimQueue.findIndex(q => q.gid === gid && q.seat === seat);
+  if (qi >= 0) { reclaimQueue[qi].payload = payload; return; }
+  reclaimQueue.push({ gid, seat, payload });
+  showNextReclaim();
+  renderReclaimQueueCount();
+}
+function showNextReclaim() {
+  if (reclaimCurrent || hostLocked || !G) return;
+  while (reclaimQueue.length) {
+    const q = reclaimQueue.shift();
+    if (q.gid !== G.gameId) continue;
+    const s = G.seats[q.seat];
+    if (!seatOccupied(s) || s.leftGame) { reclaimActionRef(q.gid, q.seat).remove().catch(() => {}); continue; }
+    if (ownerMatchesAny(s, actionIds(q.payload))) { publish(true); reclaimActionRef(q.gid, q.seat).remove().catch(() => {}); continue; }
+    reclaimCurrent = q;
+    renderReclaimModal();
+    return;
+  }
+  hideReclaimModal();
+}
+function renderReclaimQueueCount() {
+  const el = $('reclaim-queue');
+  if (!el) return;
+  const n = reclaimQueue.length;
+  el.hidden = !n;
+  el.textContent = n ? (n + ' more reclaim request' + (n > 1 ? 's' : '') + ' waiting') : '';
+}
+function renderReclaimModal() {
+  const q = reclaimCurrent;
+  if (!q) return;
+  const s = G.seats[q.seat] || {};
+  const seatName = s.name || ('Seat ' + q.seat);
+  $('reclaim-body').innerHTML = 'A device is asking to take over <b>Seat ' + q.seat + ' (' + esc(seatName) + ')</b>.';
+  const entered = cleanName(q.payload.name);
+  const en = $('reclaim-entered');
+  en.hidden = !(entered && entered !== seatName);
+  en.textContent = en.hidden ? '' : ('Entered name: ' + entered);
+  renderReclaimQueueCount();
+  $('reclaim-overlay').classList.add('active');
+}
+function hideReclaimModal() { const el = $('reclaim-overlay'); if (el) el.classList.remove('active'); }
+function clearReclaimPrompt() { reclaimQueue = []; reclaimCurrent = null; hideReclaimModal(); }
+async function decideReclaim(allow) {
+  const q = reclaimCurrent;
+  if (!q || q.deciding || !G || hostLocked) return;
+  q.deciding = true;
+  const gid = q.gid, seat = q.seat, payload = q.payload;
+  try {
+    // Use the latest request stored on the seat (a newer device may have replaced it)
+    let latest = payload;
+    try { const sn = await reclaimActionRef(gid, seat).once('value'); if (sn.exists()) latest = sn.val() || payload; } catch (e) {}
+    if (!G || G.gameId !== gid) return;
+    const s = G.seats[seat];
+    const cid = actionClientId(latest);
+    if (allow && cid && seatOccupied(s) && !s.leftGame) {
+      // Transfer ownership in place: status, hole cards, revealed cards, dealer/blinds and hand stay untouched.
+      s.ownerId = cid; s.uid = cid;
+      if (!s.name && cleanName(latest.name)) s.name = cleanName(latest.name);
+      if (G.reclaimDecisions) delete G.reclaimDecisions[seat];
+      saveLocal();
+      publish(true);
+      render();
+      toast('Seat ' + seat + ' reclaimed by ' + (s.name || ('Seat ' + seat)));
+    } else if (!allow) {
+      G.reclaimDecisions = G.reclaimDecisions || {};
+      G.reclaimDecisions[seat] = { requestId: String(latest.requestId || ''), status: 'denied', ts: Date.now() };
+      saveLocal();
+      publish(true);
+      toast('Reclaim request for Seat ' + seat + ' denied');
+    }
+    try { await reclaimActionRef(gid, seat).remove(); } catch (e) {}
+  } finally {
+    if (reclaimCurrent === q) reclaimCurrent = null;
+    hideReclaimModal();
+    showNextReclaim();
+  }
+}
+$('reclaim-allow').onclick = () => { decideReclaim(true); };
+$('reclaim-deny').onclick = () => { decideReclaim(false); };
 
 function cleanName(n) {
   return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16);
@@ -1095,15 +1278,16 @@ function handleAction(kind, seat, p) {
   const uid = cid;
   // Ownership check for updateName / leaveSeat / revealCards:
   // accepted if the seat has no ownerId (legacy seat) or the sender is the owner.
-  const ownerAllows = () => !s.ownerId || String(s.ownerId) === cid;
+  const ownerAllows = () => !s.ownerId || String(s.ownerId) === cid || (!!p.uid && String(s.ownerId) === String(p.uid));
 
   if (kind === 'claimSeat') {
     const givenName = cleanName(p.name);
     const name = givenName || ('Player ' + seat);
     if (seatOccupied(s)) {
       const owner = s.ownerId ? String(s.ownerId) : (s.uid ? String(s.uid) : '');
-      if (owner && owner === cid) {
-        // idempotent reclaim by the same device (reconnect / slow claim): update name if given, re-publish
+      if (owner && (owner === cid || actionIds(p).includes(owner))) {
+        // idempotent reclaim by the same device (reconnect / slow claim / legacy uid seat): update name if given, re-publish.
+        // A legacy seat (ownerId = old anonymous uid) is migrated to the persistent clientId here.
         if (givenName) s.name = givenName;
         s.ownerId = cid; s.uid = cid;
         commit('Seat ' + seat + ' reconnected');
@@ -2464,6 +2648,7 @@ function setHostLocked(locked) {
     if (publishTimer) { clearTimeout(publishTimer); publishTimer = null; }
     stopHeartbeat();
     closeAdmin();
+    clearReclaimPrompt();
   } else if (G && fbReady) {
     attachActions(); // pick up any player actions that arrived while locked
     startHeartbeat();

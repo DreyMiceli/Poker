@@ -86,6 +86,12 @@
   .mini-seat.taken { opacity: 0.7; }
   .mini-seat.sel { border: 2px solid var(--gold-2); box-shadow: 0 0 0 2px var(--gold-2), 0 0 20px rgba(232,196,94,0.8); background: #2a2412; }
   .mini-seat.mine { border-color: #5fd38a; }
+  .mini-seat.reclaimable { cursor: pointer; opacity: 0.92; border-style: solid; border-color: rgba(212,175,55,0.75); }
+  .mini-seat .rc { font-size: 9px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; color: #e8c45e; margin-top: 1px; opacity: .85; }
+  #reclaim-wait-overlay .dialog { text-align: center; border-color: rgba(212,175,55,.7); background: linear-gradient(180deg, #161b24, #0c0f15); }
+  #reclaim-wait-overlay .spin { width: 38px; height: 38px; margin: 4px auto 14px; border-radius: 50%; border: 4px solid rgba(212,175,55,.25); border-top-color: #e8c45e; animation: rcspin 1s linear infinite; }
+  @keyframes rcspin { to { transform: rotate(360deg); } }
+  #dlg-overlay.reclaim-confirm .dialog { border-color: rgba(212,175,55,.7); background: linear-gradient(180deg, #161b24, #0c0f15); }
   .pick-hint { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
 
   /* In-hand */
@@ -419,6 +425,16 @@
   </div>
 </div>
 
+<!-- Host-approved seat reclaim: waiting for the host tablet -->
+<div class="overlay" id="reclaim-wait-overlay" style="z-index:270" role="alertdialog" aria-modal="true">
+  <div class="dialog">
+    <div class="spin"></div>
+    <h2 id="reclaim-wait-title">Waiting for host table…</h2>
+    <p id="reclaim-wait-text">Waiting for host table to approve Seat X…</p>
+    <div class="row"><button class="btn" id="reclaim-wait-cancel">Cancel</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -533,8 +549,15 @@ function seatOccupied(s) {
   return s.status !== 'open' && !!s.name;
 }
 // Seat belongs to another device (only decidable when the host publishes ownerId)
-function ownedByOther(s) { return !!(s && s.ownerId && s.ownerId !== myClientId); }
-function ownedByMe(s) { return !!(s && s.ownerId && s.ownerId === myClientId && seatOccupied(s)); }
+// Legacy fallback: seats claimed by the pre-GUID player app carry the Firebase anonymous uid as ownerId.
+// The anonymous uid persists in this browser, so ownerId === myUid means the seat is still ours.
+function ownerIsMe(s) {
+  if (!s || !s.ownerId) return false;
+  const o = String(s.ownerId);
+  return o === String(myClientId) || (!!myUid && o === String(myUid));
+}
+function ownedByOther(s) { return !!(s && s.ownerId && !ownerIsMe(s)); }
+function ownedByMe(s) { return !!(s && ownerIsMe(s) && seatOccupied(s)); }
 // Contract: ours if occupied && (!ownerId || ownerId === myClientId)
 function seatIsOurs(s) { return seatOccupied(s) && !ownedByOther(s); }
 function findOwnedSeat(p) {
@@ -636,16 +659,19 @@ function openSeatPicker(gid, switching) {
   const cb = (snap) => {
     seatPickPub = snap.val();
     if (uiScreen !== 'seat') return;
+    if (reclaimWait) { checkReclaimWait(seatPickPub); if (reclaimWait || joined) return; }
     if (!switchingSeat && !joined && seatPickPub && !suppressedAutoRejoin.has(gid)) {
       const n = findOwnedSeat(seatPickPub);
       if (n) {
         const st = seatAt(seatPickPub, n);
         joinGame({ gameId: gid, seat: n, name: (st && st.name) || '' }, false);
-        toast('Welcome back to Seat ' + n);
+        if (reclaimToastSeat === n) { reclaimToastSeat = 0; toast('Rejoined Seat ' + n); }
+        else toast('Welcome back to Seat ' + n);
         return;
       }
     }
     renderSeatPick();
+    checkReclaimWait(seatPickPub);
   };
   ref.on('value', cb);
   seatPickSub = () => ref.off('value', cb);
@@ -703,17 +729,20 @@ function renderSeatPick() {
     const y = H / 2 + (th / 2 + 6) * Math.cos(theta) * 1.0;
     const el = document.createElement('div');
     const mine = mineById || !!(joined && joined.gameId === viewGameId && joined.seat === n && !ownedByOther(s));
-    el.className = 'mini-seat ' + (open ? 'open' : 'taken') + (selectedSeat === n ? ' sel' : '') + (mine ? ' mine' : '');
+    const reclaimable = !open && !mine && seatOccupied(s) && !switchingSeat;
+    el.className = 'mini-seat ' + (open ? 'open' : 'taken') + (selectedSeat === n ? ' sel' : '') + (mine ? ' mine' : '') + (reclaimable ? ' reclaimable' : '');
     el.style.left = Math.max(40, Math.min(W - 40, x)) + 'px';
     el.style.top = Math.max(22, Math.min(H - 22, y)) + 'px';
-    el.innerHTML = '<div class="n">Seat ' + n + '</div><div class="nm">' + (open ? 'Open' : (mine ? esc((s && s.name) || 'You') + ' (you)' : esc(s.name))) + '</div>';
+    el.innerHTML = '<div class="n">Seat ' + n + '</div><div class="nm">' + (open ? 'Open' : (mine ? esc((s && s.name) || 'You') + ' (you)' : esc(s.name))) + '</div>' + (reclaimable ? '<div class="rc">tap to reclaim</div>' : '');
     el.onclick = () => {
+      if (reclaimable) { askReclaimSeat(n, s); return; }
       if (!open && !mine) { toast('Seat ' + n + ' is taken by ' + s.name); return; }
       selectedSeat = n; renderSeatPick();
     };
     seatsEl.appendChild(el);
   }
-  $('pick-hint').textContent = selectedSeat ? ('Selected: Seat ' + selectedSeat) : 'Tap an open seat that matches your chair';
+  const anyReclaimable = Object.keys(seats).some(k => { const s = seats[k]; const m = ownedByMe(s) || !!(joined && joined.gameId === viewGameId && joined.seat === Number(k) && !ownedByOther(s)); return !m && seatOccupied(s) && !!s.name; }) && !switchingSeat;
+  $('pick-hint').textContent = selectedSeat ? ('Selected: Seat ' + selectedSeat) : (anyReclaimable ? 'Tap an open seat, or tap your name to request a reclaim' : 'Tap an open seat that matches your chair');
   const btn = $('btn-claim');
   const hasName = !!($('inp-player-name').value || '').trim();
   btn.disabled = !selectedSeat || !hasName;
@@ -746,6 +775,86 @@ async function claimSelected() {
   // Wait for the tablet to confirm by watching public state
   joinGame({ gameId: gid, seat, name }, true);
 }
+
+/* ====================================================================
+   Host-approved seat reclaim (new device / lost storage)
+   ==================================================================== */
+let reclaimWait = null;
+let reclaimToastSeat = 0; // { gid, seat, requestId, name }
+async function askReclaimSeat(n, s) {
+  if (reclaimWait) return;
+  if (!viewGameId) return;
+  if (!fbReady || !myUid) { toast('Still connecting…'); return; }
+  const gid = viewGameId;
+  const seatName = (s && s.name) || ('Seat ' + n);
+  $('dlg-overlay').classList.add('reclaim-confirm');
+  let ok = false;
+  try {
+    ok = await confirmDialog('Reclaim Seat ' + n + '?', 'Seat ' + n + ' is currently held by ' + seatName + '. Send a request to the host tablet so the table can approve your rejoin?', 'Request Reclaim');
+  } finally { $('dlg-overlay').classList.remove('reclaim-confirm'); }
+  if (!ok) return;
+  if (viewGameId !== gid || uiScreen !== 'seat') return;
+  // Re-check: the seat may have become ours or been freed while the dialog was open
+  const cur = seatAt(seatPickPub, n);
+  if (cur && ownedByMe(cur)) { joinGame({ gameId: gid, seat: n, name: cur.name || seatName }, false); return; }
+  const requestId = makeUuid();
+  const entered = ($('inp-player-name').value || '').trim().slice(0, 16);
+  const name = entered || String((cur && cur.name) || seatName).trim();
+  reclaimWait = { gid, seat: n, requestId, name };
+  $('reclaim-wait-text').textContent = 'Waiting for host table to approve Seat ' + n + '…';
+  $('reclaim-wait-overlay').classList.add('active');
+  try {
+    await actionRef(gid, 'reclaimSeat', n).set({ clientId: myClientId, uid: myUid, name, requestId, ts: Date.now() });
+  } catch (e) {
+    endReclaimWait();
+    toast('Could not send the reclaim request. Please try again.', 4000);
+    return;
+  }
+  checkReclaimWait(seatPickPub);
+}
+function endReclaimWait() {
+  reclaimWait = null;
+  $('reclaim-wait-overlay').classList.remove('active');
+}
+function checkReclaimWait(p) {
+  const w = reclaimWait;
+  if (!w || !p) return;
+  const s = seatAt(p, w.seat);
+  if (s && seatOccupied(s) && s.ownerId && String(s.ownerId) === String(myClientId)) {
+    endReclaimWait();
+    suppressedAutoRejoin.delete(w.gid);
+    joinGame({ gameId: w.gid, seat: w.seat, name: s.name || w.name }, false);
+    reclaimToastSeat = w.seat;
+    toast('Rejoined Seat ' + w.seat);
+    return;
+  }
+  const dec = p.reclaimDecisions && (p.reclaimDecisions[w.seat] || p.reclaimDecisions[String(w.seat)]);
+  if (dec && String(dec.requestId || '') === String(w.requestId) && dec.status === 'denied') {
+    endReclaimWait();
+    toast('Host declined the reclaim request for Seat ' + w.seat + '.', 4000);
+    if (uiScreen === 'seat') renderSeatPick();
+    return;
+  }
+  if (s && !seatOccupied(s)) {
+    // seat was freed meanwhile: nothing to reclaim any more
+    endReclaimWait();
+    actionRef(w.gid, 'reclaimSeat', w.seat).once('value').then(sn => { const v = sn.val(); if (v && v.requestId === w.requestId) actionRef(w.gid, 'reclaimSeat', w.seat).remove().catch(() => {}); }).catch(() => {});
+    toast('Seat ' + w.seat + ' is now open — tap it to claim it.');
+  }
+}
+async function cancelReclaimWait() {
+  const w = reclaimWait;
+  if (!w) return;
+  endReclaimWait();
+  try {
+    const sn = await actionRef(w.gid, 'reclaimSeat', w.seat).once('value');
+    const v = sn.val();
+    if (v && String(v.requestId) === String(w.requestId)) await actionRef(w.gid, 'reclaimSeat', w.seat).remove();
+  } catch (e) {}
+  // If the host approved in the meantime, the seat picker subscription will bring us back in.
+}
+$('reclaim-wait-cancel').onclick = () => { cancelReclaimWait(); };
+$('btn-seat-back').addEventListener('click', () => { if (reclaimWait) cancelReclaimWait(); });
 
 /* ====================================================================
    Joined game
@@ -857,14 +966,25 @@ function onPublicUpdate() {
     }
     // Our device owns a different seat in this game (e.g. host moved us) → follow it
     const owned = findOwnedSeat(pub);
-    if (owned && owned !== joined.seat && !(s && s.ownerId === myClientId)) {
+    if (owned && owned !== joined.seat && !ownerIsMe(s)) {
       const st = seatAt(pub, owned);
       joinGame({ gameId: joined.gameId, seat: owned, name: (st && st.name) || joined.name }, false);
       return;
     }
   }
   if (s && s.name && s.name !== joined.name) { joined.name = s.name; lsSet(LS_SESSION, joined); }
+  maybeUpgradeLegacyOwner(s);
   render();
+}
+let legacyUpgradeSent = '';
+function maybeUpgradeLegacyOwner(s) {
+  if (!joined || pendingClaim || !s || !myUid || !fbReady) return;
+  if (!seatOccupied(s) || !s.ownerId) return;
+  if (String(s.ownerId) !== String(myUid) || String(s.ownerId) === String(myClientId)) return;
+  const key = joined.gameId + ':' + joined.seat;
+  if (legacyUpgradeSent === key) return;
+  legacyUpgradeSent = key;
+  actionRef(joined.gameId, 'claimSeat', joined.seat).set(actionPayload({ name: '' })).catch(() => {});
 }
 
 function clearHandDom() {
