@@ -153,6 +153,16 @@
   .badges { position: absolute; top: -12px; right: -10px; display: flex; gap: 3px; z-index: 5; }
   .badge { min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; border: 1.5px solid rgba(0,0,0,0.5); box-shadow: 0 2px 5px rgba(0,0,0,0.6); }
   .badge.d { background: #f5f5f5; color: #111; }
+  /* MOCKUP: D / SB / BB ~4x area (2x linear) */
+  #game-seats .badges { top: -30px; right: -26px; gap: 6px; }
+  #game-seats .badge.d, #game-seats .badge.sb, #game-seats .badge.bb {
+    min-width: 48px; height: 48px; padding: 0 10px; border-radius: 24px; font-size: 25px; font-weight: 900;
+    border: 3px solid rgba(0,0,0,0.65); box-shadow: 0 4px 12px rgba(0,0,0,0.75), inset 0 0 0 3px rgba(255,255,255,0.35);
+    letter-spacing: .5px; line-height: 1;
+  }
+  #game-seats .badge.d { background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f3f3f3 60%, #dcdcdc 100%); color: #111; border-color: #d4af37; box-shadow: 0 0 0 3px #f1d98a, 0 4px 12px rgba(0,0,0,0.75); }
+  #game-seats .badge.sb { background: radial-gradient(circle at 50% 35%, #4a9bff 0%, #2f80ed 60%, #1d5fbf 100%); color: #fff; border-color: #ffffff; }
+  #game-seats .badge.bb { background: radial-gradient(circle at 50% 35%, #ffe28a 0%, #d4af37 60%, #b08d22 100%); color: #1a1406; border-color: #ffffff; }
   .badge.sb { background: #2f80ed; color: #fff; }
   .badge.bb { background: #d4af37; color: #1a1406; }
   .badge.out { background: #555; color: #eee; font-size: 10px; }
@@ -370,6 +380,52 @@
   body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .screen { box-sizing: border-box; }
   [hidden] { display: none !important; }
+
+  /* MOCKUP: enlarged corner HUD with inline pause/play icon */
+  .corner-hud { cursor: pointer; user-select: none; gap: 14px; padding: 8px 18px; border-radius: 18px; border-width: 2.5px; }
+  .corner-hud .hud-info { align-items: center; gap: 3px; }
+  .corner-hud .hud-lvl { font-size: 21px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 900; }
+  .corner-hud .hud-blinds { font-size: 34px; font-weight: 900; line-height: 1; color: #fff; }
+  .corner-hud .hud-clockwrap { display: flex; align-items: center; gap: 10px; }
+  .corner-hud .clock { font-size: 44px; font-weight: 900; }
+  .corner-hud .hud-pause-ico {
+    width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px; line-height: 1; color: #f1d98a; background: rgba(212,175,55,0.16); border: 2px solid var(--gold);
+  }
+  .corner-hud.paused .hud-pause-ico { color: #1a1406; background: linear-gradient(180deg, #f1d98a, #d4af37); border-color: #fff1bd; animation: pulse 1.2s infinite; }
+  @media (max-height: 740px), (max-width: 1100px) {
+    .corner-hud { padding: 6px 14px; gap: 11px; }
+    .corner-hud .clock { font-size: 36px; }
+    .corner-hud .hud-blinds { font-size: 28px; }
+    .corner-hud .hud-lvl { font-size: 17px; }
+    .corner-hud .hud-pause-ico { width: 34px; height: 34px; font-size: 17px; }
+  }
+
+  /* MOCKUP: compact stacked corner HUD, clear of 11-seat corner seats */
+  .corner-hud { padding: 4px 16px; gap: 12px; }
+  .corner-hud .hud-info { gap: 1px; }
+  .corner-hud .hud-lvl { font-size: 19px; }
+  .corner-hud .hud-blinds { font-size: 31px; }
+  .corner-hud .clock { font-size: 40px; }
+  .corner-hud .hud-pause-ico { width: 36px; height: 36px; font-size: 18px; }
+  .conn { right: auto; left: 50%; transform: translateX(-50%); bottom: 4px; }
+  @media (max-height: 740px), (max-width: 1100px) {
+    .corner-hud { padding: 3px 13px; gap: 10px; }
+    .corner-hud .clock { font-size: 32px; }
+    .corner-hud .hud-blinds { font-size: 26px; }
+    .corner-hud .hud-lvl { font-size: 16px; }
+    .corner-hud .hud-pause-ico { width: 30px; height: 30px; font-size: 15px; }
+  }
+
+  /* Single-host tab lock overlay */
+  .host-lock { position: fixed; inset: 0; z-index: 500; background: rgba(4,6,8,0.78); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .host-lock[hidden] { display: none !important; }
+  .host-lock-card { max-width: 560px; background: #12171d; border: 2.5px solid var(--gold); border-radius: 18px; padding: 26px 30px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
+  .host-lock-ico { font-size: 40px; line-height: 1; color: #f1d98a; }
+  .host-lock-card h2 { margin: 10px 0 8px; font-size: 24px; color: #f1d98a; }
+  .host-lock-card p { margin: 0 0 18px; color: #d5dbe1; font-size: 16px; line-height: 1.4; }
+  .host-lock-card .btn { font-size: 18px; padding: 12px 26px; }
+  .games-table .btn.resume-btn { margin-right: 6px; }
 </style>
 </head>
 <body>
@@ -480,8 +536,8 @@
       </div>
     </div>
   </div>
-  <div class="corner tl"><div class="corner-hud" id="hud-tl"></div><button class="btn ghost pause-btn">⏸ Pause Timer</button></div>
-  <div class="corner br"><button class="btn ghost pause-btn">⏸ Pause Timer</button><div class="corner-hud" id="hud-br"></div></div>
+  <div class="corner tl"><div class="corner-hud" id="hud-tl" role="button" tabindex="0" title="Tap to pause / resume the blind timer"></div></div>
+  <div class="corner br"><div class="corner-hud" id="hud-br" role="button" tabindex="0" title="Tap to pause / resume the blind timer"></div></div>
   <div class="corner tr"><button class="btn ghost sound-btn">🔊</button><button class="btn ghost host-btn">⚙ Host Controls</button></div>
   <div class="corner bl"><button class="btn ghost host-btn">⚙ Host Controls</button><button class="btn ghost sound-btn">🔊</button></div>
 </section>
@@ -512,6 +568,7 @@
         <button class="btn" id="adm-sound">🔊 Dealing Sound: ON</button>
         <button class="btn" id="adm-misdeal">🃏 Misdeal / Redeal Hand</button>
         <button class="btn" id="adm-lobby">↩ Back to Lobby</button>
+        <button class="btn" id="adm-setup">← Back to Setup</button>
         <button class="btn" id="adm-fs" data-fs-btn hidden>⛶ Full Screen</button>
         <button class="btn danger" id="adm-end">■ End Game Night</button>
         <div class="hint" id="adm-gameid"></div>
@@ -558,6 +615,16 @@
     <div class="games-foot">
       <div class="hint">Times are tablet local time. Deleting removes the game from the lobby and its table data.</div>
     </div>
+  </div>
+</div>
+
+<!-- Single-host tab lock: shown when another host tab takes control of this game -->
+<div class="host-lock" id="host-lock" hidden role="alertdialog" aria-modal="true" aria-labelledby="host-lock-title">
+  <div class="host-lock-card">
+    <div class="host-lock-ico">⚠</div>
+    <h2 id="host-lock-title">Another host tab took control of this game</h2>
+    <p>This tab has stopped updating the table so the two tabs can't overwrite each other. Nothing on this tab was deleted. Close the other tab, or take control back here.</p>
+    <button class="btn gold" id="host-lock-take">Take Back Control</button>
   </div>
 </div>
 
@@ -619,6 +686,22 @@ let boardShownOverride = null; // board cards shown during burn/deal animation
 let fbReady = false;
 let actionRefs = [];
 let heartbeatTimer = null;
+
+/* ---------- Single-host tab lock ---------- */
+function makeHostInstanceId() {
+  try { if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID(); } catch (e) {}
+  try {
+    if (window.crypto && crypto.getRandomValues) {
+      const b = new Uint8Array(16); crypto.getRandomValues(b);
+      return 'h-' + [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) {}
+  return 'h-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+}
+const hostInstanceId = makeHostInstanceId();
+let hostLocked = false;      // true while another host tab owns public/hostId
+let hostLockWatch = null;    // { gid, ref, cb }
+let hostClaimPending = false; // true between (re)claiming and our own hostId landing in Firebase
 
 /* ====================================================================
    Utilities
@@ -833,6 +916,26 @@ function blindsLabel() {
   return l ? (l.sb + '/' + l.bb) : '';
 }
 
+function seatOccupied(s) { return !!(s && s.status && s.status !== 'open'); }
+// Identity sent by a player's phone: persistent clientId (new player app), falling back to uid (older player app).
+function actionClientId(p) {
+  if (!p || typeof p !== 'object') return '';
+  const c = (p.clientId != null && String(p.clientId).trim() !== '') ? p.clientId : p.uid;
+  return c == null ? '' : String(c).trim();
+}
+function clearSeatOwner(s) { if (s) { s.ownerId = null; } }
+// Make sure every seat carries ownerId (string | null); legacy saves adopt their uid as the owner.
+function normaliseSeatOwners() {
+  if (!G || !G.seats) return;
+  for (const k of Object.keys(G.seats)) {
+    const s = G.seats[k];
+    if (!s || typeof s !== 'object') continue;
+    if (!seatOccupied(s) || s.leftGame) { s.ownerId = null; continue; }
+    if (s.ownerId == null || s.ownerId === '') s.ownerId = s.uid ? String(s.uid) : null;
+    else s.ownerId = String(s.ownerId);
+  }
+}
+
 function buildPublic() {
   const sch = G.config.blindSchedule;
   const li = Math.min(G.timer.levelIndex, sch.length - 1);
@@ -849,12 +952,14 @@ function buildPublic() {
       status: s.status || 'open',
       highCard: (G.draw && G.draw.cards && G.draw.cards[n]) ? G.draw.cards[n] : '',
       revealedOnTable: revealed,
-      revealedCards: revealed ? h.holeCards[n] : null
+      revealedCards: revealed ? h.holeCards[n] : null,
+      ownerId: (seatOccupied(s) && !s.leftGame && s.ownerId) ? String(s.ownerId) : null
     };
   }
   const h = G.hand || {};
   return {
     gameId: G.gameId,
+    hostId: hostInstanceId,
     name: G.name,
     status: G.status,
     seatCount: G.config.seatCount,
@@ -879,11 +984,12 @@ function buildPublic() {
 }
 
 let publishTimer = null;
+function hostWritesBlocked() { return hostLocked; }
 function publish(immediate) {
-  if (!G || !fbReady) return;
+  if (!G || !fbReady || hostLocked) return;
   if (publishTimer) { clearTimeout(publishTimer); publishTimer = null; }
   const run = () => {
-    if (!G) return;
+    if (!G || hostLocked) return;
     const gid = G.gameId;
     if (gameIsGone(gid)) return;
     publicRef(gid).set(buildPublic()).catch(e => console.warn('publish failed', e));
@@ -899,7 +1005,7 @@ function publish(immediate) {
 }
 
 function writeLobbyHeartbeat() {
-  if (!G || !fbReady) return;
+  if (!G || !fbReady || hostLocked) return;
   if (gameIsGone(G.gameId)) return;
   const now = Date.now();
   lobbyRef(G.gameId).set({
@@ -965,6 +1071,7 @@ function attachActions() {
     const ref = actionsRef(gid).child(kind);
     const handler = (snap) => {
       if (!G || G.gameId !== gid) return;
+      if (hostLocked) return; // another host tab is in control; leave the action for it
       const seat = parseInt(snap.key, 10);
       const payload = snap.val() || {};
       handleAction(kind, seat, payload);
@@ -982,43 +1089,53 @@ function cleanName(n) {
 function handleAction(kind, seat, p) {
   if (!G) return;
   if (!(seat >= 1 && seat <= G.config.seatCount)) return;
-  const s = G.seats[seat] || (G.seats[seat] = { seat, name: '', uid: '', status: 'open' });
-  const uid = String(p.uid || '');
-  if (!uid) return;
+  const s = G.seats[seat] || (G.seats[seat] = { seat, name: '', uid: '', ownerId: null, status: 'open' });
+  const cid = actionClientId(p);
+  if (!cid) return;
+  const uid = cid;
+  // Ownership check for updateName / leaveSeat / revealCards:
+  // accepted if the seat has no ownerId (legacy seat) or the sender is the owner.
+  const ownerAllows = () => !s.ownerId || String(s.ownerId) === cid;
 
   if (kind === 'claimSeat') {
-    const name = cleanName(p.name) || ('Player ' + seat);
-    // If this uid already sits elsewhere, ignore (must switch via leave first) — unless that seat is this one
-    const other = Object.values(G.seats).find(x => x && x.uid === uid && x.status !== 'open' && x.seat !== seat);
-    if (s.status !== 'open') {
-      if (s.uid === uid) { s.name = name; commit('Seat ' + seat + ' reconnected'); }
-      return; // taken by someone else → reject
+    const givenName = cleanName(p.name);
+    const name = givenName || ('Player ' + seat);
+    if (seatOccupied(s)) {
+      const owner = s.ownerId ? String(s.ownerId) : (s.uid ? String(s.uid) : '');
+      if (owner && owner === cid) {
+        // idempotent reclaim by the same device (reconnect / slow claim): update name if given, re-publish
+        if (givenName) s.name = givenName;
+        s.ownerId = cid; s.uid = cid;
+        commit('Seat ' + seat + ' reconnected');
+      }
+      return; // occupied by a different owner (or owner unknown) → reject
     }
+    // If this client already sits elsewhere, move them (free the old seat)
+    const other = Object.values(G.seats).find(x => x && seatOccupied(x) && x.seat !== seat && ((x.ownerId && String(x.ownerId) === cid) || (!x.ownerId && x.uid === cid)));
     if (other) {
-      // move player: free old seat
-      other.status = 'open'; other.name = ''; other.uid = '';
+      other.status = 'open'; other.name = ''; other.uid = ''; other.ownerId = null; delete other.leftGame;
     }
-    s.name = name; s.uid = uid;
+    s.name = name; s.uid = cid; s.ownerId = cid; delete s.leftGame;
     s.status = (G.status === 'playing') ? 'out' : 'active'; // late joiners wait as sitting-out until host reinstates
     commit(name + ' joined Seat ' + seat);
   } else if (kind === 'updateName') {
-    if (s.uid !== uid) return;
+    if (!seatOccupied(s) || !ownerAllows()) return;
     const name = cleanName(p.name);
     if (!name) return;
     s.name = name;
     commit();
   } else if (kind === 'leaveSeat') {
-    if (s.uid !== uid) return;
+    if (!seatOccupied(s) || !ownerAllows()) return;
     const nm = s.name;
     if (G.status === 'playing' && (s.status === 'active' || s.status === 'eliminating')) {
-      s.status = 'eliminating'; s.uid = ''; // keep seat visible until hand ends, then out
+      s.status = 'eliminating'; s.uid = ''; s.ownerId = null; // keep seat visible until hand ends, then out
       s.leftGame = true;
     } else {
-      s.status = 'open'; s.name = ''; s.uid = '';
+      s.status = 'open'; s.name = ''; s.uid = ''; s.ownerId = null;
     }
     commit(nm + ' left Seat ' + seat);
   } else if (kind === 'revealCards') {
-    if (s.uid !== uid) return;
+    if (!seatOccupied(s) || !ownerAllows()) return;
     const h = G.hand;
     if (!h || G.status !== 'playing') return;
     if (Number(p.handNumber) !== Number(h.number)) return;
@@ -1126,12 +1243,16 @@ function applyPendingLevel() {
   }
 }
 
+let newHandLockUntil = 0;
 function startHand(first) {
   if (animating) return;
+  // Double-tap guard: ignore a second New Hand while the previous hand transition is still settling
+  // (also covers the case where dealing animations are turned off and finish instantly).
+  if (!first && Date.now() < newHandLockUntil) return;
   // finalize eliminations / leavers
   seatList().forEach(s => {
     if (s.status === 'eliminating') { s.status = 'out'; }
-    if (s.leftGame) { s.status = 'open'; s.name = ''; s.uid = ''; delete s.leftGame; }
+    if (s.leftGame) { s.status = 'open'; s.name = ''; s.uid = ''; s.ownerId = null; delete s.leftGame; }
   });
   const active = seatList().filter(s => s.status === 'active');
   if (active.length < 2) { toast('Need at least 2 active players'); render(); return; }
@@ -1156,6 +1277,7 @@ function startHand(first) {
   } else if (!G.timer.paused && !G.timer.endsAt) {
     G.timer.endsAt = Date.now() + G.timer.secondsRemaining * 1000;
   }
+  if (!first) newHandLockUntil = Date.now() + 1200;
   saveLocal();
   publish(true);
   writeLobbyHeartbeat();
@@ -1234,7 +1356,11 @@ function adjustTimer(deltaSec) {
   syncTimerFromClock();
   t.secondsRemaining = Math.max(0, t.secondsRemaining + deltaSec);
   if (!t.paused) t.endsAt = Date.now() + t.secondsRemaining * 1000;
-  if (t.secondsRemaining > 0 && t.pendingNextLevel && t.expiredHandled) { /* stays pending until next hand */ }
+  // +1 Min after 00:00: the current level gets the extra minute, so cancel the queued next level.
+  if (deltaSec > 0 && t.secondsRemaining > 0 && (t.pendingNextLevel || t.expiredHandled)) {
+    t.pendingNextLevel = false;
+    t.expiredHandled = false;
+  }
   saveLocal(); publish(true); render();
 }
 function jumpLevel(dir) {
@@ -1595,10 +1721,10 @@ function updateTimerDisplays() {
     let tags = '';
     if (G.timer.paused) tags += '<span class="paused-tag">PAUSED</span>';
     if (G.timer.pendingNextLevel) tags += '<span class="next-hand-tag">Next hand: ' + fmtNum(nxt.sb) + '/' + fmtNum(nxt.bb) + '</span>';
-    let html = '<span class="hud-info"><span class="hud-lvl">Lvl ' + (li + 1) + '</span>' +
+    let html = '<span class="hud-info"><span class="hud-lvl">Level ' + (li + 1) + '</span>' +
       '<span class="hud-blinds">' + fmtNum(cur.sb) + ' / ' + fmtNum(cur.bb) + '</span></span>' +
       '<span class="hud-sep"></span>' +
-      '<span class="clock">' + fmtClock(rem) + '</span>' +
+      '<span class="hud-clockwrap"><span class="hud-pause-ico" aria-label="' + (G.timer.paused ? 'Resume timer' : 'Pause timer') + '">' + (G.timer.paused ? '▶' : '⏸') + '</span><span class="clock">' + fmtClock(rem) + '</span></span>' +
       '<span class="hud-tags">' + tags + '</span>';
     pill.innerHTML = html;
     pill.classList.toggle('paused', !!G.timer.paused);
@@ -1752,7 +1878,7 @@ async function freeSeat(n) {
   const ok = await confirmDialog('Free Seat ' + n + '?', 'Remove ' + (s.name || 'this player') + ' from Seat ' + n + '? Their phone will return to the lobby.', 'Free Seat', true);
   if (!ok) return;
   const nm = s.name;
-  s.status = 'open'; s.name = ''; s.uid = ''; delete s.leftGame;
+  s.status = 'open'; s.name = ''; s.uid = ''; s.ownerId = null; delete s.leftGame;
   if (G.hand && G.hand.holeCards) { delete G.hand.holeCards[n]; if (G.hand.revealedSeats) delete G.hand.revealedSeats[n]; }
   if (G.draw && G.draw.cards) { delete G.draw.cards[n]; if (G.draw.winnerSeat === n) { G.draw = null; G.firstDealerSeat = 0; if (G.status === 'draw') G.status = 'lobby'; } }
   commit('Seat ' + n + ' freed (' + nm + ')');
@@ -1857,6 +1983,8 @@ async function endGameNight() {
   const gid = G.gameId;
   detachActions();
   stopHeartbeat();
+  stopHostLockWatch();
+  hostLocked = false;
   stopGoneWatch(); // our own delete must not be reported as "deleted from another device"
   try {
     if (fbReady) {
@@ -2011,6 +2139,8 @@ function handleGameDeletedRemotely(gid) {
   const name = G.name;
   detachActions();
   stopHeartbeat();
+  stopHostLockWatch();
+  hostLocked = false; updateHostLockUi();
   stopGoneWatch();
   if (publishTimer) { clearTimeout(publishTimer); publishTimer = null; }
   G = null;
@@ -2098,12 +2228,13 @@ function renderGamesList() {
       '<td><b>' + esc(r.seated) + '</b>' + (r.seatCount ? ' / ' + esc(r.seatCount) : '') + (r.names.length ? '<div class="g-players">' + esc(r.names.join(', ')) + '</div>' : '') + '</td>' +
       '<td>' + esc(r.created ? fmtTime(r.created) : '—') + '</td>' +
       '<td>' + esc(fmtTime(r.lastActive)) + '</td>' +
-      '<td><button class="btn danger small" data-del="' + esc(r.gid) + '">🗑 Delete</button></td>' +
+      '<td>' + ((uiScreen === 'setup' && r.mine && savedGameIsValid(loadLocal())) ? '<button class="btn gold small resume-btn" data-resume="' + esc(r.gid) + '">▶ Resume</button>' : '') + '<button class="btn danger small" data-del="' + esc(r.gid) + '">🗑 Delete</button></td>' +
       '</tr>';
   });
   html += '</tbody></table>';
   box.innerHTML = html;
   box.querySelectorAll('button[data-del]').forEach((b) => { b.onclick = () => deleteGameFromList(b.getAttribute('data-del')); });
+  box.querySelectorAll('button[data-resume]').forEach((b) => { b.onclick = () => resumeGame({ fromGames: true }); });
 }
 
 function renderGamesUnlock() {
@@ -2242,7 +2373,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ui
 function createGame() {
   const N = setup.seatCount;
   const seats = {};
-  for (let n = 1; n <= N; n++) seats[n] = { seat: n, name: '', uid: '', status: 'open' };
+  for (let n = 1; n <= N; n++) seats[n] = { seat: n, name: '', uid: '', ownerId: null, status: 'open' };
   G = {
     gameId: newGameId(),
     name: ($('inp-name').value || '').trim().slice(0, 40) || defaultGameName(),
@@ -2271,38 +2402,112 @@ function createGame() {
     uiScreen: 'lobby'
   };
   saveLocal();
+  hostLocked = false; updateHostLockUi();
   attachActions();
   startGoneWatch();
   startHeartbeat();
+  claimHostControl();
   publish(true);
   showScreen('lobby');
 }
 
-async function resumeGame() {
+function savedGameIsValid(saved) {
+  return !!(saved && typeof saved === 'object' && saved.gameId && saved.config && saved.config.seatCount && saved.seats);
+}
+
+async function resumeGame(opts) {
+  opts = opts || {};
   const saved = loadLocal();
-  if (!saved) { toast('No saved game'); return; }
+  if (!savedGameIsValid(saved)) { if (!opts.auto) toast('No saved game'); return false; }
   if (fbReady) {
     try {
       const [l, p] = await Promise.all([lobbyRef(saved.gameId).once('value'), publicRef(saved.gameId).once('value')]);
       if (!l.exists() && !p.exists()) {
         clearLocal(); renderSetup();
         toast('The saved game "' + saved.name + '" was deleted, so it cannot be resumed.', 5000);
-        return;
+        return false;
       }
     } catch (e) { console.warn('resume check failed', e); }
   }
   G = saved;
   // normalise
   G.seats = G.seats || {};
+  normaliseSeatOwners();
   G.timer = G.timer || { levelIndex: 0, secondsRemaining: 1200, paused: true };
   if (!G.timer.paused && G.status === 'playing' && !G.timer.endsAt) G.timer.endsAt = Date.now() + G.timer.secondsRemaining * 1000;
+  hostLocked = false; updateHostLockUi();
   attachActions();
   startGoneWatch();
   startHeartbeat();
+  claimHostControl();
   publish(true);
-  const scr = G.uiScreen === 'setup' ? (G.status === 'playing' ? 'game' : 'lobby') : (G.uiScreen || (G.status === 'playing' ? 'game' : 'lobby'));
+  let scr = G.uiScreen === 'setup' ? (G.status === 'playing' ? 'game' : 'lobby') : (G.uiScreen || (G.status === 'playing' ? 'game' : 'lobby'));
+  if (opts.auto && scr === 'setup') scr = G.status === 'playing' ? 'game' : 'lobby';
   showScreen(scr === 'game' && !G.hand ? 'lobby' : scr);
-  toast('Resumed "' + G.name + '"');
+  if (!opts.auto) toast('Resumed "' + G.name + '"');
+  if (opts.fromGames) closeActiveGames();
+  return true;
+}
+
+/* ====================================================================
+   Single-host tab lock (hostId)
+   ==================================================================== */
+function updateHostLockUi() {
+  const el = $('host-lock');
+  if (el) el.hidden = !(hostLocked && G);
+}
+function setHostLocked(locked) {
+  locked = !!locked;
+  if (locked === hostLocked) return;
+  hostLocked = locked;
+  if (locked) {
+    if (publishTimer) { clearTimeout(publishTimer); publishTimer = null; }
+    stopHeartbeat();
+    closeAdmin();
+  } else if (G && fbReady) {
+    attachActions(); // pick up any player actions that arrived while locked
+    startHeartbeat();
+  }
+  updateHostLockUi();
+  render();
+}
+function stopHostLockWatch() {
+  if (hostLockWatch) { try { hostLockWatch.ref.off('value', hostLockWatch.cb); } catch (e) {} hostLockWatch = null; }
+}
+function startHostLockWatch() {
+  stopHostLockWatch();
+  if (!G || !fbReady) return;
+  const gid = G.gameId;
+  const ref = db.ref('poker/games/' + gid + '/public/hostId');
+  const cb = (snap) => {
+    if (!G || G.gameId !== gid || hostLockWatch === null) return;
+    const hid = snap.val();
+    if (hid == null || hid === '') return;
+    if (String(hid) === hostInstanceId) { hostClaimPending = false; if (hostLocked) setHostLocked(false); return; }
+    // A different hostId: ignore the stale value that was there before our own claim landed.
+    if (hostClaimPending) return;
+    setHostLocked(true);
+  };
+  hostLockWatch = { gid, ref, cb };
+  ref.on('value', cb);
+}
+// Take ownership of the game for this tab (on start, resume, reload, or "Take Back Control").
+function claimHostControl() {
+  if (!G) return;
+  hostClaimPending = true;
+  if (hostLocked) setHostLocked(false);
+  if (!fbReady) return;
+  startHostLockWatch();
+  const gid = G.gameId;
+  if (gameIsGone(gid)) return;
+  db.ref('poker/games/' + gid + '/public/hostId').set(hostInstanceId).catch(e => console.warn('host claim failed', e));
+}
+function takeBackHostControl() {
+  if (!G) return;
+  claimHostControl();
+  publish(true);
+  writeLobbyHeartbeat();
+  toast('This tab is back in control of "' + G.name + '"');
 }
 
 /* ====================================================================
@@ -2353,7 +2558,7 @@ document.addEventListener('keydown', (e) => {
 $('btn-back-setup').onclick = () => { showScreen('setup'); pruneExpiredGames(); };
 $('btn-lobby-host').onclick = openAdmin;
 $('btn-sound-lobby').onclick = toggleSound;
-document.querySelectorAll('.pause-btn').forEach(b => b.onclick = togglePause);
+document.querySelectorAll('.corner-hud').forEach(b => { b.onclick = togglePause; b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePause(); } }; });
 document.querySelectorAll('.host-btn').forEach(b => b.onclick = openAdmin);
 document.querySelectorAll('#screen-game .sound-btn').forEach(b => b.onclick = toggleSound);
 $('admin-close').onclick = closeAdmin;
@@ -2377,6 +2582,8 @@ $('adm-misdeal').onclick = async () => {
   redealHand();
 };
 $('adm-lobby').onclick = () => { closeAdmin(); if (G) showScreen('lobby'); };
+$('adm-setup').onclick = () => { closeAdmin(); if (G) showScreen('setup'); pruneExpiredGames(); };
+$('host-lock-take').onclick = takeBackHostControl;
 $('adm-end').onclick = endGameNight;
 
 window.addEventListener('resize', () => render());
@@ -2396,6 +2603,16 @@ renderSetup();
 requestWakeLock();
 timerLoop();
 
+// Host reload recovery: if a valid active game is saved on this tablet, go straight back into it
+// instead of landing on Setup (where "Open Table Lobby" could orphan the live table).
+let autoResumePending = false;
+(function autoResumeOnLoad() {
+  const saved = loadLocal();
+  if (!savedGameIsValid(saved)) return;
+  autoResumePending = true;
+  resumeGame({ auto: true }).then(() => { autoResumePending = false; }).catch(e => { autoResumePending = false; console.warn('auto-resume failed', e); });
+})();
+
 const connEl = $('conn');
 function setConn(state, text) { connEl.className = 'conn ' + state; connEl.textContent = text; }
 
@@ -2406,12 +2623,16 @@ auth.onAuthStateChanged(async (user) => {
   db.ref('.info/connected').on('value', (s) => {
     if (s.val() === true) {
       setConn('ok', '● Live');
-      if (G) { verifyGameStillExists().then(ok => { if (ok && G) { publish(true); writeLobbyHeartbeat(); } }); }
+      if (G && !hostLocked) { verifyGameStillExists().then(ok => { if (ok && G && !hostLocked) { publish(true); writeLobbyHeartbeat(); } }); }
     }
     else setConn('bad', '○ Offline');
   });
   await pruneExpiredGames();
-  if (G) { attachActions(); startGoneWatch(); startHeartbeat(); publish(true); }
+  if (autoResumePending && !G) {
+    // wait for the auto-resume deletion check to finish before attaching
+    for (let i = 0; i < 100 && autoResumePending && !G; i++) await new Promise(r => setTimeout(r, 50));
+  }
+  if (G) { attachActions(); startGoneWatch(); startHeartbeat(); claimHostControl(); publish(true); }
   render();
 });
 
@@ -2419,7 +2640,9 @@ auth.onAuthStateChanged(async (user) => {
 window.PokerHost = {
   get state() { return G; },
   get screen() { return uiScreen; },
-  handleAction, startHand, nextSeatWhere, computeBlinds
+  handleAction, startHand, nextSeatWhere, computeBlinds, adjustTimer, resumeGame,
+  get hostInstanceId() { return hostInstanceId; },
+  get hostLocked() { return hostLocked; }
 };
 </script>
 <script>

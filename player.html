@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/player-favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/player-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/player-apple-180.png">
-<meta name="theme-color" content="#0b0e11">
+<meta name="theme-color" content="#0b0e14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -180,6 +180,148 @@
     color: #d5dbe2; font-size: 13px; line-height: 1.35; }
   .install-hint b { color: var(--gold-2); }
   [hidden] { display: none !important; }
+
+  /* MOCKUP: larger, center-aligned blinds + timer in the in-hand header */
+  #screen-hand .game-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px 14px 4px; }
+  #screen-hand .game-top .gname { justify-self: start; max-width: 100%; }
+  #screen-hand .game-top .menu-btn { justify-self: end; }
+  #screen-hand .game-top .blinds {
+    justify-self: center; display: flex; flex-direction: column; align-items: center; text-align: center;
+    gap: 1px; padding: 5px 18px 6px; border-radius: 16px; line-height: 1.05;
+    background: rgba(8,11,14,0.82); border: 2px solid var(--gold); box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  }
+  #screen-hand .game-top .blinds .bl-amt { font-size: 25px; font-weight: 900; color: var(--gold-2); letter-spacing: .5px; }
+  #screen-hand .game-top .blinds .bl-clk { font-size: 32px; font-weight: 900; color: #fff; letter-spacing: 1px; }
+  #screen-hand .game-top .blinds.paused .bl-clk { color: #ff8a7a; }
+
+  /* MOCKUP: two-row header so the full game name stays visible */
+  #screen-hand .game-top { grid-template-columns: 1fr auto; grid-template-rows: auto auto; row-gap: 8px; padding: 10px 14px 4px; }
+  #screen-hand .game-top .gname { grid-column: 1; grid-row: 1; font-size: 16px; }
+  #screen-hand .game-top .menu-btn { grid-column: 2; grid-row: 1; }
+  #screen-hand .game-top .blinds { grid-column: 1 / span 2; grid-row: 2; justify-self: center; }
+
+  /* MOCKUP v2: horizontal host-style HUD pill on the player page (no pause icon, not clickable) */
+  #screen-hand .game-top .blinds {
+    flex-direction: row; align-items: center; justify-content: center; gap: 14px;
+    padding: 6px 20px; border-radius: 18px; border-width: 2.5px; line-height: 1.05; white-space: nowrap;
+    max-width: calc(100vw - 28px); cursor: default; pointer-events: none;
+  }
+  #screen-hand .game-top .blinds .bl-info { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  #screen-hand .game-top .blinds .bl-lvl { font-size: 17px; font-weight: 900; color: var(--gold-2); letter-spacing: 1.5px; text-transform: uppercase; }
+  #screen-hand .game-top .blinds .bl-amt { font-size: 28px; font-weight: 900; color: #fff; letter-spacing: .5px; }
+  #screen-hand .game-top .blinds .bl-sep { width: 1px; align-self: stretch; background: #3a4552; }
+  #screen-hand .game-top .blinds .bl-clk { font-size: 38px; font-weight: 900; color: #fff; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  #screen-hand .game-top .blinds .bl-next { font-size: 12px; font-weight: 800; color: var(--gold-2); border: 1px solid var(--gold); border-radius: 7px; padding: 1px 6px; }
+  @media (max-width: 370px) {
+    #screen-hand .game-top .blinds { gap: 11px; padding: 5px 15px; }
+    #screen-hand .game-top .blinds .bl-lvl { font-size: 15px; }
+    #screen-hand .game-top .blinds .bl-amt { font-size: 25px; }
+    #screen-hand .game-top .blinds .bl-clk { font-size: 34px; }
+  }
+
+  /* ===== MOCKUP BLEND: Option C layout + Option B Midnight Gold colours ===== */
+  #screen-hand {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23e8c45e' fill-opacity='0.045' font-family='DejaVu Sans, sans-serif' font-size='26' text-anchor='middle'%3E%3Ctext x='30' y='40'%3E%E2%99%A0%3C/text%3E%3Ctext x='90' y='40'%3E%E2%99%A5%3C/text%3E%3Ctext x='30' y='100'%3E%E2%99%A6%3C/text%3E%3Ctext x='90' y='100'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(ellipse 75% 38% at 50% 55%, rgba(232,196,94,.20) 0%, rgba(232,196,94,.06) 45%, rgba(0,0,0,0) 75%),
+      linear-gradient(180deg, #0b0e14 0%, #131822 55%, #0b0e14 100%);
+  }
+  #screen-hand .gname { color: #e8c45e; letter-spacing: .4px; }
+  #screen-hand .menu-btn { background: linear-gradient(180deg, #1a202b, #0e1219); border: 1.5px solid #d4af37; color: #e8c45e; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 4px 12px rgba(0,0,0,.5); }
+  /* frosted dark-glass HUD with metallic gold border (C proportions) */
+  #screen-hand .game-top .blinds {
+    background: linear-gradient(180deg, rgba(30,36,48,.66), rgba(12,15,22,.78));
+    border: 2.5px solid transparent;
+    background-clip: padding-box;
+    box-shadow: 0 0 0 1px rgba(255,241,189,.25), inset 0 0 0 3px rgba(212,175,55,.16), inset 0 1px 0 rgba(255,255,255,.10), 0 8px 22px rgba(0,0,0,.55), 0 0 20px rgba(212,175,55,.18);
+    backdrop-filter: blur(10px);
+    position: relative;
+  }
+  #screen-hand .game-top .blinds::before {
+    content: ""; position: absolute; inset: -2.5px; border-radius: 19px; padding: 2.5px; pointer-events: none;
+    background: linear-gradient(135deg, #fff1bd, #b8902c 35%, #f1d98a 60%, #8c6a1c);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  }
+  #screen-hand .game-top .blinds .bl-lvl { color: #e8c45e; }
+  #screen-hand .game-top .blinds .bl-amt { color: #fff; }
+  #screen-hand .game-top .blinds .bl-clk { color: #fff; }
+  #screen-hand .game-top .blinds .bl-sep { background: linear-gradient(180deg, transparent, rgba(232,196,94,.8), transparent); }
+  #screen-hand .game-top .blinds.paused .bl-clk { color: #ff8a7a; }
+  /* dark-glass seat badge with glowing SB chip */
+  #screen-hand .player-pill { background: linear-gradient(180deg, rgba(26,32,43,.85), rgba(14,18,25,.9)); border: 1.5px solid rgba(212,175,55,.75); color: #f2f4f6; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 4px 12px rgba(0,0,0,.45); backdrop-filter: blur(8px); }
+  #screen-hand .player-pill .badge.sb { background: radial-gradient(circle at 35% 30%, #6fb1ff, #2f80ed 60%, #1b57ad); box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 0 14px rgba(64,140,255,.85); }
+  /* C layout: full-height double-lined recessed card bay, obsidian with gold double trim */
+  #screen-hand .cards-zone { margin: 10px 14px 6px; border-radius: 26px; }
+  #screen-hand .cards-zone::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    border: 2px solid #d4af37;
+    background:
+      radial-gradient(ellipse 65% 42% at 50% 45%, rgba(241,217,138,.16) 0%, rgba(232,196,94,.05) 45%, rgba(0,0,0,0) 75%),
+      linear-gradient(180deg, #10141c 0%, #0c0f15 100%);
+    box-shadow: inset 0 0 0 4px rgba(5,7,10,.7), inset 0 0 50px rgba(0,0,0,.6), 0 0 0 1px rgba(255,241,189,.22), 0 10px 28px rgba(0,0,0,.55);
+  }
+  #screen-hand .cards-zone::after { content: ""; position: absolute; inset: 8px; border-radius: 20px; pointer-events: none; border: 1px solid rgba(232,196,94,.45); }
+  #screen-hand .hole { z-index: 1; }
+  #screen-hand .hole .card { border-radius: 11px; border: 1px solid rgba(255,241,189,.7);
+    box-shadow: 0 2px 3px rgba(0,0,0,.45), 0 12px 22px rgba(0,0,0,.6), 0 28px 46px rgba(0,0,0,.55), 0 0 26px rgba(232,196,94,.08); }
+  #screen-hand .peek-hint { color: #c9d1d9; text-shadow: 0 1px 3px rgba(0,0,0,.8); z-index: 1; bottom: 16px; }
+  /* slider: C proportions, B colours */
+  #screen-hand .slider {
+    background: linear-gradient(180deg, #141923, #0d1017); border: 2px solid #d4af37;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,.7), 0 0 0 1px rgba(255,241,189,.18), 0 6px 16px rgba(0,0,0,.5);
+  }
+  #screen-hand .slider .track-label { color: #e8c45e; }
+  #screen-hand .slider .fill { background: linear-gradient(90deg, rgba(212,175,55,.35), rgba(241,217,138,.12)); }
+  #screen-hand .slider .knob { background: radial-gradient(circle at 35% 30%, #fff1bd 0%, #e8c45e 45%, #a8811f 100%); color: #1a1406; border: 1.5px solid #fff1bd; box-shadow: 0 0 14px rgba(232,196,94,.4), 0 4px 10px rgba(0,0,0,.6); }
+  #screen-hand .bottom-bar { color: #8f99a6; }
+  /* ===== Midnight Gold theme for lobby, seat picker, drawers, dialogs ===== */
+  :root { --bg: #0b0e14; --panel: #121722; --panel-2: #1a202c; }
+  body {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23e8c45e' fill-opacity='0.04' font-family='DejaVu Sans, sans-serif' font-size='26' text-anchor='middle'%3E%3Ctext x='30' y='40'%3E%E2%99%A0%3C/text%3E%3Ctext x='90' y='40'%3E%E2%99%A5%3C/text%3E%3Ctext x='30' y='100'%3E%E2%99%A6%3C/text%3E%3Ctext x='90' y='100'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(ellipse 80% 40% at 50% 30%, rgba(232,196,94,.14) 0%, rgba(232,196,94,.04) 45%, rgba(0,0,0,0) 75%),
+      linear-gradient(180deg, #0b0e14 0%, #131822 55%, #0b0e14 100%);
+  }
+  .topbar h1 { letter-spacing: .3px; }
+  .btn { background: linear-gradient(180deg, #1a202b, #0e1219); border: 1px solid rgba(212,175,55,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 3px 10px rgba(0,0,0,.4); }
+  .btn.gold { background: linear-gradient(180deg, #f1d98a, #d4af37 60%, #b8902c); border-color: #fff1bd; box-shadow: 0 0 16px rgba(232,196,94,.25), 0 4px 12px rgba(0,0,0,.5); }
+  .btn.danger { background: linear-gradient(180deg, #5e221c, #3e1511); border-color: #8a332a; }
+  input[type=text] { background: rgba(10,13,19,.9); border: 1px solid rgba(212,175,55,.4); }
+  .game-card { background: linear-gradient(180deg, rgba(26,32,43,.88), rgba(14,18,25,.92)); border: 1px solid rgba(212,175,55,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 18px rgba(0,0,0,.45); }
+  .install-hint { background: linear-gradient(180deg, rgba(26,32,43,.88), rgba(14,18,25,.92)); }
+  .mini-table { background: linear-gradient(180deg, #2a2418, #15120c); box-shadow: 0 0 0 2px #d4af37, 0 0 0 5px #0a0c11, 0 0 0 6px rgba(255,241,189,.25), 0 16px 40px rgba(0,0,0,.7); }
+  .mini-table .felt { background: radial-gradient(ellipse at 50% 45%, #1a2130 0%, #121722 55%, #0b0e14 100%); box-shadow: inset 0 0 0 1.5px rgba(232,196,94,.7), inset 0 0 40px rgba(0,0,0,.6); }
+  .mini-seat { background: linear-gradient(180deg, #1a202b, #0e1219); border-color: rgba(212,175,55,.55); }
+  .mini-seat.open { background: rgba(10,13,19,.65); }
+  .mini-seat.sel { background: #2a2412; }
+  .mini-seat.owned { border-color: #5fd38a; }
+  .drawer { background: linear-gradient(180deg, #141923, #0c0f15); box-shadow: -10px 0 40px rgba(0,0,0,.6); }
+  .drawer .info { background: rgba(26,32,44,.8); border: 1px solid rgba(212,175,55,.25); }
+  .dialog { background: linear-gradient(180deg, #161b26, #0d1017); border: 1.5px solid rgba(212,175,55,.7); box-shadow: 0 0 0 1px rgba(255,241,189,.15), 0 30px 80px rgba(0,0,0,.8); }
+  .toast { background: rgba(14,18,25,.97); }
+
+  /* glowing role chips */
+  #screen-hand .player-pill .badge.d { background: radial-gradient(circle at 35% 30%, #ffffff, #e6e6e6 60%, #bdbdbd); box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 0 14px rgba(255,255,255,.55); }
+  #screen-hand .player-pill .badge.bb { background: radial-gradient(circle at 35% 30%, #fff1bd, #d4af37 60%, #9a7a1e); box-shadow: 0 0 0 2px rgba(255,241,189,.4), 0 0 14px rgba(232,196,94,.8); }
+  #screen-hand .player-pill .badge.out { box-shadow: 0 0 0 2px rgba(255,255,255,.15); }
+  /* paused: subtle, no button */
+  #screen-hand .game-top .blinds .bl-clk { display: flex; flex-direction: column; align-items: center; }
+  #screen-hand .game-top .blinds .bl-paused { font-size: 10px; font-weight: 900; letter-spacing: 2px; color: #ffb3aa; margin-top: -2px; }
+  #screen-hand .game-top .blinds.paused .bl-clk { color: #ffd9a8; }
+  /* keep the HUD inside the screen when a queued next level is shown, esp. with 4-digit blinds */
+  #screen-hand .game-top .blinds { max-width: calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+  #screen-hand .game-top .blinds.has-next { flex-wrap: wrap; row-gap: 3px; }
+  #screen-hand .game-top .blinds.has-next .bl-next { flex-basis: 100%; text-align: center; align-self: center; }
+  #screen-hand .game-top .blinds.idle { padding: 8px 20px; }
+  #screen-hand .game-top .blinds.idle .bl-amt { font-size: 22px; }
+  #screen-hand .cards-zone > .wait-state, #screen-hand .cards-zone > .out-notice, #screen-hand .cards-zone > .visible-tag { z-index: 1; }
+  #screen-hand .cards-zone > .wait-state { position: relative; }
+  .claim-wait .btn { margin-top: 18px; }
+  .claim-wait .spin { width: 34px; height: 34px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid rgba(212,175,55,.25); border-top-color: #e8c45e; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .drawer .btn:disabled { opacity: .55; }
+  .drawer .btn .hint { font-weight: 600; color: var(--muted); font-size: 13px; margin-left: auto; }
 </style>
 </head>
 <body>
@@ -355,6 +497,55 @@ const lsGet = (k) => { try { const s = localStorage.getItem(k); return s ? JSON.
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
 
+/* ---------------- Persistent player client GUID ---------------- */
+const LS_CLIENT = 'pokerPlayer.clientId.v1';
+function makeUuid() {
+  try { if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID(); } catch (e) {}
+  const b = new Uint8Array(16);
+  try { crypto.getRandomValues(b); } catch (e) { for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+}
+function loadClientId() {
+  let id = null;
+  try { id = localStorage.getItem(LS_CLIENT); } catch (e) {}
+  if (!id || typeof id !== 'string' || !id.trim()) {
+    id = makeUuid();
+    try { localStorage.setItem(LS_CLIENT, id); } catch (e) {}
+  }
+  return id;
+}
+const myClientId = loadClientId();
+// Every player action carries the persistent clientId (plus the legacy anonymous uid).
+function actionPayload(extra) {
+  return Object.assign({ uid: myUid, clientId: myClientId, ts: Date.now() }, extra || {});
+}
+
+/* ---------------- Seat ownership helpers ---------------- */
+function seatAt(p, n) {
+  return (p && p.seats && (p.seats[n] || p.seats[String(n)])) || null;
+}
+function seatOccupied(s) {
+  if (!s) return false;
+  if (s.occupied === true) return true;
+  if (s.occupied === false) return false;
+  return s.status !== 'open' && !!s.name;
+}
+// Seat belongs to another device (only decidable when the host publishes ownerId)
+function ownedByOther(s) { return !!(s && s.ownerId && s.ownerId !== myClientId); }
+function ownedByMe(s) { return !!(s && s.ownerId && s.ownerId === myClientId && seatOccupied(s)); }
+// Contract: ours if occupied && (!ownerId || ownerId === myClientId)
+function seatIsOurs(s) { return seatOccupied(s) && !ownedByOther(s); }
+function findOwnedSeat(p) {
+  if (!p || !p.seats) return 0;
+  const N = p.seatCount || 11;
+  for (let n = 1; n <= Math.max(N, 11); n++) if (ownedByMe(seatAt(p, n))) return n;
+  return 0;
+}
+const suppressedAutoRejoin = new Set(); // games the player explicitly left / was removed from this page load
+const TAKEN_MSG = 'That seat is now taken by another player';
+
 function showScreen(name) {
   uiScreen = name;
   ['lobby', 'seat', 'hand'].forEach(s => $('screen-' + s).classList.toggle('active', s === name));
@@ -384,9 +575,29 @@ function startLobbySub() {
   lobbyRefSub = db.ref('poker/lobby');
   lobbyRefSub.on('value', (snap) => {
     lobbyData = snap.val() || {};
-    if (uiScreen === 'lobby') renderLobby();
+    if (uiScreen === 'lobby') { renderLobby(); scanLobbyForOwnedSeat(); }
     if (uiScreen === 'seat') renderSeatPick();
   });
+}
+let ownerScanBusy = false;
+async function scanLobbyForOwnedSeat() {
+  if (!fbReady || joined || pendingClaim || ownerScanBusy || uiScreen !== 'lobby') return;
+  const games = Object.values(lobbyData).filter(isLiveEntry).filter(g => g.gameId && !suppressedAutoRejoin.has(g.gameId));
+  if (!games.length) return;
+  ownerScanBusy = true;
+  try {
+    for (const g of games) {
+      let p = null;
+      try { p = (await publicRef(g.gameId).once('value')).val(); } catch (e) { continue; }
+      const n = findOwnedSeat(p);
+      if (n && !joined && !pendingClaim && uiScreen === 'lobby' && !suppressedAutoRejoin.has(g.gameId)) {
+        const st = seatAt(p, n);
+        joinGame({ gameId: g.gameId, seat: n, name: (st && st.name) || '' }, false);
+        toast('Welcome back, ' + ((st && st.name) || 'player'));
+        return;
+      }
+    }
+  } finally { ownerScanBusy = false; }
 }
 function renderLobby() {
   const list = $('lobby-list');
@@ -422,7 +633,20 @@ function openSeatPicker(gid, switching) {
   seatPickPub = null;
   if (seatPickSub) { seatPickSub(); seatPickSub = null; }
   const ref = publicRef(gid);
-  const cb = (snap) => { seatPickPub = snap.val(); if (uiScreen === 'seat') renderSeatPick(); };
+  const cb = (snap) => {
+    seatPickPub = snap.val();
+    if (uiScreen !== 'seat') return;
+    if (!switchingSeat && !joined && seatPickPub && !suppressedAutoRejoin.has(gid)) {
+      const n = findOwnedSeat(seatPickPub);
+      if (n) {
+        const st = seatAt(seatPickPub, n);
+        joinGame({ gameId: gid, seat: n, name: (st && st.name) || '' }, false);
+        toast('Welcome back to Seat ' + n);
+        return;
+      }
+    }
+    renderSeatPick();
+  };
   ref.on('value', cb);
   seatPickSub = () => ref.off('value', cb);
   let stored = lsGet(LS_NAME);
@@ -472,16 +696,17 @@ function renderSeatPick() {
   for (let i = 0; i < N; i++) {
     const n = i + 1;
     const s = seats[n];
-    const open = !s || s.status === 'open' || !s.name;
+    const mineById = ownedByMe(s);
+    const open = (!s || s.status === 'open' || !s.name) && !mineById;
     const theta = (i / N) * Math.PI * 2; // seat 1 bottom, clockwise
     const x = W / 2 - (tw / 2 + 6) * Math.sin(theta) * 1.0;
     const y = H / 2 + (th / 2 + 6) * Math.cos(theta) * 1.0;
     const el = document.createElement('div');
-    const mine = joined && joined.gameId === viewGameId && joined.seat === n;
+    const mine = mineById || !!(joined && joined.gameId === viewGameId && joined.seat === n && !ownedByOther(s));
     el.className = 'mini-seat ' + (open ? 'open' : 'taken') + (selectedSeat === n ? ' sel' : '') + (mine ? ' mine' : '');
     el.style.left = Math.max(40, Math.min(W - 40, x)) + 'px';
     el.style.top = Math.max(22, Math.min(H - 22, y)) + 'px';
-    el.innerHTML = '<div class="n">Seat ' + n + '</div><div class="nm">' + (open ? 'Open' : esc(s.name)) + '</div>';
+    el.innerHTML = '<div class="n">Seat ' + n + '</div><div class="nm">' + (open ? 'Open' : (mine ? esc((s && s.name) || 'You') + ' (you)' : esc(s.name))) + '</div>';
     el.onclick = () => {
       if (!open && !mine) { toast('Seat ' + n + ' is taken by ' + s.name); return; }
       selectedSeat = n; renderSeatPick();
@@ -503,11 +728,21 @@ async function claimSelected() {
   lsSet(LS_NAME, name);
   const gid = viewGameId;
   const seat = selectedSeat;
+  const target = seatAt(seatPickPub, seat);
+  if (ownedByOther(target) && seatOccupied(target)) { toast(TAKEN_MSG); return; }
+  suppressedAutoRejoin.delete(gid);
   if (switchingSeat && joined && joined.gameId === gid && joined.seat !== seat) {
-    await actionRef(gid, 'leaveSeat', joined.seat).set({ uid: myUid, ts: Date.now() });
+    try { await actionRef(gid, 'leaveSeat', joined.seat).set(actionPayload()); } catch (e) {}
   }
-  pendingClaim = { gid, seat, name, ts: Date.now() };
-  await actionRef(gid, 'claimSeat', seat).set({ name, uid: myUid, ts: Date.now() });
+  if (ownedByMe(target) || (joined && joined.gameId === gid && joined.seat === seat && seatIsOurs(target))) {
+    // reclaiming our own seat: nothing to wait for
+    pendingClaim = null;
+    joinGame({ gameId: gid, seat, name: (target && target.name) || name }, false);
+    return;
+  }
+  pendingClaim = { gid, seat, name, ts: Date.now(), sentAt: 0 };
+  joinGame({ gameId: gid, seat, name }, true);
+  sendPendingClaim();
   // Wait for the tablet to confirm by watching public state
   joinGame({ gameId: gid, seat, name }, true);
 }
@@ -521,6 +756,7 @@ function joinGame(session, fromClaim) {
   joined = { gameId: session.gameId, seat: Number(session.seat), name: session.name || '' };
   pub = null; myCards = null;
   revealRequestedHand = 0;
+  if (pendingClaim) joined.pending = true;
   lsSet(LS_SESSION, joined);
   const gid = joined.gameId;
   sub(publicRef(gid), 'value', (snap) => {
@@ -529,10 +765,9 @@ function joinGame(session, fromClaim) {
   });
   subscribeMyCards();
   showScreen('hand');
-  if (fromClaim) {
-    // give the tablet a moment to apply the claim; if rejected, go back
-    setTimeout(() => checkClaimResult(), 4000);
-  }
+  // No timeout: a slow network or a sleeping host must never wipe the player's session.
+  // The claim stays pending until the host confirms it, another owner takes the seat,
+  // or the player taps Cancel / Leave.
 }
 let cardsSubOff = null;
 function subscribeMyCards() {
@@ -550,69 +785,144 @@ function mySeatInfo() {
   return (pub.seats && (pub.seats[joined.seat] || pub.seats[String(joined.seat)])) || null;
 }
 
-function checkClaimResult() {
-  if (!pendingClaim || !joined) return;
-  const s = mySeatInfo();
-  if (pub && (!s || s.status === 'open' || !s.name)) {
-    toast('Seat ' + pendingClaim.seat + ' could not be claimed — it may have been taken.');
-    pendingClaim = null;
-    leaveLocally();
-    openSeatPicker(joined ? joined.gameId : viewGameId);
-  } else if (s && s.name) {
-    pendingClaim = null;
-  }
+let lastClaimSend = 0;
+async function sendPendingClaim() {
+  if (!pendingClaim || !joined || !fbReady || !myUid) return;
+  if (Date.now() - lastClaimSend < 1500) return;
+  lastClaimSend = Date.now();
+  try {
+    await actionRef(joined.gameId, 'claimSeat', joined.seat).set(actionPayload({ name: pendingClaim.name || joined.name }));
+  } catch (e) {}
+}
+function cancelPendingClaim() {
+  if (!joined) return;
+  const gid = joined.gameId;
+  leaveLocally();
+  openSeatPicker(gid);
+}
+function rejectPending(msg) {
+  const gid = joined ? joined.gameId : viewGameId;
+  pendingClaim = null;
+  leaveLocally();
+  toast(msg, 4000);
+  if (gid) openSeatPicker(gid);
+  else showScreen('lobby');
 }
 
 function onPublicUpdate() {
   if (!joined) return;
   if (!pub) {
-    // game removed (ended) — check lobby entry too
-    if (fbReady) {
-      db.ref('poker/lobby/' + joined.gameId).once('value').then(s => {
-        if (!s.exists() && joined) { toast('This game night has ended.'); leaveLocally(); showScreen('lobby'); }
+    // game removed (ended) — check lobby entry too (only while online, so a brief disconnect can't end the game)
+    if (fbReady && connected) {
+      const gid = joined.gameId;
+      db.ref('poker/lobby/' + gid).once('value').then(sn => {
+        if (!sn.exists() && joined && joined.gameId === gid && !pub) { toast('This game night has ended.'); suppressedAutoRejoin.add(gid); leaveLocally(); showScreen('lobby'); }
       });
     }
     render();
     return;
   }
   const s = mySeatInfo();
+
   if (pendingClaim) {
-    if (s && s.status !== 'open' && s.name) {
+    if (ownedByOther(s) && seatOccupied(s)) { rejectPending(TAKEN_MSG); return; }
+    if (seatIsOurs(s)) {
       pendingClaim = null; switchingSeat = false;
-      joined.name = s.name; lsSet(LS_SESSION, joined);
+      if (s.name) joined.name = s.name;
+      delete joined.pending;
+      lsSet(LS_SESSION, joined);
+    } else {
+      // still vacant (or host hasn't applied it yet): keep waiting, keep the session
+      joined.pending = true; lsSet(LS_SESSION, joined);
+      render();
+      return;
     }
-  } else if (s && s.status === 'open') {
-    // seat freed by host
-    toast('Your seat was freed by the host.');
-    const gid = joined.gameId;
-    leaveLocally();
-    openSeatPicker(gid);
-    return;
+  } else {
+    // Ownership check: never show or act on a seat owned by another device
+    if (ownedByOther(s)) {
+      const gid = joined.gameId;
+      leaveLocally();
+      toast(TAKEN_MSG, 4000);
+      openSeatPicker(gid);
+      return;
+    }
+    if (s && !seatOccupied(s)) {
+      // seat freed by host
+      toast('Your seat was freed by the host.');
+      const gid = joined.gameId;
+      suppressedAutoRejoin.add(gid);
+      leaveLocally();
+      openSeatPicker(gid);
+      return;
+    }
+    // Our device owns a different seat in this game (e.g. host moved us) → follow it
+    const owned = findOwnedSeat(pub);
+    if (owned && owned !== joined.seat && !(s && s.ownerId === myClientId)) {
+      const st = seatAt(pub, owned);
+      joinGame({ gameId: joined.gameId, seat: owned, name: (st && st.name) || joined.name }, false);
+      return;
+    }
   }
   if (s && s.name && s.name !== joined.name) { joined.name = s.name; lsSet(LS_SESSION, joined); }
   render();
 }
 
+function clearHandDom() {
+  // Drop any rendered card faces / backs so a seat that is no longer ours leaves nothing behind,
+  // even in the hidden hand screen DOM.
+  const zone = $('cards-zone');
+  if (zone) zone.innerHTML = '';
+  const rm = $('reveal-mini');
+  if (rm) rm.innerHTML = '';
+  const ro = $('reveal-overlay');
+  if (ro) ro.classList.remove('active');
+}
 function leaveLocally() {
   detachAll();
   joined = null; pub = null; myCards = null; pendingClaim = null;
   lsDel(LS_SESSION);
+  clearHandDom();
 }
 
 /* ---------- Auto rejoin ---------- */
 async function tryAutoRejoin() {
   const saved = lsGet(LS_SESSION);
-  if (!saved || !saved.gameId || !saved.seat) return false;
+  if (!saved || !saved.gameId || !saved.seat) { scanLobbyForOwnedSeat(); return false; }
   try {
     const [lob, p] = await Promise.all([
       db.ref('poker/lobby/' + saved.gameId).once('value'),
       publicRef(saved.gameId).once('value')
     ]);
+    if (joined) return true;
     const entry = lob.val();
     const pubv = p.val();
-    if (!pubv || (entry && !isLiveEntry(entry))) { lsDel(LS_SESSION); return false; }
-    const s = pubv.seats && (pubv.seats[saved.seat] || pubv.seats[String(saved.seat)]);
-    if (!s || s.status === 'open' || !s.name) { lsDel(LS_SESSION); return false; }
+    if (!pubv || (entry && !isLiveEntry(entry))) { lsDel(LS_SESSION); scanLobbyForOwnedSeat(); return false; }
+    const owned = findOwnedSeat(pubv);
+    if (owned) {
+      const st = seatAt(pubv, owned);
+      joinGame({ gameId: saved.gameId, seat: owned, name: (st && st.name) || saved.name }, false);
+      toast('Welcome back, ' + ((st && st.name) || saved.name || 'player'));
+      return true;
+    }
+    const s = seatAt(pubv, saved.seat);
+    if (ownedByOther(s) && seatOccupied(s)) {
+      lsDel(LS_SESSION);
+      toast(TAKEN_MSG, 4000);
+      openSeatPicker(saved.gameId);
+      return false;
+    }
+    if (saved.pending) {
+      // claim was still waiting for the host when the page reloaded: keep waiting
+      if (seatIsOurs(s)) {
+        joinGame({ gameId: saved.gameId, seat: saved.seat, name: (s && s.name) || saved.name }, false);
+      } else {
+        pendingClaim = { gid: saved.gameId, seat: Number(saved.seat), name: saved.name || '', ts: Date.now() };
+        joinGame(saved, true);
+        sendPendingClaim();
+      }
+      return true;
+    }
+    if (!seatIsOurs(s)) { lsDel(LS_SESSION); scanLobbyForOwnedSeat(); return false; }
     joinGame(saved, false);
     toast('Welcome back, ' + (s.name || saved.name));
     return true;
@@ -644,12 +954,16 @@ function updateBlindsText() {
   const bl = $('hand-blinds');
   if (pub && pub.blinds) {
     const b = pub.blinds;
+    bl.classList.remove('idle');
+    bl.classList.toggle('has-next', !!(pub.status === 'playing' && b.pendingNextLevel));
     if (pub.status === 'playing') {
-      bl.textContent = b.sb + '/' + b.bb + ' • ' + (b.paused ? 'PAUSED ' : '') + fmtClock(blindsSeconds()) + (b.pendingNextLevel ? ' • Next hand: ' + b.nextSb + '/' + b.nextBb : '');
+const fN = (n) => Number(n).toLocaleString('en-US'); bl.innerHTML = '<span class="bl-info"><span class="bl-lvl">Level ' + ((b.levelIndex || 0) + 1) + '</span><span class="bl-amt">' + esc(fN(b.sb) + ' / ' + fN(b.bb)) + '</span></span>' + '<span class="bl-sep"></span>' + '<span class="bl-clk">' + fmtClock(blindsSeconds()) + (b.paused ? '<span class="bl-paused">PAUSED</span>' : '') + '</span>' + (b.pendingNextLevel ? '<span class="bl-next">Next hand: ' + esc(fN(b.nextSb) + '/' + fN(b.nextBb)) + '</span>' : '');
       bl.classList.toggle('paused', !!b.paused);
     } else {
-      bl.textContent = 'Blinds ' + b.sb + '/' + b.bb;
+      const fN2 = (n) => Number(n).toLocaleString('en-US');
+      bl.innerHTML = '<span class="bl-info"><span class="bl-lvl">Blinds</span><span class="bl-amt">' + esc(fN2(b.sb) + ' / ' + fN2(b.bb)) + '</span></span>';
       bl.classList.remove('paused');
+      bl.classList.add('idle');
     }
   } else bl.textContent = '—';
 }
@@ -683,7 +997,15 @@ function renderHand() {
     return;
   }
   if (pendingClaim) {
-    zone.innerHTML = '<div class="wait-state"><div class="big">Claiming Seat ' + joined.seat + '…</div><div class="sm">Waiting for the tablet to confirm.</div></div>';
+    zone.innerHTML = '<div class="wait-state claim-wait"><div class="spin"></div><div class="big">Claiming Seat ' + joined.seat + '…</div><div class="sm">Waiting for host to confirm seat…' +
+      (connected ? '' : '<br>You appear to be offline — your claim will be sent automatically when you reconnect.') +
+      '</div><button class="btn" id="btn-cancel-claim">Cancel</button></div>';
+    const cc = $('btn-cancel-claim'); if (cc) cc.onclick = cancelPendingClaim;
+    revealArea.style.visibility = 'hidden';
+    return;
+  }
+  if (ownedByOther(s)) {
+    zone.innerHTML = '<div class="wait-state"><div class="big">' + TAKEN_MSG + '</div></div>';
     revealArea.style.visibility = 'hidden';
     return;
   }
@@ -831,9 +1153,10 @@ $('reveal-confirm').onclick = async () => {
   $('reveal-overlay').classList.remove('active');
   resetKnob();
   if (!joined || !pub) return;
+  if (pendingClaim || ownedByOther(mySeatInfo())) { toast(TAKEN_MSG); return; }
   revealRequestedHand = pub.handNumber;
   try {
-    await actionRef(joined.gameId, 'revealCards', joined.seat).set({ handNumber: pub.handNumber, uid: myUid, ts: Date.now() });
+    await actionRef(joined.gameId, 'revealCards', joined.seat).set(actionPayload({ handNumber: pub.handNumber }));
     toast('Reveal sent to the tablet');
   } catch (e) { toast('Could not send reveal: ' + e.message); }
 };
@@ -841,8 +1164,25 @@ $('reveal-confirm').onclick = async () => {
 /* ====================================================================
    Menu drawer
    ==================================================================== */
+function switchSeatLocked() {
+  // Mid-hand: a hand is in progress (preflop/flop/turn/river) and this player is still in it
+  if (!pub || pub.status !== 'playing' || pendingClaim) return false;
+  const st = mySeatInfo();
+  if (st && (st.status === 'out' || st.status === 'eliminating')) return false;
+  const street = String(pub.street || '').toLowerCase();
+  const hasCards = !!(myCards && Number(myCards.handNumber) === Number(pub.handNumber) && myCards.cards);
+  if (!st || st.status !== 'active') return false;
+  return ['preflop', 'flop', 'turn', 'river'].indexOf(street) >= 0 || hasCards;
+}
+function updateSwitchButton() {
+  const b = $('menu-switch');
+  const locked = switchSeatLocked();
+  b.disabled = locked;
+  b.innerHTML = locked ? '⇄ Switch Seat <span class="hint">(between hands)</span>' : '⇄ Switch Seat';
+}
 function openDrawer() {
   $('drawer-overlay').classList.add('active');
+  updateSwitchButton();
   $('menu-conn').textContent = 'Connection: ' + (connected ? 'Live' : 'Offline');
   $('menu-meta').textContent = joined ? ('Game ' + joined.gameId + ' · Seat ' + joined.seat) : '';
 }
@@ -853,18 +1193,19 @@ $('drawer-overlay').addEventListener('click', (e) => { if (e.target === $('drawe
 $('menu-edit').onclick = async () => {
   closeDrawer();
   if (!joined) return;
+  if (ownedByOther(mySeatInfo())) { toast(TAKEN_MSG); return; }
   const name = await promptDialog('Edit Display Name', 'This name is shown on the tablet.', joined.name);
   if (name == null) return;
   const clean = name.trim().slice(0, 16);
   if (!clean) return;
   joined.name = clean; lsSet(LS_SESSION, joined); lsSet(LS_NAME, clean);
-  await actionRef(joined.gameId, 'updateName', joined.seat).set({ name: clean, uid: myUid, ts: Date.now() });
+  try { await actionRef(joined.gameId, 'updateName', joined.seat).set(actionPayload({ name: clean })); } catch (e) { toast('Could not update name'); }
   render();
 };
 $('menu-switch').onclick = () => {
-  closeDrawer();
   if (!joined) return;
-  if (pub && pub.status === 'playing') { toast('Seats can be switched between hands — ask the host if needed.'); }
+  if (switchSeatLocked()) { toast('Seats can only be switched between hands.'); updateSwitchButton(); return; }
+  closeDrawer();
   const gid = joined.gameId;
   detachAll();
   openSeatPicker(gid, true);
@@ -874,7 +1215,11 @@ $('menu-leave').onclick = async () => {
   if (!joined) return;
   const ok = await confirmDialog('Leave table?', 'You will leave Seat ' + joined.seat + ' and return to the games lobby.', 'Leave', true);
   if (!ok) return;
-  try { await actionRef(joined.gameId, 'leaveSeat', joined.seat).set({ uid: myUid, ts: Date.now() }); } catch (e) {}
+  const gid = joined.gameId;
+  suppressedAutoRejoin.add(gid);
+  if (!pendingClaim && !ownedByOther(mySeatInfo())) {
+    try { await actionRef(gid, 'leaveSeat', joined.seat).set(actionPayload()); } catch (e) {}
+  }
   leaveLocally();
   showScreen('lobby');
 };
@@ -920,13 +1265,20 @@ auth.onAuthStateChanged(async (user) => {
   if (!user) return;
   myUid = user.uid;
   fbReady = true;
-  db.ref('.info/connected').on('value', (s) => { connected = s.val() === true; updateConn(); });
+  db.ref('.info/connected').on('value', (s) => {
+    const was = connected;
+    connected = s.val() === true;
+    updateConn();
+    // re-send the idempotent claim on reconnect while it is still unconfirmed and the seat is vacant
+    if (connected && !was && pendingClaim && joined && (!pub || !seatOccupied(mySeatInfo()))) sendPendingClaim();
+    if (connected && uiScreen === 'hand') render();
+  });
   startLobbySub();
   if (!joined) await tryAutoRejoin();
   render();
 });
 
-window.PokerPlayer = { get joined() { return joined; }, get pub() { return pub; }, get cards() { return myCards; }, get screen() { return uiScreen; } };
+window.PokerPlayer = { get joined() { return joined; }, get pub() { return pub; }, get cards() { return myCards; }, get screen() { return uiScreen; }, get clientId() { return myClientId; }, get pendingClaim() { return pendingClaim; } };
 </script>
 <script>
 /* ====================================================================
