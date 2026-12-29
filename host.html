@@ -122,34 +122,6 @@
     color: rgba(232,196,94,0.10); font-size: 64px; font-weight: 900; letter-spacing: 8px; white-space: nowrap; pointer-events: none;
   }
 
-  .seat {
-    position: absolute; z-index: 20;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-  }
-  .seat-box {
-    position: relative;
-    background: linear-gradient(180deg, #161c23, #0f1419);
-    border: 1.5px solid rgba(212,175,55,0.45);
-    border-radius: 12px;
-    padding: 4px 6px 6px;
-    display: flex; flex-direction: column; align-items: center;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.55);
-    min-width: 100%;
-  }
-  .seat.open .seat-box { background: rgba(10,14,18,0.55); border: 2px dashed rgba(212,175,55,0.45); box-shadow: none; }
-  .seat-head { display: flex; align-items: center; gap: 6px; max-width: 100%; }
-  .seat-num { font-size: 11px; font-weight: 800; color: var(--gold-2); background: rgba(212,175,55,0.14); border-radius: 6px; padding: 1px 5px; white-space: nowrap; }
-  .seat-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
-  .seat.open .seat-name { color: var(--muted); font-weight: 600; }
-  .seat-cards { display: flex; gap: 4px; margin-top: 4px; position: relative; align-items: flex-end; justify-content: center; }
-  .seat-cards.revealed { gap: 6px; }
-  .seat { width: auto; }
-  .seat-cards img { border-radius: 4px; box-shadow: 0 3px 8px rgba(0,0,0,0.6); background: #fff; display: block; }
-  .seat-cards.hidden-cards { visibility: hidden; }
-  .seat.revealed .seat-box { border-color: var(--gold-2); box-shadow: 0 0 0 2px var(--gold-2), 0 0 26px rgba(232,196,94,0.75); }
-  .seat.revealed .seat-cards img { box-shadow: 0 0 12px rgba(232,196,94,0.9); }
-  .seat.out .seat-box, .seat.eliminating .seat-box { filter: grayscale(0.9) brightness(0.7); opacity: 0.75; }
-  .seat.winner .seat-box { border-color: var(--gold-2); box-shadow: 0 0 0 3px var(--gold-2), 0 0 34px rgba(232,196,94,0.9); }
   .badges { position: absolute; top: -12px; right: -10px; display: flex; gap: 3px; z-index: 5; }
   .badge { min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; border: 1.5px solid rgba(0,0,0,0.5); box-shadow: 0 2px 5px rgba(0,0,0,0.6); }
   .badge.d { background: #f5f5f5; color: #111; }
@@ -510,52 +482,364 @@
   #adm-dealer-note { font-size: 13px; font-weight: 800; color: var(--gold-2); background: rgba(212,175,55,.12); border: 1px dashed var(--gold); border-radius: 10px; padding: 7px 9px; margin-bottom: 8px; }
   #adm-dealer-note .btn { margin: 6px 0 0; }
   @media (max-width: 759px) { #screen-game .corner.br { bottom: 22px; } #screen-game .corner.bl { bottom: 22px; } }
+
+  /* ===================== Harmonized felt design (v10) ===================== */
+  :root { --band: 81px; }
+  @media (max-height: 740px), (max-width: 1100px) { :root { --band: 72px; } }
+  .v10, .overlay.v10 { overflow: hidden; background: radial-gradient(ellipse at 50% 50%, #0f3a24 0%, #0a2618 45%, #070d0b 100%); }
+  .v10 .btn, .framed .btn { white-space: nowrap; }
+  .rot { transform: rotate(180deg); transform-origin: center center; }
+  .corner.tr.upright { transform: none; }
+  .frame { position: absolute; left: 6px; right: 6px; top: var(--band); bottom: var(--band); background: var(--wood); border-radius: 30px;
+    box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px #2a1c13, 0 14px 40px rgba(0,0,0,.7); }
+  .frame-in { position: absolute; inset: 8px; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column;
+    background: radial-gradient(ellipse at 50% 45%, #0b4d2c 0%, #083d23 55%, #062d1a 100%);
+    box-shadow: inset 0 0 0 2px rgba(232,196,94,.75), inset 0 0 70px rgba(0,0,0,.55); }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 900; letter-spacing: 3px; color: var(--gold-2); white-space: nowrap; }
+  .brand img { width: 44px; height: 44px; border-radius: 10px; }
+  .brand .brand-sub { color: #fff; letter-spacing: 1px; font-weight: 800; font-size: 20px; }
+  .bar { position: absolute; z-index: 55; left: 50%; transform: translateX(-50%); bottom: 20px; height: calc(var(--band) - 28px);
+    display: flex; align-items: center; gap: 8px; width: max-content; }
+  .bar-label { font-size: 14px; font-weight: 900; letter-spacing: 1.2px; color: var(--gold-2); padding: 6px 11px; border-radius: 10px;
+    border: 1.5px solid rgba(212,175,55,.55); background: rgba(8,11,14,.8); white-space: nowrap; text-transform: uppercase; }
+  .bar .btn { padding: 7px 14px; font-size: 14px; border-radius: 10px; }
+  .bar .btn.cta { font-size: 18px; padding: 11px 24px; }
+  .bar.tight { gap: 5px; } .bar.tight .lobby-actions { gap: 5px; }
+  .bar.tight .btn { padding: 7px 9px; font-size: 13px; } .bar.tight .btn.cta { font-size: 15px; padding: 9px 13px; }
+  .bar.tight .bar-label { font-size: 12px; letter-spacing: .4px; padding: 6px 7px; }
+  .bar.nolabel .bar-label { display: none; }
+  .num { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; line-height: 1; color: #f1d98a; background: rgba(212,175,55,.16); border: 1.5px solid var(--gold); font-style: normal; }
+  .v10 .panel, .v10 .admin-col { background: rgba(8,11,14,.84); border: 2px solid rgba(212,175,55,.55); border-radius: 20px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.5); padding: 18px 22px; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .v10 .panel h2, .v10 .admin-col h3 { margin: 0 0 12px; color: var(--gold-2); font-size: 17px; font-weight: 900; letter-spacing: 1.5px;
+    text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex: 0 0 auto; }
+  .v10 .panel h2 em { font-style: normal; color: var(--muted); font-size: 14px; letter-spacing: 0; text-transform: none; font-weight: 700; text-align: right; }
+  .v10 input[type=text], .v10 input[type=password], .v10 input[type=number], .framed input[type=text] {
+    background: #0d1116; border: 1.5px solid #3a4552; border-radius: 12px; font-weight: 700; color: #fff; }
+  .v10 input:focus, .framed input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.18); }
+  .v10 input::placeholder { color: #6f7a86; font-weight: 500; }
+  .bgrid input { -moz-appearance: textfield; appearance: textfield; }
+  .bgrid input::-webkit-outer-spin-button, .bgrid input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* Setup */
+  #screen-setup { overflow: hidden; }
+  #screen-setup .head-actions { flex-wrap: nowrap; gap: 8px; }
+  #screen-setup .setup-grid { grid-template-columns: minmax(0,1fr) minmax(0,1.05fr); gap: 18px; flex: 1; min-height: 0; }
+  .setup-form { justify-content: space-between; gap: 8px; }
+  #screen-setup .setup-form h2, #screen-setup .field, #screen-setup .setup-pw { margin: 0; }
+  #screen-setup .field label { color: #b7c0ca; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  #screen-setup .setup-form input[type=text], #screen-setup .setup-form input[type=password] { padding: 14px 16px; font-size: 22px; }
+  #screen-setup .setup-form input.bad { border-color: #ff7b6b; }
+  #screen-setup .seat-picker { grid-template-columns: repeat(10, minmax(0,1fr)); gap: 7px; }
+  #screen-setup .seat-picker button { height: 48px; padding: 0; border-radius: 24px; font-weight: 900; font-size: 18px; background: #1a212a; border: 2px solid #3a4552; color: #fff; }
+  #screen-setup .seat-picker button.sel { background: radial-gradient(circle at 50% 35%, #ffe28a 0%, #d4af37 60%, #b08d22 100%); color: #1a1406; border-color: #fff; }
+  .field-pair { display: flex; gap: 40px; align-items: flex-start; }
+  #screen-setup .stepper button { width: 48px; height: 48px; border-radius: 50%; font-size: 26px; padding: 0; color: #f1d98a; background: rgba(212,175,55,.16); border: 2px solid var(--gold); }
+  #screen-setup .stepper .val { min-width: 110px; font-size: 28px; font-weight: 900; white-space: nowrap; }
+  #screen-setup .toggle { height: 48px; }
+  #screen-setup .pw-row { gap: 10px; align-items: center; }
+  #screen-setup .pw-row .btn { padding: 10px 16px; }
+  #saved-hint:empty { display: none; }
+  #screen-setup .install-hint { max-width: none; margin-top: 6px; }
+  .bgrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-template-rows: repeat(var(--rows,6), minmax(0,1fr)); grid-auto-flow: column; gap: 8px 22px; flex: 1; min-height: 0; }
+  .bgrid.many { gap: 4px 22px; }
+  .bgrid.scrolls { grid-template-rows: repeat(var(--rows), 34px); overflow-y: auto; overflow-x: hidden; padding: 3px; }
+  .brow { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 0; }
+  .bgrid .brow input[type=number] { flex: 1; width: 0; min-width: 0; padding: 11px 4px; font-size: 20px; text-align: center; max-height: 100%; }
+  .brow .slash { color: var(--muted); font-size: 14px; }
+  .bgrid .brow .x { width: 30px; height: 30px; padding: 0; margin: 0; border-radius: 50%; border: 1.5px solid #3a4552; color: #9aa5b1; background: none; box-shadow: none; font-size: 14px; flex: 0 0 auto; }
+  .bgrid.many .brow input[type=number] { padding: 2px 4px; font-size: 16px; height: 100%; max-height: 40px; border-radius: 9px; }
+  .bgrid.many .brow .num, .bgrid.many .brow .x { width: 24px; height: 24px; font-size: 12px; }
+  .brow.cur .num { background: var(--gold-2); color: #1a1406; }
+  .v10 .blinds-foot { margin-top: 12px; flex: 0 0 auto; }
+  .v10 .blinds-foot .btn { width: auto; margin: 0; }
+
+  /* Lobby */
+  #lobby-stage { padding: 10px 22px; }
+  #lobby-view { display: flex; align-items: stretch; justify-content: space-between; flex: 1; min-height: 0; gap: var(--lg, 22px); }
+  .lcol { flex: 0 0 var(--cw, 300px); display: flex; flex-direction: column; justify-content: center; gap: var(--rg, 8px); min-height: 0; }
+  .lseat { flex: 0 0 var(--rh, 60px); min-height: 0; display: flex; align-items: center; gap: var(--sg, 14px); padding: 0 16px 0 10px; border-radius: 999px;
+    background: rgba(8,11,14,.84); border: 2px solid rgba(212,175,55,.65); box-shadow: 0 5px 16px rgba(0,0,0,.55); }
+  .lseat .num { width: var(--ns, 44px); height: var(--ns, 44px); font-size: calc(var(--ns, 44px) * .5); border-width: 2px; }
+  .lseat .nm { font-size: var(--nf, 26px); font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; min-width: 0; }
+  .lseat.open { background: rgba(0,0,0,.18); border: 3px dashed rgba(255,255,255,.25); box-shadow: none; padding-left: 9px; }
+  .lseat.open .nm { color: rgba(232,196,94,.45); }
+  .lseat.open .num { border-color: rgba(232,196,94,.35); color: rgba(232,196,94,.5); background: none; }
+  .lseat.out, .lseat.eliminating, .dseat.out .highcard { opacity: .55; filter: grayscale(.8); }
+  .lmid { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; }
+  .linfo { flex: 0 0 auto; max-width: 100%; text-align: center; padding: 9px 26px; border-radius: 22px; background: rgba(8,11,14,.84);
+    border: 2px solid rgba(212,175,55,.6); box-shadow: 0 5px 16px rgba(0,0,0,.55); display: flex; }
+  .linfo .gname { color: var(--gold-2); font-size: var(--gf, 28px); font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .qr-box { flex: 0 0 auto; background: #fff; padding: 6px; border-radius: 16px; border: 4px solid #0f5132; box-shadow: 0 0 0 3px var(--gold), 0 10px 24px rgba(0,0,0,.7); line-height: 0; }
+  .qr-box .qr-svg { width: var(--qr, 300px); height: var(--qr, 300px); display: block; }
+  .lobby-actions { gap: 8px; align-items: center; }
+  .corner-hud.preview { cursor: default; }
+  .corner-hud.preview .hud-pause-ico { opacity: .6; }
+  .corner-hud.preview .clock { opacity: .7; }
+
+  /* High-card draw */
+  #draw-view { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; }
+  .wline { position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 16px; width: max-content; max-width: 100%;
+    height: var(--lh, 64px); padding: 0 26px; border-radius: 999px; white-space: nowrap; background: rgba(8,11,14,.82); border: 2px solid rgba(212,175,55,.6); box-shadow: 0 5px 16px rgba(0,0,0,.55); }
+  .wline .badge.d { flex: 0 0 auto; width: calc(var(--lh, 64px) - 16px); height: calc(var(--lh, 64px) - 16px); padding: 0; border-radius: 50%; font-size: calc(var(--lh, 64px) * .39);
+    background: radial-gradient(circle at 50% 35%, #fff 0%, #f3f3f3 60%, #dcdcdc 100%); color: #111; border: 3px solid #d4af37; box-shadow: 0 0 0 3px #f1d98a, 0 4px 12px rgba(0,0,0,.75); }
+  .wline .wn { font-size: var(--wf, 28px); font-weight: 900; color: #fff; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .wline .ws { color: rgba(232,196,94,.6); font-size: var(--wf, 28px); font-weight: 900; line-height: 1; padding: 0 4px; }
+  .wline .wg { color: var(--gold-2); font-size: var(--wf, 28px); font-weight: 900; line-height: 1.2; flex: 0 0 auto; }
+  #draw-cards { display: flex; flex-direction: column; align-items: center; gap: var(--rgap, 16px); flex: 0 0 auto; }
+  .drow { display: flex; gap: var(--dg, 12px); justify-content: center; }
+  .dseat { display: flex; flex-direction: column; align-items: center; gap: var(--ng, 8px); width: var(--pw); flex: 0 0 auto; }
+  .dseat .highcard { margin: 0; }
+  .dseat .highcard img, .dseat .nocard { display: block; width: var(--dw); height: calc(var(--dw) * 1.452); border-radius: 10px; background: #fff; box-shadow: 0 10px 24px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.25); }
+  .dseat .nocard { background: rgba(0,0,0,.16); border: 3px dashed rgba(255,255,255,.22); box-shadow: none; }
+  .dseat.winner .highcard img { box-shadow: 0 0 0 5px var(--gold-2), 0 0 34px 8px rgba(232,196,94,.75); }
+  .dpill { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: var(--nh, 40px); border-radius: 999px; flex: 0 0 auto;
+    background: rgba(8,11,14,.84); border: 2px solid rgba(212,175,55,.55); font-size: var(--nf, 19px); font-weight: 900; padding: 0 8px; white-space: nowrap; overflow: hidden; color: #fff; }
+  .dpill .num { width: var(--n2, 26px); height: var(--n2, 26px); font-size: calc(var(--n2, 26px) * .5); }
+  .dpill .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+  .dseat.winner .dpill { background: var(--gold-2); color: #1a1406; border-color: #fff1bd; }
+  .dseat.winner .dpill .num { color: #1a1406; border-color: #1a1406; background: none; }
+
+  /* Larger HUD tags */
+  .corner-hud .paused-tag, .corner-hud .next-hand-tag { display: flex; flex-direction: column; align-items: center; font-size: 19px; font-weight: 900; padding: 4px 10px; border-radius: 10px; line-height: 1.15; }
+  .corner-hud .hud-tags small { font-size: 11px; letter-spacing: 1px; }
+  .corner-hud .hud-tags.both > span { font-size: 13px; padding: 0 7px; border-radius: 7px; line-height: 1.2; }
+  .corner-hud .hud-tags.both small { font-size: 9px; letter-spacing: .6px; }
+  .corner-hud .hud-tags.both .paused-tag small { display: none; }
+
+  /* Full-screen sheets */
+  .modal.sheet { position: absolute; inset: 0; width: auto; height: auto; max-width: none; max-height: none; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; display: block; }
+  body:has(.overlay.v10.active) .conn { z-index: 250; }
+
+  /* Host Controls */
+  #admin-overlay .admin-grid { grid-template-columns: 290px minmax(0,1fr) 270px; gap: 14px; flex: 1; min-height: 0; overflow: visible; }
+  #admin-overlay .admin-col > .btn, #admin-overlay .two .btn { padding: 12px 8px; font-size: 16px; border-radius: 12px; margin: 0 0 10px; flex: 0 0 auto; }
+  #admin-overlay .two { gap: 10px; }
+  #admin-overlay .admin-status { border: 2.5px solid var(--gold); border-radius: 18px; padding: 8px; margin-bottom: 12px; background: #080b0e; flex: 0 0 auto; }
+  #admin-overlay .admin-status .big { font-size: 44px; line-height: 1.1; }
+  #admin-overlay .admin-status .sm { font-size: 14px; font-weight: 500; }
+  #admin-overlay #adm-level { color: var(--gold-2); font-weight: 900; letter-spacing: 1px; font-size: 17px; text-transform: uppercase; }
+  .spacer { flex: 1; }
+  #admin-overlay #adm-end { margin-bottom: 0; }
+  #adm-gameid { font-family: monospace; color: #8b96a3; font-size: 12px; white-space: pre-line; text-align: center; margin-top: 8px; overflow-wrap: anywhere; }
+  #adm-seats { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #admin-overlay .seat-row { display: flex; align-items: center; gap: 8px; flex: 1 1 0; max-height: 72px; padding: 0; border-top: 0; border-bottom: 1px solid rgba(255,255,255,.08); min-height: 0; }
+  #admin-overlay .seat-row:last-child { border-bottom: 0; }
+  #admin-overlay .seat-row .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+  .seat-row .nm { font-size: 18px; font-weight: 900; min-width: 62px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+  .seat-row .nm.none { color: var(--muted); font-weight: 700; }
+  .seat-row .marks { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; flex: 0 1 auto; }
+  #admin-overlay .seat-row .st { font-size: 12px; font-weight: 900; letter-spacing: .8px; padding: 3px 9px; border-radius: 999px; margin: 0; white-space: nowrap; }
+  #admin-overlay .st.active { background: #14532d; color: #bdf5cf; }
+  #admin-overlay .st.eliminating { background: #7c4a03; color: #fde68a; }
+  #admin-overlay .st.folded { background: #7f1d1d; color: #fecaca; }
+  #admin-overlay .seat-row .badge { min-width: 30px; height: 26px; border-radius: 13px; font-size: 13px; }
+  #admin-overlay .seat-row .acts { gap: 8px; flex: 0 0 auto; }
+  #admin-overlay .seat-row .acts .btn { font-size: 13px; padding: 8px 10px; border-radius: 10px; }
+  #adm-seats.dense .seat-row .acts .btn { padding: 5px 10px; }
+  #adm-seats.dense .seat-row .nm { font-size: 16px; }
+  #adm-seats.dense .seat-row .num { width: 26px; height: 26px; }
+  #admin-overlay .sched-edit { margin: 0; max-height: none; overflow: visible; flex: 1; min-height: 0; flex-direction: column; }
+  #adm-sched .bgrid { gap: 8px 16px; }
+  #adm-sched .bgrid.many { gap: 4px 16px; }
+  #adm-sched .bgrid:not(.many) input[type=number] { padding: 9px 2px; font-size: 18px; }
+  #adm-sched .brow { gap: 4px; }
+  #adm-sched .brow .x { width: 26px; height: 26px; }
+  #adm-sched .brow .num { width: 26px; height: 26px; font-size: 13px; }
+
+  /* Active Games */
+  .games-panel { flex: 1; }
+  #games-overlay .games-unlock { padding: 10px 16px; margin-bottom: 14px; border-radius: 14px; background: #121820; border: 1.5px solid #2c3642; font-size: 16px; flex: 0 0 auto; min-height: 42px; }
+  #games-overlay .games-unlock.unlocked { border-color: #2e7d4f; }
+  #games-overlay .games-unlock.unlocked .lock-state { color: #7be0a3; }
+  #games-overlay .games-list { border: 0; border-radius: 0; }
+  #games-overlay table.games-table, #games-overlay .games-table thead, #games-overlay .games-table tbody { display: block; font-size: 16px; }
+  #games-overlay .games-table thead { position: sticky; top: 0; z-index: 1; background: #0a0f11; }
+  #games-overlay .games-table tbody { display: flex; flex-direction: column; gap: 12px; }
+  #games-overlay .games-table tr { display: grid; grid-template-columns: minmax(0,2.4fr) 110px minmax(0,1.7fr) 112px 112px 220px; gap: 12px; align-items: center; padding: 14px 16px; }
+  #games-overlay .games-table thead tr { padding: 0 18px 8px; }
+  #games-overlay .games-table tbody tr { border-radius: 14px; background: #121820; border: 1.5px solid #2c3642; }
+  #games-overlay .games-table tbody tr.mine { border-color: var(--gold); background: rgba(212,175,55,.1); }
+  #games-overlay .games-table th { position: static; background: none; padding: 0; font-size: 13px; font-weight: 900; letter-spacing: 1px; }
+  #games-overlay .games-table td, #games-overlay .games-table tr.mine td { padding: 0; border: 0; background: none; min-width: 0; }
+  #games-overlay .games-table td:last-child { display: flex; justify-content: flex-end; gap: 10px; }
+  #games-overlay .games-table .btn { font-size: 15px; padding: 10px 16px; border-radius: 10px; margin: 0; }
+  #games-overlay .games-table .g-name { font-size: 20px; font-weight: 900; max-width: none; }
+  #games-overlay .games-table .g-id { color: #8b96a3; font-size: 13px; margin-top: 3px; }
+  #games-overlay .games-table .g-count { font-size: 18px; font-weight: 700; }
+  #games-overlay .games-table .g-players { color: var(--muted); font-size: 14px; max-width: none; }
+  #games-overlay .games-table .st-pill, #games-overlay .games-table .mine-tag { font-size: 12px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 0; background: #26303c; color: #c9d1d9; white-space: nowrap; }
+  #games-overlay .games-table .st-pill.playing { background: #14532d; color: #bdf5cf; }
+  #games-overlay .games-table tbody tr .mine-tag { display: table; padding: 3px 9px; margin: 6px 0 0; background: var(--gold); color: #1a1406; }
+  #games-overlay .games-foot { flex: 0 0 auto; }
+  #games-overlay .games-foot .hint { font-size: 14px; }
+
+  /* Framed dialogs */
+  .overlay:not(.v10), .host-lock { background: rgba(0,0,0,.68); }
+  .framed, .modal.framed, .host-lock-card.framed { background: var(--wood); border: 0; padding: 7px; border-radius: 28px; max-height: 97vh; text-align: center;
+    box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px #2a1c13, 0 20px 60px rgba(0,0,0,.85); display: flex; flex-direction: column; }
+  .dlg-felt { background: radial-gradient(ellipse at 50% 40%, #0b4d2c 0%, #083d23 55%, #062d1a 100%); box-shadow: inset 0 0 0 2px rgba(232,196,94,.75), inset 0 0 60px rgba(0,0,0,.55);
+    border-radius: 21px; padding: 26px 30px; display: flex; flex-direction: column; min-height: 0; }
+  .dlg-panel { background: rgba(8,11,14,.88); border: 2px solid rgba(212,175,55,.55); border-radius: 20px; box-shadow: 0 8px 22px rgba(0,0,0,.5);
+    padding: 26px 30px; display: flex; flex-direction: column; align-items: center; min-height: 0; }
+  .framed .modal-head { justify-content: center; margin: 0; }
+  .framed h2 { margin: 8px 0 12px; font-size: 32px; font-weight: 900; color: var(--gold-2); }
+  .framed p { margin: 0 0 14px; font-size: 20px; line-height: 1.4; color: #e6ebe9; overflow-wrap: anywhere; }
+  .dialog.framed { width: 620px; }
+  .framed .row, .framed .dealer-foot, .framed .rc-actions { display: flex; gap: 16px; width: 100%; margin-top: 10px; }
+  .framed .row .btn, .framed .dealer-foot .btn, .framed .rc-actions .btn, .host-lock-card.framed .btn { flex: 1; font-size: 22px; font-weight: 700; padding: 16px 10px; border-radius: 10px; }
+  .host-lock-card.framed { width: 640px; max-width: 96vw; }
+  .host-lock-card.framed h2 { font-size: 28px; }
+  .host-lock-card.framed .btn { flex: 0 0 auto; padding: 14px 34px; }
+  .dealer-modal.framed { width: 700px; }
+  .dealer-modal.framed p { font-size: 18px; }
+  .framed #dealer-list { width: 100%; gap: 10px; margin-bottom: 6px; }
+  .framed #dealer-list .btn { padding: 10px 12px; font-size: 16px; border-radius: 12px; gap: 10px; }
+  .framed #dealer-list .btn.gold .num { color: #1a1406; border-color: #1a1406; background: none; }
+  .reclaim-modal.framed { width: 680px; }
+  .reclaim-modal .rc-ico { width: 56px; height: 56px; font-size: 28px; border-width: 2px; }
+  .reclaim-modal.framed .rc-body { font-size: 20px; font-weight: 400; color: #e6ebe9; margin: 0 0 14px; }
+  .reclaim-modal .rc-body b { color: var(--gold-2); }
+  .reclaim-modal.framed .rc-entered { margin: -6px 0 10px; font-size: 16px; color: #c9d1d9; }
+  .reclaim-modal.framed .rc-note { margin: 0 0 14px; font-size: 16px; color: #aab3bd; }
+  .reclaim-modal .rc-queue { margin: 0 0 6px; }
+  .reclaim-modal.framed .rc-actions .btn.allow { background: linear-gradient(180deg, #3fbf73, #23874c); border-color: #7be0a3; }
+  .wline.rc-far { --lh: 54px; --wf: 22px; margin: 0 auto 22px; }
+  .rc-far .num { width: 38px; height: 38px; font-size: 19px; border-width: 2px; }
+  #qr-overlay { z-index: 220; }
+  .qr-modal .dlg-felt { align-items: center; gap: 18px; padding: 22px 40px; --qr: min(320px, 40vh); }
+  .qr-modal .btn.cta { font-size: 18px; padding: 11px 28px; }
+
+  @media (max-height: 740px), (max-width: 1100px) {
+    .corner-hud .paused-tag, .corner-hud .next-hand-tag { font-size: 16px; padding: 2px 8px; }
+    .corner-hud .hud-tags small { font-size: 10px; }
+    .corner-hud .hud-tags.both > span { font-size: 12px; padding: 0 6px; line-height: 1.1; }
+    .corner-hud .hud-tags.both { gap: 2px; }
+    .bar .btn.cta { padding: 8px 20px; font-size: 17px; }
+  }
+  @media (max-height: 740px) {
+    .frame-in { padding: 12px 18px; }
+    #lobby-stage { padding: 8px 22px; }
+    .v10 .panel, .v10 .admin-col { padding: 12px 18px; }
+    .v10 .panel h2, .v10 .admin-col h3 { margin-bottom: 8px; }
+    #screen-setup .setup-form h2 { margin-bottom: 0; }
+    #screen-setup .field label { margin-bottom: 5px; }
+    #screen-setup .setup-form input[type=text], #screen-setup .setup-form input[type=password] { padding: 10px 14px; font-size: 20px; }
+    #screen-setup .seat-picker button { height: 42px; }
+    #screen-setup .stepper button { width: 42px; height: 42px; }
+    #screen-setup .toggle { height: 42px; }
+    .bgrid .brow input[type=number], #adm-sched .bgrid:not(.many) input[type=number] { padding: 7px 2px; font-size: 18px; }
+    #admin-overlay .admin-col > .btn, #admin-overlay .two .btn { padding: 9px 8px; margin-bottom: 7px; }
+    #admin-overlay #adm-end { margin-bottom: 0; }
+    #admin-overlay .admin-status { padding: 4px; margin-bottom: 8px; }
+    #admin-overlay .admin-status .big { font-size: 36px; }
+    #admin-overlay .seat-row .acts .btn { padding: 6px 10px; }
+    #adm-seats.dense .seat-row .acts .btn { padding: 4px 10px; }
+    #adm-dealer-note { padding: 4px 8px; margin-bottom: 7px; }
+    .dlg-felt { padding: 16px 24px; } .dlg-panel { padding: 16px 26px; }
+    .wline.rc-far { margin-bottom: 14px; }
+    .framed #dealer-list .btn { padding: 6px 12px; }
+    .qr-modal .dlg-felt { gap: 14px; padding: 16px 36px; }
+  }
+  @media (max-width: 1100px) {
+    .frame-in { padding: 14px; }
+    #lobby-stage { padding: 10px 14px; }
+    .v10 .panel, .v10 .admin-col { padding: 14px 14px; }
+    .brand { font-size: 20px; letter-spacing: 2px; gap: 9px; } .brand img { width: 38px; height: 38px; } .brand .brand-sub { font-size: 17px; }
+    #screen-setup .setup-grid { gap: 12px; }
+    #screen-setup .setup-form input[type=text], #screen-setup .setup-form input[type=password] { font-size: 19px; padding: 11px 12px; }
+    #screen-setup .seat-picker { gap: 4px; }
+    #screen-setup .seat-picker button { height: 40px; font-size: 16px; }
+    .field-pair { gap: 18px; }
+    #screen-setup .stepper { gap: 6px; } #screen-setup .stepper button { width: 42px; height: 42px; }
+    #screen-setup .stepper .val { min-width: 92px; font-size: 23px; } #screen-setup .toggle { height: 42px; }
+    .bgrid, #adm-sched .bgrid { column-gap: 12px; }
+    .brow { gap: 4px; }
+    .bgrid .brow input[type=number], #adm-sched .bgrid:not(.many) input[type=number] { font-size: 17px; padding: 10px 2px; }
+    .bgrid .brow .num, .bgrid .brow .x { width: 24px; height: 24px; font-size: 12px; }
+    .linfo { padding: 8px 16px; }
+    .lseat { padding-right: 12px; }
+    .dpill { gap: 4px; padding: 0 5px; }
+    .wline { gap: 10px; padding: 0 18px; }
+    #admin-overlay .admin-grid { grid-template-columns: 220px minmax(0,1fr) 200px; gap: 10px; }
+    #admin-overlay .admin-col > .btn, #admin-overlay .two .btn { font-size: 14px; padding: 11px 4px; }
+    #admin-overlay .two .btn { font-size: 12.5px; } #adm-gameid { font-size: 11px; }
+    #admin-overlay #adm-level { font-size: 14px; letter-spacing: .3px; }
+    #admin-overlay .seat-row, #admin-overlay .seat-row .who { gap: 6px; }
+    .seat-row .nm, #adm-seats.dense .seat-row .nm { font-size: 15px; min-width: 40px; }
+    .seat-row .marks { gap: 4px; flex-wrap: wrap; flex: 0 1 auto; }
+    #admin-overlay .seat-row .st { font-size: 10px; letter-spacing: .3px; padding: 3px 6px; }
+    #admin-overlay .seat-row .badge { min-width: 24px; height: 22px; font-size: 11px; }
+    #admin-overlay .seat-row .acts { gap: 4px; }
+    #admin-overlay .seat-row .acts .btn, #adm-seats.dense .seat-row .acts .btn { font-size: 12px; padding: 6px 6px; }
+    #adm-sched .brow { gap: 3px; } #adm-sched .brow .num, #adm-sched .brow .x { width: 20px; height: 20px; font-size: 10px; }
+    #adm-sched .bgrid:not(.many) input[type=number] { font-size: 15px; }
+    #games-overlay .games-table tr { grid-template-columns: minmax(0,2.2fr) 96px minmax(0,1.5fr) 84px 84px 190px; gap: 8px; padding: 12px; }
+    #games-overlay .games-table thead tr { padding: 0 14px 8px; }
+    #games-overlay .games-table .g-name { font-size: 17px; }
+    #games-overlay .games-table .btn { font-size: 14px; padding: 9px 11px; }
+    #games-overlay .games-table .st-pill { font-size: 11px; padding: 3px 7px; letter-spacing: .3px; }
+  }
+  /* Fallback for windows smaller than a tablet */
+  @media (max-width: 759px), (max-height: 519px) {
+    .corner-hud .paused-tag, .corner-hud .next-hand-tag { font-size: 11px; padding: 1px 6px; }
+    .corner-hud .hud-tags small { display: none; }
+    #reclaim-overlay { padding: 8px; }
+    .dlg-felt, .dlg-panel { padding: 12px; }
+    .wline.rc-far { display: none; }
+    .framed h2 { font-size: 24px; }
+    .framed .row .btn, .framed .dealer-foot .btn, .framed .rc-actions .btn { font-size: 16px; padding: 12px 6px; white-space: normal; }
+    #screen-setup, .modal.sheet { overflow: auto; }
+    .v10 .frame { position: relative; inset: auto; margin: 130px 6px 90px; }
+    .v10 .frame-in { position: relative; inset: auto; margin: 8px; }
+    #lobby-stage { height: 70vh; }
+    #screen-setup .setup-grid, #admin-overlay .admin-grid { grid-template-columns: minmax(0,1fr); }
+    .bgrid { grid-template-rows: repeat(var(--rows,6), 44px); }
+    .brand .brand-name { display: none; }
+    #screen-setup .head-actions { flex-wrap: wrap; top: 60px; left: 10px; }
+    .bar { position: fixed; }
+  }
 </style>
 </head>
 <body>
 
 <!-- ===================== SCREEN 1: SETUP ===================== -->
-<section id="screen-setup" class="screen active">
-  <div class="setup-wrap">
-    <div class="setup-head">
-      <div>
-        <h1>♠ Poker Night <span>Setup</span></h1>
-        <div class="sub">Tablet Host · configure the game night, then open the table lobby</div>
-      </div>
-      <div class="head-actions">
-        <button class="btn ghost install" id="btn-install-setup" data-install-btn hidden>⬇ Install app</button>
-        <button class="btn ghost" id="btn-fs-setup" data-fs-btn hidden>⛶ Full screen</button>
-        <span class="install-hint" id="install-hint-setup" data-install-hint hidden>To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span>
-        <button class="btn ghost" id="btn-active-games">🗂 Active Games</button>
-        <button class="btn ghost" id="btn-sound-setup">🔊 Sound: ON</button>
-        <button class="btn ghost" id="btn-resume" disabled>↻ Resume Saved Game</button>
-      </div>
-    </div>
-
+<section id="screen-setup" class="screen v10 active">
+  <div class="corner tl upright"><div class="brand"><img src="icons/host-192.png" alt=""><span class="brand-name">POKER NIGHT</span><span class="brand-sub">· New Game</span></div></div>
+  <div class="corner tr upright head-actions">
+    <button class="btn ghost install" id="btn-install-setup" data-install-btn hidden>⬇ Install app</button>
+    <button class="btn ghost" id="btn-active-games">Active Games</button>
+    <button class="btn ghost" id="btn-fs-setup" data-fs-btn hidden>⛶ Full screen</button>
+    <button class="btn ghost" id="btn-sound-setup">🔊 Sound: ON</button>
+  </div>
+  <div class="frame" id="setup-table"><div class="frame-in">
     <div class="setup-grid">
-      <div class="panel">
+      <div class="panel setup-form">
         <h2>Game</h2>
         <div class="field">
-          <label for="inp-name">Game Name</label>
+          <label for="inp-name">Game name</label>
           <input type="text" id="inp-name" value="" maxlength="40" placeholder="YYYY MMM DD - Poker Night">
         </div>
         <div class="field">
-          <label>Players / Seats (2–11)</label>
+          <label>Players / seats (2–11)</label>
           <div class="seat-picker" id="seat-picker"></div>
         </div>
-        <div class="field">
-          <label>Blind Timer Interval</label>
-          <div class="stepper">
-            <button id="int-minus" aria-label="Decrease interval">−</button>
-            <div class="val" id="int-val">20 min</div>
-            <button id="int-plus" aria-label="Increase interval">+</button>
+        <div class="field-pair">
+          <div class="field">
+            <label>Blind timer</label>
+            <div class="stepper">
+              <button id="int-minus" aria-label="Decrease interval">−</button>
+              <div class="val" id="int-val">20 min</div>
+              <button id="int-plus" aria-label="Increase interval">+</button>
+            </div>
           </div>
-        </div>
-        <div class="field">
-          <label>Card Dealing Sound &amp; Animation</label>
-          <div class="toggle">
-            <button class="switch on" id="deal-toggle" aria-label="Toggle dealing sound and animation"></button>
-            <span class="lbl" id="deal-toggle-lbl">ON</span>
+          <div class="field">
+            <label>Dealing sound &amp; animation</label>
+            <div class="toggle">
+              <button class="switch on" id="deal-toggle" aria-label="Toggle dealing sound and animation"></button>
+              <span class="lbl" id="deal-toggle-lbl">ON</span>
+            </div>
           </div>
         </div>
         <div class="field setup-pw">
@@ -566,44 +850,58 @@
             <button type="button" class="btn ghost" id="setup-pw-toggle" aria-label="Show password">👁 Show</button>
           </div>
           <div class="setup-pw-error" id="setup-pw-error" role="alert"></div>
+          <div class="hint" id="saved-hint"></div>
+          <div class="install-hint" id="install-hint-setup" data-install-hint hidden>To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</div>
         </div>
-        <div class="hint" id="saved-hint"></div>
       </div>
 
-      <div class="panel">
-        <h2>Blind Schedule</h2>
-        <table class="blinds-table">
-          <thead><tr><th>Level</th><th>Small Blind</th><th></th><th>Big Blind</th><th></th></tr></thead>
-          <tbody id="blinds-body"></tbody>
-        </table>
+      <div class="panel setup-blinds">
+        <h2>Blind schedule <em>Small / big blind</em></h2>
+        <div class="bgrid" id="blinds-body"></div>
         <div class="blinds-foot">
           <button class="btn small" id="btn-add-level">+ Add Level</button>
           <button class="btn small" id="btn-reset-levels">Reset to Defaults</button>
         </div>
       </div>
     </div>
-
-    <div class="setup-foot">
-      <button class="btn gold" id="btn-open-lobby">Open Table Lobby →</button>
-    </div>
+  </div></div>
+  <div class="corner bl">
+    <button class="btn ghost" id="btn-setup-back">← Back</button>
+    <button class="btn ghost" id="btn-resume" disabled>↻ Resume Saved Game</button>
+  </div>
+  <div class="bar" id="setup-bar">
+    <div class="bar-label" id="setup-label">Setup</div>
+    <button class="btn gold cta" id="btn-open-lobby">Open Table Lobby →</button>
   </div>
 </section>
 
-<!-- ===================== SCREEN 2: LOBBY ===================== -->
-<section id="screen-lobby" class="screen">
-  <div class="stage" id="lobby-stage">
-    <div class="table-oval" id="lobby-table"><div class="felt"><div class="felt-logo">POKER</div></div></div>
-    <div class="lobby-title"><div class="gname" id="lobby-gname">Friday Poker Night</div><div class="gsub" id="lobby-gsub"></div></div>
-    <div id="lobby-seats"></div>
-    <div class="center-stack" id="lobby-center">
-      <div class="draw-msg" id="draw-msg">Waiting for players to join from their phones…</div>
-      <div class="lobby-actions" id="lobby-actions"></div>
+<!-- ===================== SCREEN 2: LOBBY / HIGH-CARD DRAW ===================== -->
+<section id="screen-lobby" class="screen v10">
+  <div class="frame" id="lobby-table"><div class="frame-in" id="lobby-stage">
+    <div id="lobby-view">
+      <div class="lcol" id="lobby-seats" role="list" aria-label="Seats"></div>
+      <div class="lmid">
+        <div class="linfo rot" aria-hidden="true"><span class="gname" id="lobby-gname-top"></span></div>
+        <div class="qr-box" id="lobby-qr"><svg class="qr-svg" role="img" aria-label="QR code: poker.azureweb.workers.dev/player" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 41 41" shape-rendering="crispEdges"><rect x="-4" y="-4" width="41" height="41" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h2v1h-2zM12 0h2v1h-2zM16 0h4v1h-4zM21 0h4v1h-4zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h2v1h-2zM14 1h3v1h-3zM18 1h6v1h-6zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h4v1h-4zM14 2h5v1h-5zM22 2h3v1h-3zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h13v1h-13zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h3v1h-3zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h1v1h-1zM20 4h4v1h-4zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM19 5h2v1h-2zM22 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h2v1h-2zM11 7h1v1h-1zM15 7h3v1h-3zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM1 8h2v1h-2zM4 8h1v1h-1zM6 8h2v1h-2zM12 8h3v1h-3zM17 8h2v1h-2zM20 8h2v1h-2zM26 8h1v1h-1zM28 8h5v1h-5zM3 9h2v1h-2zM8 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM20 9h2v1h-2zM24 9h4v1h-4zM32 9h1v1h-1zM0 10h2v1h-2zM3 10h4v1h-4zM8 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM22 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h3v1h-3zM0 11h1v1h-1zM5 11h1v1h-1zM8 11h5v1h-5zM14 11h5v1h-5zM20 11h7v1h-7zM28 11h1v1h-1zM32 11h1v1h-1zM6 12h7v1h-7zM15 12h2v1h-2zM18 12h1v1h-1zM20 12h2v1h-2zM25 12h2v1h-2zM29 12h1v1h-1zM31 12h1v1h-1zM4 13h2v1h-2zM9 13h2v1h-2zM12 13h2v1h-2zM15 13h1v1h-1zM18 13h5v1h-5zM24 13h4v1h-4zM29 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM3 14h9v1h-9zM13 14h2v1h-2zM16 14h5v1h-5zM22 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM31 14h2v1h-2zM1 15h2v1h-2zM4 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h2v1h-2zM17 15h1v1h-1zM20 15h3v1h-3zM24 15h1v1h-1zM26 15h2v1h-2zM31 15h1v1h-1zM2 16h3v1h-3zM6 16h2v1h-2zM10 16h1v1h-1zM12 16h1v1h-1zM16 16h1v1h-1zM18 16h2v1h-2zM21 16h1v1h-1zM23 16h4v1h-4zM1 17h4v1h-4zM7 17h1v1h-1zM10 17h1v1h-1zM13 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h2v1h-2zM31 17h2v1h-2zM0 18h2v1h-2zM3 18h1v1h-1zM6 18h2v1h-2zM10 18h1v1h-1zM12 18h2v1h-2zM15 18h2v1h-2zM18 18h1v1h-1zM22 18h1v1h-1zM25 18h2v1h-2zM30 18h3v1h-3zM5 19h1v1h-1zM7 19h2v1h-2zM10 19h1v1h-1zM13 19h1v1h-1zM15 19h2v1h-2zM19 19h4v1h-4zM25 19h1v1h-1zM27 19h2v1h-2zM32 19h1v1h-1zM0 20h2v1h-2zM3 20h2v1h-2zM6 20h3v1h-3zM11 20h1v1h-1zM15 20h3v1h-3zM20 20h2v1h-2zM23 20h5v1h-5zM29 20h1v1h-1zM31 20h2v1h-2zM1 21h5v1h-5zM7 21h1v1h-1zM9 21h1v1h-1zM13 21h1v1h-1zM17 21h3v1h-3zM25 21h2v1h-2zM29 21h4v1h-4zM0 22h1v1h-1zM3 22h1v1h-1zM5 22h3v1h-3zM9 22h1v1h-1zM12 22h2v1h-2zM16 22h2v1h-2zM20 22h3v1h-3zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM31 22h2v1h-2zM1 23h1v1h-1zM3 23h3v1h-3zM11 23h1v1h-1zM15 23h3v1h-3zM19 23h1v1h-1zM21 23h1v1h-1zM24 23h2v1h-2zM27 23h1v1h-1zM0 24h1v1h-1zM5 24h4v1h-4zM10 24h3v1h-3zM15 24h2v1h-2zM20 24h2v1h-2zM24 24h5v1h-5zM8 25h2v1h-2zM15 25h2v1h-2zM18 25h1v1h-1zM20 25h5v1h-5zM28 25h2v1h-2zM32 25h1v1h-1zM0 26h7v1h-7zM8 26h2v1h-2zM11 26h2v1h-2zM14 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h3v1h-3zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h2v1h-2zM12 27h1v1h-1zM14 27h1v1h-1zM18 27h1v1h-1zM21 27h2v1h-2zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h2v1h-2zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h2v1h-2zM16 28h2v1h-2zM20 28h2v1h-2zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM9 29h3v1h-3zM13 29h3v1h-3zM17 29h3v1h-3zM21 29h2v1h-2zM24 29h1v1h-1zM28 29h1v1h-1zM31 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h3v1h-3zM12 30h2v1h-2zM15 30h2v1h-2zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h1v1h-1zM28 30h3v1h-3zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h4v1h-4zM14 31h1v1h-1zM18 31h1v1h-1zM21 31h2v1h-2zM24 31h1v1h-1zM28 31h1v1h-1zM31 31h1v1h-1zM0 32h7v1h-7zM12 32h1v1h-1zM14 32h1v1h-1zM17 32h2v1h-2zM21 32h1v1h-1zM23 32h4v1h-4zM28 32h2v1h-2zM31 32h2v1h-2z" fill="#0f5132"/></svg></div>
+        <div class="linfo"><span class="gname" id="lobby-gname"></span></div>
+      </div>
+      <div class="lcol rot" id="lobby-seats-far" aria-hidden="true"></div>
     </div>
+    <div id="draw-view" hidden>
+      <div class="wline rot" id="draw-msg-top" aria-hidden="true"></div>
+      <div id="draw-cards"></div>
+      <div class="wline" id="draw-msg" role="status"></div>
+    </div>
+  </div></div>
+  <div class="corner tl"><div class="corner-hud preview" id="lhud-tl" aria-hidden="true"></div></div>
+  <div class="corner br"><div class="corner-hud preview" id="lhud-br"></div></div>
+  <div class="corner tr"><button class="btn ghost sound-btn">🔊</button><button class="btn ghost host-btn">⚙ Host Controls</button></div>
+  <div class="corner bl"><button class="btn ghost host-btn" id="btn-lobby-host">⚙ Host Controls</button><button class="btn ghost sound-btn" id="btn-sound-lobby">🔊</button></div>
+  <div class="bar" id="lobby-bar">
+    <div class="bar-label" id="lobby-label">Lobby</div>
+    <button class="btn" id="btn-back-setup">← Back to Setup</button>
+    <div class="lobby-actions" id="lobby-actions"></div>
   </div>
-  <div class="corner tl upright"><button class="btn ghost" id="btn-back-setup">← Back to Setup</button></div>
-  <div class="lobby-qr tr"><div class="qr-box"><svg class="qr-svg" role="img" aria-label="QR code: poker.azureweb.workers.dev/player" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 41 41" shape-rendering="crispEdges"><rect x="-4" y="-4" width="41" height="41" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h2v1h-2zM12 0h2v1h-2zM16 0h4v1h-4zM21 0h4v1h-4zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h2v1h-2zM14 1h3v1h-3zM18 1h6v1h-6zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h4v1h-4zM14 2h5v1h-5zM22 2h3v1h-3zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h13v1h-13zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h3v1h-3zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h1v1h-1zM20 4h4v1h-4zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM19 5h2v1h-2zM22 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h2v1h-2zM11 7h1v1h-1zM15 7h3v1h-3zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM1 8h2v1h-2zM4 8h1v1h-1zM6 8h2v1h-2zM12 8h3v1h-3zM17 8h2v1h-2zM20 8h2v1h-2zM26 8h1v1h-1zM28 8h5v1h-5zM3 9h2v1h-2zM8 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM20 9h2v1h-2zM24 9h4v1h-4zM32 9h1v1h-1zM0 10h2v1h-2zM3 10h4v1h-4zM8 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM22 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h3v1h-3zM0 11h1v1h-1zM5 11h1v1h-1zM8 11h5v1h-5zM14 11h5v1h-5zM20 11h7v1h-7zM28 11h1v1h-1zM32 11h1v1h-1zM6 12h7v1h-7zM15 12h2v1h-2zM18 12h1v1h-1zM20 12h2v1h-2zM25 12h2v1h-2zM29 12h1v1h-1zM31 12h1v1h-1zM4 13h2v1h-2zM9 13h2v1h-2zM12 13h2v1h-2zM15 13h1v1h-1zM18 13h5v1h-5zM24 13h4v1h-4zM29 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM3 14h9v1h-9zM13 14h2v1h-2zM16 14h5v1h-5zM22 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM31 14h2v1h-2zM1 15h2v1h-2zM4 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h2v1h-2zM17 15h1v1h-1zM20 15h3v1h-3zM24 15h1v1h-1zM26 15h2v1h-2zM31 15h1v1h-1zM2 16h3v1h-3zM6 16h2v1h-2zM10 16h1v1h-1zM12 16h1v1h-1zM16 16h1v1h-1zM18 16h2v1h-2zM21 16h1v1h-1zM23 16h4v1h-4zM1 17h4v1h-4zM7 17h1v1h-1zM10 17h1v1h-1zM13 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h2v1h-2zM31 17h2v1h-2zM0 18h2v1h-2zM3 18h1v1h-1zM6 18h2v1h-2zM10 18h1v1h-1zM12 18h2v1h-2zM15 18h2v1h-2zM18 18h1v1h-1zM22 18h1v1h-1zM25 18h2v1h-2zM30 18h3v1h-3zM5 19h1v1h-1zM7 19h2v1h-2zM10 19h1v1h-1zM13 19h1v1h-1zM15 19h2v1h-2zM19 19h4v1h-4zM25 19h1v1h-1zM27 19h2v1h-2zM32 19h1v1h-1zM0 20h2v1h-2zM3 20h2v1h-2zM6 20h3v1h-3zM11 20h1v1h-1zM15 20h3v1h-3zM20 20h2v1h-2zM23 20h5v1h-5zM29 20h1v1h-1zM31 20h2v1h-2zM1 21h5v1h-5zM7 21h1v1h-1zM9 21h1v1h-1zM13 21h1v1h-1zM17 21h3v1h-3zM25 21h2v1h-2zM29 21h4v1h-4zM0 22h1v1h-1zM3 22h1v1h-1zM5 22h3v1h-3zM9 22h1v1h-1zM12 22h2v1h-2zM16 22h2v1h-2zM20 22h3v1h-3zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM31 22h2v1h-2zM1 23h1v1h-1zM3 23h3v1h-3zM11 23h1v1h-1zM15 23h3v1h-3zM19 23h1v1h-1zM21 23h1v1h-1zM24 23h2v1h-2zM27 23h1v1h-1zM0 24h1v1h-1zM5 24h4v1h-4zM10 24h3v1h-3zM15 24h2v1h-2zM20 24h2v1h-2zM24 24h5v1h-5zM8 25h2v1h-2zM15 25h2v1h-2zM18 25h1v1h-1zM20 25h5v1h-5zM28 25h2v1h-2zM32 25h1v1h-1zM0 26h7v1h-7zM8 26h2v1h-2zM11 26h2v1h-2zM14 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h3v1h-3zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h2v1h-2zM12 27h1v1h-1zM14 27h1v1h-1zM18 27h1v1h-1zM21 27h2v1h-2zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h2v1h-2zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h2v1h-2zM16 28h2v1h-2zM20 28h2v1h-2zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM9 29h3v1h-3zM13 29h3v1h-3zM17 29h3v1h-3zM21 29h2v1h-2zM24 29h1v1h-1zM28 29h1v1h-1zM31 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h3v1h-3zM12 30h2v1h-2zM15 30h2v1h-2zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h1v1h-1zM28 30h3v1h-3zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h4v1h-4zM14 31h1v1h-1zM18 31h1v1h-1zM21 31h2v1h-2zM24 31h1v1h-1zM28 31h1v1h-1zM31 31h1v1h-1zM0 32h7v1h-7zM12 32h1v1h-1zM14 32h1v1h-1zM17 32h2v1h-2zM21 32h1v1h-1zM23 32h4v1h-4zM28 32h2v1h-2zM31 32h2v1h-2z" fill="#0f5132"/></svg></div><div class="qr-label">📱 Scan to join</div></div>
-  <div class="lobby-qr bl"><div class="qr-box"><svg class="qr-svg" role="img" aria-label="QR code: poker.azureweb.workers.dev/player" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 41 41" shape-rendering="crispEdges"><rect x="-4" y="-4" width="41" height="41" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h2v1h-2zM12 0h2v1h-2zM16 0h4v1h-4zM21 0h4v1h-4zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h2v1h-2zM14 1h3v1h-3zM18 1h6v1h-6zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h4v1h-4zM14 2h5v1h-5zM22 2h3v1h-3zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h13v1h-13zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h3v1h-3zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h1v1h-1zM20 4h4v1h-4zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM19 5h2v1h-2zM22 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h2v1h-2zM11 7h1v1h-1zM15 7h3v1h-3zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM1 8h2v1h-2zM4 8h1v1h-1zM6 8h2v1h-2zM12 8h3v1h-3zM17 8h2v1h-2zM20 8h2v1h-2zM26 8h1v1h-1zM28 8h5v1h-5zM3 9h2v1h-2zM8 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM20 9h2v1h-2zM24 9h4v1h-4zM32 9h1v1h-1zM0 10h2v1h-2zM3 10h4v1h-4zM8 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM22 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h3v1h-3zM0 11h1v1h-1zM5 11h1v1h-1zM8 11h5v1h-5zM14 11h5v1h-5zM20 11h7v1h-7zM28 11h1v1h-1zM32 11h1v1h-1zM6 12h7v1h-7zM15 12h2v1h-2zM18 12h1v1h-1zM20 12h2v1h-2zM25 12h2v1h-2zM29 12h1v1h-1zM31 12h1v1h-1zM4 13h2v1h-2zM9 13h2v1h-2zM12 13h2v1h-2zM15 13h1v1h-1zM18 13h5v1h-5zM24 13h4v1h-4zM29 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM3 14h9v1h-9zM13 14h2v1h-2zM16 14h5v1h-5zM22 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM31 14h2v1h-2zM1 15h2v1h-2zM4 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h2v1h-2zM17 15h1v1h-1zM20 15h3v1h-3zM24 15h1v1h-1zM26 15h2v1h-2zM31 15h1v1h-1zM2 16h3v1h-3zM6 16h2v1h-2zM10 16h1v1h-1zM12 16h1v1h-1zM16 16h1v1h-1zM18 16h2v1h-2zM21 16h1v1h-1zM23 16h4v1h-4zM1 17h4v1h-4zM7 17h1v1h-1zM10 17h1v1h-1zM13 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h2v1h-2zM31 17h2v1h-2zM0 18h2v1h-2zM3 18h1v1h-1zM6 18h2v1h-2zM10 18h1v1h-1zM12 18h2v1h-2zM15 18h2v1h-2zM18 18h1v1h-1zM22 18h1v1h-1zM25 18h2v1h-2zM30 18h3v1h-3zM5 19h1v1h-1zM7 19h2v1h-2zM10 19h1v1h-1zM13 19h1v1h-1zM15 19h2v1h-2zM19 19h4v1h-4zM25 19h1v1h-1zM27 19h2v1h-2zM32 19h1v1h-1zM0 20h2v1h-2zM3 20h2v1h-2zM6 20h3v1h-3zM11 20h1v1h-1zM15 20h3v1h-3zM20 20h2v1h-2zM23 20h5v1h-5zM29 20h1v1h-1zM31 20h2v1h-2zM1 21h5v1h-5zM7 21h1v1h-1zM9 21h1v1h-1zM13 21h1v1h-1zM17 21h3v1h-3zM25 21h2v1h-2zM29 21h4v1h-4zM0 22h1v1h-1zM3 22h1v1h-1zM5 22h3v1h-3zM9 22h1v1h-1zM12 22h2v1h-2zM16 22h2v1h-2zM20 22h3v1h-3zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM31 22h2v1h-2zM1 23h1v1h-1zM3 23h3v1h-3zM11 23h1v1h-1zM15 23h3v1h-3zM19 23h1v1h-1zM21 23h1v1h-1zM24 23h2v1h-2zM27 23h1v1h-1zM0 24h1v1h-1zM5 24h4v1h-4zM10 24h3v1h-3zM15 24h2v1h-2zM20 24h2v1h-2zM24 24h5v1h-5zM8 25h2v1h-2zM15 25h2v1h-2zM18 25h1v1h-1zM20 25h5v1h-5zM28 25h2v1h-2zM32 25h1v1h-1zM0 26h7v1h-7zM8 26h2v1h-2zM11 26h2v1h-2zM14 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h3v1h-3zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h2v1h-2zM12 27h1v1h-1zM14 27h1v1h-1zM18 27h1v1h-1zM21 27h2v1h-2zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h2v1h-2zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h2v1h-2zM16 28h2v1h-2zM20 28h2v1h-2zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM9 29h3v1h-3zM13 29h3v1h-3zM17 29h3v1h-3zM21 29h2v1h-2zM24 29h1v1h-1zM28 29h1v1h-1zM31 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h3v1h-3zM12 30h2v1h-2zM15 30h2v1h-2zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h1v1h-1zM28 30h3v1h-3zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h4v1h-4zM14 31h1v1h-1zM18 31h1v1h-1zM21 31h2v1h-2zM24 31h1v1h-1zM28 31h1v1h-1zM31 31h1v1h-1zM0 32h7v1h-7zM12 32h1v1h-1zM14 32h1v1h-1zM17 32h2v1h-2zM21 32h1v1h-1zM23 32h4v1h-4zM28 32h2v1h-2zM31 32h2v1h-2z" fill="#0f5132"/></svg></div><div class="qr-label">📱 Scan to join</div></div>
-  <div class="corner br"><button class="btn ghost" id="btn-lobby-host">⚙ Host Controls</button><button class="btn ghost sound-btn" id="btn-sound-lobby">🔊</button></div>
 </section>
 
 <!-- ===================== SCREEN 3: IN-HAND TABLE ===================== -->
@@ -630,54 +928,70 @@
 </section>
 
 <!-- ===================== SCREEN 4: HOST CONTROLS ===================== -->
-<div class="overlay" id="admin-overlay">
-  <div class="modal" style="width: 1180px;">
-    <div class="modal-head">
-      <h2>⚙ Host &amp; Admin Controls</h2>
-      <button class="btn small" id="admin-close">✕ Close</button>
-    </div>
+<div class="overlay v10" id="admin-overlay">
+  <div class="modal sheet" role="dialog" aria-modal="true" aria-label="Host Controls">
+    <div class="corner tl upright"><div class="brand"><img src="icons/host-192.png" alt=""><span class="brand-name">POKER NIGHT</span><span class="brand-sub">· Host Controls</span></div></div>
+    <div class="corner tr upright"><button class="btn ghost" id="admin-close">✕ Close</button></div>
+    <div class="frame"><div class="frame-in">
     <div class="admin-grid">
-      <div class="admin-col">
+      <div class="admin-col adm-timer">
         <h3>Blind Timer</h3>
         <div class="admin-status"><div class="sm" id="adm-level">Level 1 · 25 / 50</div><div class="big" id="adm-clock">20:00</div><div class="sm" id="adm-paused"></div></div>
-        <button class="btn" id="adm-pause">⏸ Pause Timer</button>
+        <button class="btn gold" id="adm-pause">⏸ Pause Timer</button>
         <div class="two"><button class="btn" id="adm-minus">−1 Min</button><button class="btn" id="adm-plus">+1 Min</button></div>
-        <div class="two"><button class="btn" id="adm-prev">⏮ Prev Level</button><button class="btn" id="adm-next">⏭ Next Level</button></div>
+        <div class="two"><button class="btn" id="adm-prev">⏮ Prev Level</button><button class="btn" id="adm-next">Next Level ⏭</button></div>
         <button class="btn" id="adm-edit">✎ Edit Schedule</button>
+      </div>
+      <div class="admin-col adm-mid">
+        <h3 id="adm-mid-title">Seats &amp; Players</h3>
+        <div id="adm-seats"></div>
         <div class="sched-edit" id="adm-sched" style="display:none"></div>
       </div>
-      <div class="admin-col">
-        <h3>Seats &amp; Players</h3>
-        <div id="adm-seats"></div>
-      </div>
-      <div class="admin-col">
+      <div class="admin-col adm-side">
         <h3>Table &amp; Session</h3>
         <button class="btn" id="adm-sound">🔊 Dealing Sound: ON</button>
         <button class="btn" id="adm-move-dealer">Ⓓ Move Dealer Button</button>
         <div id="adm-dealer-note" hidden><div id="adm-dealer-note-text"></div><button class="btn small" id="adm-dealer-cancel">Cancel Move</button></div>
-        <button class="btn" id="adm-misdeal">🃏 Misdeal / Redeal Hand</button>
+        <button class="btn" id="adm-misdeal">Misdeal / Redeal Hand</button>
         <button class="btn" id="adm-lobby">↩ Back to Lobby</button>
         <button class="btn" id="adm-setup">← Back to Setup</button>
         <button class="btn" id="adm-fs" data-fs-btn hidden>⛶ Full Screen</button>
+        <div class="spacer"></div>
         <button class="btn danger" id="adm-end">■ End Game Night</button>
         <div class="hint" id="adm-gameid"></div>
       </div>
     </div>
+    </div></div>
+    <div class="bar" id="admin-bar">
+      <div class="bar-label" id="admin-label"></div>
+      <button class="btn cta" id="admin-close-2">✕ Close Controls</button>
+    </div>
+    <div class="corner br"><div class="corner-hud" id="hud-adm" role="button" tabindex="0" title="Tap to pause / resume the blind timer"></div></div>
   </div>
 </div>
 
 <div class="overlay" id="dealer-overlay" role="dialog" aria-modal="true" aria-labelledby="dealer-title">
-  <div class="modal dealer-modal">
+  <div class="modal dealer-modal framed"><div class="dlg-felt"><div class="dlg-panel">
     <div class="modal-head"><h2 id="dealer-title">Move Dealer Button</h2></div>
     <p>Pick the dealer for the next hand. This hand stays as it is.</p>
     <div id="dealer-list"></div>
     <div class="dealer-foot"><button class="btn danger" id="dealer-clear" hidden>Cancel Pending Move</button><button class="btn" id="dealer-close">Close</button></div>
-  </div>
+  </div></div></div>
+</div>
+
+<!-- Join QR during the high-card draw -->
+<div class="overlay" id="qr-overlay" role="dialog" aria-modal="true" aria-label="Join QR code">
+  <div class="modal qr-modal framed"><div class="dlg-felt">
+    <div class="linfo rot" aria-hidden="true"><span class="gname" id="qr-gname-top"></span></div>
+    <div class="qr-box"><svg class="qr-svg" role="img" aria-label="QR code: poker.azureweb.workers.dev/player" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 41 41" shape-rendering="crispEdges"><rect x="-4" y="-4" width="41" height="41" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h2v1h-2zM12 0h2v1h-2zM16 0h4v1h-4zM21 0h4v1h-4zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h2v1h-2zM14 1h3v1h-3zM18 1h6v1h-6zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h4v1h-4zM14 2h5v1h-5zM22 2h3v1h-3zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h13v1h-13zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h3v1h-3zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h1v1h-1zM20 4h4v1h-4zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM19 5h2v1h-2zM22 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h2v1h-2zM11 7h1v1h-1zM15 7h3v1h-3zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM1 8h2v1h-2zM4 8h1v1h-1zM6 8h2v1h-2zM12 8h3v1h-3zM17 8h2v1h-2zM20 8h2v1h-2zM26 8h1v1h-1zM28 8h5v1h-5zM3 9h2v1h-2zM8 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM20 9h2v1h-2zM24 9h4v1h-4zM32 9h1v1h-1zM0 10h2v1h-2zM3 10h4v1h-4zM8 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM22 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h3v1h-3zM0 11h1v1h-1zM5 11h1v1h-1zM8 11h5v1h-5zM14 11h5v1h-5zM20 11h7v1h-7zM28 11h1v1h-1zM32 11h1v1h-1zM6 12h7v1h-7zM15 12h2v1h-2zM18 12h1v1h-1zM20 12h2v1h-2zM25 12h2v1h-2zM29 12h1v1h-1zM31 12h1v1h-1zM4 13h2v1h-2zM9 13h2v1h-2zM12 13h2v1h-2zM15 13h1v1h-1zM18 13h5v1h-5zM24 13h4v1h-4zM29 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM3 14h9v1h-9zM13 14h2v1h-2zM16 14h5v1h-5zM22 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM31 14h2v1h-2zM1 15h2v1h-2zM4 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h2v1h-2zM17 15h1v1h-1zM20 15h3v1h-3zM24 15h1v1h-1zM26 15h2v1h-2zM31 15h1v1h-1zM2 16h3v1h-3zM6 16h2v1h-2zM10 16h1v1h-1zM12 16h1v1h-1zM16 16h1v1h-1zM18 16h2v1h-2zM21 16h1v1h-1zM23 16h4v1h-4zM1 17h4v1h-4zM7 17h1v1h-1zM10 17h1v1h-1zM13 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h2v1h-2zM31 17h2v1h-2zM0 18h2v1h-2zM3 18h1v1h-1zM6 18h2v1h-2zM10 18h1v1h-1zM12 18h2v1h-2zM15 18h2v1h-2zM18 18h1v1h-1zM22 18h1v1h-1zM25 18h2v1h-2zM30 18h3v1h-3zM5 19h1v1h-1zM7 19h2v1h-2zM10 19h1v1h-1zM13 19h1v1h-1zM15 19h2v1h-2zM19 19h4v1h-4zM25 19h1v1h-1zM27 19h2v1h-2zM32 19h1v1h-1zM0 20h2v1h-2zM3 20h2v1h-2zM6 20h3v1h-3zM11 20h1v1h-1zM15 20h3v1h-3zM20 20h2v1h-2zM23 20h5v1h-5zM29 20h1v1h-1zM31 20h2v1h-2zM1 21h5v1h-5zM7 21h1v1h-1zM9 21h1v1h-1zM13 21h1v1h-1zM17 21h3v1h-3zM25 21h2v1h-2zM29 21h4v1h-4zM0 22h1v1h-1zM3 22h1v1h-1zM5 22h3v1h-3zM9 22h1v1h-1zM12 22h2v1h-2zM16 22h2v1h-2zM20 22h3v1h-3zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM31 22h2v1h-2zM1 23h1v1h-1zM3 23h3v1h-3zM11 23h1v1h-1zM15 23h3v1h-3zM19 23h1v1h-1zM21 23h1v1h-1zM24 23h2v1h-2zM27 23h1v1h-1zM0 24h1v1h-1zM5 24h4v1h-4zM10 24h3v1h-3zM15 24h2v1h-2zM20 24h2v1h-2zM24 24h5v1h-5zM8 25h2v1h-2zM15 25h2v1h-2zM18 25h1v1h-1zM20 25h5v1h-5zM28 25h2v1h-2zM32 25h1v1h-1zM0 26h7v1h-7zM8 26h2v1h-2zM11 26h2v1h-2zM14 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h3v1h-3zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h2v1h-2zM12 27h1v1h-1zM14 27h1v1h-1zM18 27h1v1h-1zM21 27h2v1h-2zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h2v1h-2zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h2v1h-2zM16 28h2v1h-2zM20 28h2v1h-2zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM9 29h3v1h-3zM13 29h3v1h-3zM17 29h3v1h-3zM21 29h2v1h-2zM24 29h1v1h-1zM28 29h1v1h-1zM31 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h3v1h-3zM12 30h2v1h-2zM15 30h2v1h-2zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h1v1h-1zM28 30h3v1h-3zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h4v1h-4zM14 31h1v1h-1zM18 31h1v1h-1zM21 31h2v1h-2zM24 31h1v1h-1zM28 31h1v1h-1zM31 31h1v1h-1zM0 32h7v1h-7zM12 32h1v1h-1zM14 32h1v1h-1zM17 32h2v1h-2zM21 32h1v1h-1zM23 32h4v1h-4zM28 32h2v1h-2zM31 32h2v1h-2z" fill="#0f5132"/></svg></div>
+    <div class="linfo"><span class="gname" id="qr-gname"></span></div>
+    <button class="btn cta" id="qr-close">✕ Close</button>
+  </div></div>
 </div>
 
 <!-- Generic confirm / prompt dialog -->
 <div class="overlay" id="dlg-overlay" style="z-index:260">
-  <div class="modal dialog">
+  <div class="modal dialog framed"><div class="dlg-felt"><div class="dlg-panel">
     <div class="modal-head"><h2 id="dlg-title">Confirm</h2></div>
     <p id="dlg-text"></p>
     <input type="text" id="dlg-input" style="display:none" maxlength="24">
@@ -685,20 +999,17 @@
       <button class="btn" id="dlg-cancel">Cancel</button>
       <button class="btn gold" id="dlg-ok">OK</button>
     </div>
-  </div>
+  </div></div></div>
 </div>
 
 
 <!-- Active Games: list and delete games -->
-<div class="overlay" id="games-overlay">
-  <div class="modal games-modal" role="dialog" aria-modal="true" aria-labelledby="games-title">
-    <div class="modal-head">
-      <div><h2 id="games-title">🗂 Active Games</h2><div class="sub" id="games-sub">Loading…</div></div>
-      <div class="games-head-actions">
-        <button class="btn ghost" id="games-refresh">↻ Refresh</button>
-        <button class="btn" id="games-close">✕ Close</button>
-      </div>
-    </div>
+<div class="overlay v10" id="games-overlay">
+  <div class="modal games-modal sheet" role="dialog" aria-modal="true" aria-labelledby="games-title">
+    <div class="corner tl upright"><div class="brand"><img src="icons/host-192.png" alt=""><span class="brand-name">POKER NIGHT</span><span class="brand-sub">· Active Games</span></div></div>
+    <div class="corner tr upright"><button class="btn ghost" id="games-refresh">↻ Refresh</button></div>
+    <div class="frame"><div class="frame-in"><div class="panel games-panel">
+    <h2><span id="games-title">Active games</span><em class="sub" id="games-sub">Loading…</em></h2>
     <div class="games-unlock" id="games-unlock">
       <span class="lock-state" id="games-lock-state">🔒 Deleting is locked — enter the password to delete games.</span>
       <div class="pw-inline" id="games-pw-inline">
@@ -713,23 +1024,30 @@
     <div class="games-foot">
       <div class="hint">Times are tablet local time. Deleting removes the game from the lobby and its table data.</div>
     </div>
+    </div></div></div>
+    <div class="bar" id="games-bar">
+      <div class="bar-label">Active Games</div>
+      <button class="btn cta" id="games-close">✕ Close</button>
+    </div>
   </div>
 </div>
 
 <!-- Single-host tab lock: shown when another host tab takes control of this game -->
 <div class="host-lock" id="host-lock" hidden role="alertdialog" aria-modal="true" aria-labelledby="host-lock-title">
-  <div class="host-lock-card">
+  <div class="host-lock-card framed"><div class="dlg-felt"><div class="dlg-panel">
     <div class="host-lock-ico">⚠</div>
     <h2 id="host-lock-title">Another host tab took control of this game</h2>
     <p>This tab has stopped updating the table so the two tabs can't overwrite each other. Nothing on this tab was deleted. Close the other tab, or take control back here.</p>
     <button class="btn gold" id="host-lock-take">Take Back Control</button>
-  </div>
+  </div></div></div>
 </div>
 
 <!-- Host-approved seat reclaim request (shown in front of everyone at the table) -->
 <div class="overlay" id="reclaim-overlay" role="alertdialog" aria-modal="true" aria-labelledby="reclaim-title">
-  <div class="modal reclaim-modal">
-    <div class="rc-ico">🪑</div>
+  <div class="modal reclaim-modal framed"><div class="dlg-felt">
+    <div class="wline rc-far rot" id="reclaim-far" aria-hidden="true"></div>
+    <div class="dlg-panel">
+    <div class="rc-ico num" id="reclaim-num"></div>
     <h2 id="reclaim-title">Seat Reclaim Request</h2>
     <p class="rc-body" id="reclaim-body"></p>
     <p class="rc-entered" id="reclaim-entered" hidden></p>
@@ -739,7 +1057,8 @@
       <button class="btn danger" id="reclaim-deny">Deny</button>
       <button class="btn allow" id="reclaim-allow">Allow Reclaim</button>
     </div>
-  </div>
+    </div>
+  </div></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1301,6 +1620,8 @@ function renderReclaimModal() {
   if (!q) return;
   const s = G.seats[q.seat] || {};
   const seatName = s.name || ('Seat ' + q.seat);
+  $('reclaim-num').textContent = q.seat;
+  $('reclaim-far').innerHTML = numChip(q.seat) + '<span class="wn">' + esc(seatName) + '</span><span class="ws">·</span><span class="wg">Reclaim request</span>';
   $('reclaim-body').innerHTML = 'A device is asking to take over <b>Seat ' + q.seat + ' (' + esc(seatName) + ')</b>.';
   const entered = cleanName(q.payload.name);
   const en = $('reclaim-entered');
@@ -1731,6 +2052,7 @@ function showScreen(name) {
   uiScreen = name;
   ['setup', 'lobby', 'game'].forEach(s => $('screen-' + s).classList.toggle('active', s === name));
   if (G) { G.uiScreen = name; saveLocal(); }
+  closeQr();
   if (name === 'setup') refreshDefaultGameName();
   render();
 }
@@ -1758,17 +2080,9 @@ function renderSetup() {
   $('int-val').textContent = setup.blindIntervalMin + ' min';
   $('deal-toggle').classList.toggle('on', setup.dealSoundEnabled);
   $('deal-toggle-lbl').textContent = setup.dealSoundEnabled ? 'ON' : 'OFF';
+  $('setup-label').textContent = 'Setup · ' + setup.seatCount + ' seats';
   const body = $('blinds-body');
-  body.innerHTML = '';
-  setup.blindSchedule.forEach((lvl, i) => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = '<td class="lvl">' + (i + 1) + '</td>' +
-      '<td><input type="number" min="1" inputmode="numeric" value="' + lvl.sb + '" data-i="' + i + '" data-k="sb"></td>' +
-      '<td class="slash">/</td>' +
-      '<td><input type="number" min="1" inputmode="numeric" value="' + lvl.bb + '" data-i="' + i + '" data-k="bb"></td>' +
-      '<td class="blinds-actions"><button class="btn small" data-del="' + i + '" title="Delete level">🗑</button></td>';
-    body.appendChild(tr);
-  });
+  fillBlindGrid(body, setup.blindSchedule, -1);
   body.querySelectorAll('input').forEach(inp => {
     inp.onchange = () => {
       const i = +inp.dataset.i, k = inp.dataset.k;
@@ -1785,151 +2099,175 @@ function renderSetup() {
   const saved = loadLocal();
   $('btn-resume').disabled = !saved;
   $('saved-hint').textContent = saved ? ('Saved game: "' + saved.name + '" · ' + (saved.status === 'playing' ? 'Hand ' + (saved.hand ? saved.hand.number : 1) : 'Lobby') + ' · use Resume Saved Game to continue it.') : '';
+  placeBar($('setup-bar'), $('screen-setup'));
 }
 
-/* ---------- Seat geometry ---------- */
-function layoutTable(tableEl, stageEl, seatCount) {
-  const W = stageEl.clientWidth || window.innerWidth;
-  const H = stageEl.clientHeight || window.innerHeight;
-  const tw = Math.min(W * 0.76, 1240);
-  const th = Math.min(H * 0.72, 680);
-  tableEl.style.width = tw + 'px';
-  tableEl.style.height = th + 'px';
-  return { W, H, tw, th, cx: W / 2, cy: H / 2, N: seatCount || 6 };
+/* ---------- Shared layout helpers ---------- */
+const CLOCK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f1d98a" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2.5"/></svg>';
+const numChip = (n) => '<span class="num" aria-label="Seat ' + n + '">' + n + '</span>';
+
+// Centre a bottom bar, sliding it (and tightening it) so it stays clear of the corner controls.
+function placeBar(bar, root) {
+  if (!bar || !bar.offsetParent) return;
+  const W = root.clientWidth || window.innerWidth;
+  const L = root.querySelector('.corner.bl'), R = root.querySelector('.corner.br');
+  const l = L ? L.getBoundingClientRect().right + 10 : 10;
+  const r = R ? R.getBoundingClientRect().left - 10 : W - 10;
+  bar.classList.remove('tight', 'nolabel');
+  const fits = () => bar.offsetWidth <= r - l;
+  if (!fits()) bar.classList.add('tight');
+  if (!fits()) bar.classList.add('nolabel');
+  const w = bar.offsetWidth;
+  bar.style.transform = 'none';
+  bar.style.left = Math.round(Math.max(l, Math.min((W - w) / 2, r - w))) + 'px';
 }
-
-function seatPosition(geo, i, N, mode) {
-  // Seat 1 at bottom centre; numbering increases clockwise (bottom → left → top → right)
-  const theta = (i / N) * Math.PI * 2; // 0 = bottom, clockwise
-  const a = geo.tw / 2, b = geo.th / 2;
-  const cnt = geo.N || N || 6;
-  const outX = cnt <= 6 ? 0.11 : cnt <= 8 ? 0.08 : 0.05;
-  let inY = cnt <= 8 ? 0.05 : 0.04;
-  // Lobby high-card draw uses bigger cards: pull top/bottom seats inward so they clear the title and screen edge
-  if (mode === 'lobby') inY = cnt <= 8 ? 0.14 : 0.09;
-  const sideOut = cnt <= 6 ? 0.06 : 0;
-  const a2 = a * (1 + outX * Math.pow(Math.abs(Math.sin(theta)), 1.5)) + sideOut * a * Math.pow(Math.abs(Math.sin(theta)), 4);
-  const b2 = b * (1 - inY * Math.pow(Math.abs(Math.cos(theta)), 1.5));
-  const x = geo.cx - a2 * Math.sin(theta);
-  const y = geo.cy + b2 * Math.cos(theta);
-  const nx = -Math.sin(theta) / a, ny = Math.cos(theta) / b;
-  const rot = -Math.atan2(nx, ny) * 180 / Math.PI; // left seats +90°, top 180°, right −90°, bottom 0° // outward normal angle; 0 bottom, +90 left, 180 top, -90 right
-  return { x, y, rot, theta };
-}
-
-// Big card sizes (about 2x linear / 4x+ area versus the previous build), scaled by seat count and viewport.
-function cardSizes(N, geo) {
-  const vs = Math.max(0.7, Math.min(1.15, Math.min(geo.W / 1280, geo.H / 800)));
-  let hole, high;
-  if (N <= 4) { hole = 92; high = 118; }
-  else if (N <= 6) { hole = 86; high = 112; }
-  else if (N <= 8) { hole = 76; high = 98; }
-  else { hole = 68; high = 86; }
-  const board = N <= 8 ? 138 : 124;
-  return { hole: Math.round(hole * vs), high: Math.round(high * vs), board: Math.round(board * vs) };
-}
-
-function seatSize(N, geo) {
-  const scale = Math.max(0.62, Math.min(1, geo.th / 560));
-  const base = N <= 6 ? 1 : N <= 8 ? 0.9 : 0.8;
-  return { s: base * scale };
-}
-
-function buildSeatEl(n, geo, i, N, mode) {
-  const s = G.seats[n] || { seat: n, status: 'open' };
-  const pos = seatPosition(geo, i, N, mode);
-  const { s: sc } = seatSize(N, geo);
-  const el = document.createElement('div');
-  const open = s.status === 'open' || !s.name;
-  el.className = 'seat ' + (open ? 'open' : s.status);
-  el.dataset.seat = n;
-  el.style.width = 'auto';
-  el.style.minWidth = Math.round(110 * sc) + 'px';
-  el.style.left = pos.x + 'px';
-  el.style.top = pos.y + 'px';
-  el.style.transform = 'translate(-50%, -50%) rotate(' + pos.rot.toFixed(1) + 'deg)';
-  const nameSize = Math.max(13, Math.round(16 * sc));
-  const cs = cardSizes(N, geo);
-  const cardW = cs.hole;
-  const cardH = Math.round(cardW * 1.452);
-
-  let html = '<div class="seat-box">';
-  if (mode === 'lobby' && G.draw && G.draw.winnerSeat === n) {
-    html += '<span class="badge fd">FIRST DEALER</span>';
-    el.classList.add('winner');
+// Shrink one line of text until it fits, down to minFs; CSS ellipsis covers the rest.
+function shrinkToFit(el, fs, minFs) {
+  el.style.fontSize = fs + 'px';
+  for (let i = 0; i < 4 && fs > minFs && el.scrollWidth > el.clientWidth + 0.5; i++) {
+    fs = Math.max(minFs, Math.min(fs - 1, Math.floor(fs * el.clientWidth / el.scrollWidth)));
+    el.style.fontSize = fs + 'px';
   }
-  html += '<div class="seat-head"><span class="seat-num">Seat ' + n + '</span>' +
-    '<span class="seat-name" style="font-size:' + nameSize + 'px">' + (open ? 'Open' : esc(s.name)) + '</span></div>';
-
-  if (mode === 'lobby') {
-    if (!open && G.draw && G.draw.cards && G.draw.cards[n]) {
-      html += '<div class="highcard"><img src="' + cardSrc(G.draw.cards[n]) + '" alt="' + esc(cardLabel(G.draw.cards[n])) + '" style="width:' + cs.high + 'px;height:' + Math.round(cs.high * 1.452) + 'px" draggable="false"></div>';
-    }
-  }
-  html += '</div>';
-  el.innerHTML = html;
-  return el;
+  return fs;
+}
+function blindRowsHtml(sch, cur) {
+  return sch.map((l, i) => '<div class="brow' + (i === cur ? ' cur' : '') + '"><span class="num">' + (i + 1) + '</span>' +
+    '<input type="number" min="1" inputmode="numeric" aria-label="Level ' + (i + 1) + ' small blind" value="' + l.sb + '" data-i="' + i + '" data-k="sb">' +
+    '<span class="slash">/</span>' +
+    '<input type="number" min="1" inputmode="numeric" aria-label="Level ' + (i + 1) + ' big blind" value="' + l.bb + '" data-i="' + i + '" data-k="bb">' +
+    '<button class="btn x" data-del="' + i + '" title="Delete level" aria-label="Delete level ' + (i + 1) + '">✕</button></div>').join('');
+}
+function fillBlindGrid(grid, sch, cur) {
+  const rows = Math.max(6, Math.ceil(sch.length / 2));
+  grid.style.setProperty('--rows', rows);
+  grid.classList.toggle('many', rows > 6);
+  grid.classList.toggle('scrolls', rows > 12);
+  grid.innerHTML = blindRowsHtml(sch, cur);
 }
 
 /* ---------- Lobby ---------- */
-// Nudge lobby seats so they never run under the title/subtitle at the top or off the bottom edge
-// (matters on shorter viewports such as Chrome with its toolbar on the tablet).
-function keepLobbySeatsClear(wrap, geo) {
-  const title = document.querySelector('.lobby-title');
-  const topLimit = (title ? title.getBoundingClientRect().bottom : 50) + 6;
-  const botLimit = geo.H - 6;
-  wrap.querySelectorAll('.seat').forEach(el => {
-    const r = el.getBoundingClientRect();
-    let dy = 0;
-    if (r.top < topLimit) dy = topLimit - r.top;
-    else if (r.bottom > botLimit) dy = botLimit - r.bottom;
-    if (dy) el.style.top = (parseFloat(el.style.top) + dy) + 'px';
-  });
+function lobbyButton(text, cls, fn, id) {
+  const b = document.createElement('button');
+  b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = text; b.onclick = fn;
+  if (id) b.id = id;
+  $('lobby-actions').appendChild(b);
+  return b;
 }
+function cancelDraw() {
+  if (!G || (G.hand && G.hand.number)) return;
+  G.draw = null; G.firstDealerSeat = 0;
+  if (G.status === 'draw') G.status = 'lobby';
+  commit();
+}
+function openQr() {
+  if (!G) return;
+  $('qr-gname').textContent = $('qr-gname-top').textContent = G.name;
+  $('qr-overlay').classList.add('active');
+}
+function closeQr() { $('qr-overlay').classList.remove('active'); }
 
 function renderLobby() {
   if (!G) return;
   const N = G.config.seatCount;
-  const geo = layoutTable($('lobby-table'), $('lobby-stage'), N);
-  const wrap = $('lobby-seats');
-  wrap.innerHTML = '';
-  for (let i = 0; i < N; i++) wrap.appendChild(buildSeatEl(i + 1, geo, i, N, 'lobby'));
-  keepLobbySeatsClear(wrap, geo);
-  $('lobby-gname').textContent = G.name;
   const taken = seatsTakenCount();
-  $('lobby-gsub').textContent = taken + ' / ' + N + ' seats claimed · Game ID ' + G.gameId;
+  const live = !!(G.hand && G.hand.number);
+  const inDraw = !live && !!(G.draw && G.draw.winnerSeat);
+  $('lobby-view').hidden = inDraw;
+  $('draw-view').hidden = !inDraw;
+  if (!inDraw) closeQr();
+  $('lobby-actions').innerHTML = '';
+  $('btn-back-setup').hidden = inDraw;
+  $('lobby-label').textContent = inDraw ? 'Dealer Draw' : 'Lobby';
+  $('lobby-seats').innerHTML = $('lobby-seats-far').innerHTML = $('draw-cards').innerHTML = '';
 
-  const msg = $('draw-msg');
-  const acts = $('lobby-actions');
-  acts.innerHTML = '';
-  if (G.draw && G.draw.winnerSeat) {
-    const w = G.seats[G.draw.winnerSeat];
-    msg.textContent = '🎴 ' + (w ? w.name : 'Seat ' + G.draw.winnerSeat) + ' drew ' + cardLabel(G.draw.cards[G.draw.winnerSeat]) + ' — FIRST DEALER (Seat ' + G.draw.winnerSeat + ')';
-    const start = document.createElement('button');
-    start.className = 'btn gold'; start.textContent = G.hand && G.hand.number ? 'Start Next Hand' : 'Start Hand 1';
-    start.onclick = () => {
-      if (G.hand && G.hand.number) { showScreen('game'); }
-      else startHand(true);
-    };
-    const redraw = document.createElement('button');
-    redraw.className = 'btn'; redraw.textContent = 'Redraw';
-    redraw.onclick = runHighCardDraw;
-    if (G.hand && G.hand.number) { start.textContent = 'Return to Table'; acts.appendChild(start); }
-    else { acts.appendChild(start); acts.appendChild(redraw); }
+  if (inDraw) {
+    lobbyButton('← Back', '', cancelDraw, 'btn-draw-back');
+    lobbyButton('Show QR', '', openQr, 'btn-show-qr');
+    lobbyButton('Redraw', '', runHighCardDraw, 'btn-redraw');
+    lobbyButton('Start Hand 1', 'gold cta', () => startHand(true), 'btn-start-hand');
+  } else if (live) {
+    lobbyButton('Return to Table', 'gold cta', () => showScreen('game'), 'btn-return');
   } else {
-    msg.textContent = taken < 2 ? 'Waiting for players to join from their phones… (' + taken + ' / ' + N + ')' : taken + ' players seated — ready for the high-card draw';
-    const draw = document.createElement('button');
-    draw.className = 'btn gold'; draw.textContent = 'Draw High Card for Dealer';
-    draw.disabled = taken < 2;
-    draw.onclick = runHighCardDraw;
-    acts.appendChild(draw);
-    if (G.hand && G.hand.number) {
-      const back = document.createElement('button');
-      back.className = 'btn'; back.textContent = 'Return to Table';
-      back.onclick = () => showScreen('game');
-      acts.appendChild(back);
-    }
+    lobbyButton('Start Game', 'gold cta', runHighCardDraw, 'btn-start-game').disabled = taken < 2;
   }
+  updateTimerDisplays();
+  placeBar($('lobby-bar'), $('screen-lobby'));
+
+  const stage = $('lobby-stage'), cs = getComputedStyle(stage);
+  const aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const short = window.innerHeight <= 740, narrow = window.innerWidth <= 1100;
+  const setv = (el, o) => { for (const k in o) el.style.setProperty('--' + k, o[k] + 'px'); };
+
+  if (!inDraw) {
+    const view = $('lobby-view');
+    const rg = N <= 6 ? 10 : N <= 8 ? 8 : short ? 5 : 6;
+    const rh = Math.floor(Math.min(100, (ah - (N - 1) * rg) / N));
+    const ns = Math.round(Math.max(18, Math.min(48, rh - 14)));
+    const nf = Math.min(N <= 6 ? 28 : N <= 8 ? 26 : N <= 10 ? 22 : 20, narrow ? 23 : 99, Math.floor(rh * .6));
+    const cw = Math.round(Math.min(N <= 8 ? 300 : 290, aw * (narrow ? .28 : .26)));
+    const lg = narrow ? 14 : 22;
+    setv(view, { cw, rg, rh, ns, nf, lg, sg: narrow ? 10 : 14, gf: 28 });
+    const rows = (cls) => seatList().map((s, i) => {
+      const open = s.status === 'open' || !s.name;
+      return '<div class="' + cls + ' lseat ' + (open ? 'open' : s.status) + '" data-seat="' + (i + 1) + '">' + numChip(i + 1) + '<span class="nm">' + (open ? 'Open' : esc(s.name)) + '</span></div>';
+    }).join('');
+    $('lobby-seats').innerHTML = rows('seat');
+    const near = [...$('lobby-seats').querySelectorAll('.nm')];
+    near.forEach(el => shrinkToFit(el, nf, Math.min(nf, 15)));
+    $('lobby-seats-far').innerHTML = $('lobby-seats').innerHTML.replace(/class="seat /g, 'class="seat-far ');
+    const g1 = $('lobby-gname'), g2 = $('lobby-gname-top');
+    g1.textContent = g2.textContent = G.name;
+    g1.style.fontSize = '';
+    view.style.setProperty('--gf', shrinkToFit(g1, 28, 16) + 'px');
+    const infoH = g1.parentElement.offsetHeight;
+    const midW = aw - 2 * cw - 2 * lg;
+    const q = Math.floor(Math.min(short ? 280 : 320, ah - 2 * infoH - 100, midW - 30));
+    setv(view, { qr: Math.max(80, q) });
+    return;
+  }
+
+  // High-card draw
+  const view = $('draw-view');
+  const players = seatedSeats();
+  const n = Math.max(1, players.length);
+  const two = n > 8, per = two ? Math.ceil(n / 2) : n;
+  const compact = two && (short || ah < 560);
+  const lh = compact ? 50 : 64;
+  const nh = two ? (compact ? 28 : 32) : 40, ng = two ? (compact ? 5 : 7) : 9;
+  const rgap = two ? (compact ? 8 : 14) : 0, dg = two ? 14 : (narrow ? 8 : 12);
+  const availH = ah - 2 * lh - (two ? 28 : 40) - rgap;
+  const slot = Math.floor((aw - (per - 1) * dg) / per);
+  let dw = Math.floor((availH / (two ? 2 : 1) - 2 * (nh + ng)) / 1.452);
+  dw = Math.max(30, Math.min(dw, slot, two ? 150 : 190));
+  const longest = Math.max(0, ...players.map(s => String(s.name).length));
+  const want = Math.max(128, Math.min(180, 52 + longest * 9.5));
+  const pw = Math.min(slot, Math.max(dw, two ? Math.round(want) : 130)); // name pills may be wider than small cards
+  const nf = two ? (compact ? 15 : 16) : (pw < 130 ? 17 : 19);
+  setv(view, { dw, pw, nh, ng, rgap, dg, nf, lh, wf: compact ? 24 : 28, n2: two ? (compact ? 20 : 22) : (narrow ? 22 : 26) });
+
+  const ws = G.draw.winnerSeat, cards = G.draw.cards || {};
+  const w = G.seats[ws] || {};
+  const parts = ['First dealer']; if (cards[ws]) parts.push(cardLabel(cards[ws])); parts.push('Seat ' + ws);
+  const line = '<span class="badge d">D</span><span class="wn">' + esc(w.name || ('Seat ' + ws)) + '</span><span class="ws">·</span><span class="wg">' + parts.join(' · ') + '</span>';
+  const msg = $('draw-msg');
+  msg.innerHTML = line;
+  const wn = msg.querySelector('.wn');
+  let wf = compact ? 24 : 28;
+  while (wf > 18 && wn.scrollWidth > wn.clientWidth + 0.5) { wf -= 1; setv(view, { wf }); }
+  $('draw-msg-top').innerHTML = line;
+
+  const html = players.map(s => {
+    const c = cards[s.seat];
+    const pill = (far) => '<div class="dpill' + (far ? ' rot" aria-hidden="true' : '') + '">' + numChip(s.seat) + '<span class="nm">' + esc(s.name) + '</span></div>';
+    const card = c ? '<img src="' + cardSrc(c) + '" alt="' + esc(cardLabel(c)) + '" draggable="false">' : '<div class="nocard" title="Joined after the draw: tap Redraw"></div>';
+    return '<div class="seat dseat ' + s.status + (s.seat === ws ? ' winner' : '') + '" data-seat="' + s.seat + '">' + pill(true) + '<div class="highcard">' + card + '</div>' + pill(false) + '</div>';
+  });
+  $('draw-cards').innerHTML = '<div class="drow">' + html.slice(0, per).join('') + '</div>' + (two ? '<div class="drow">' + html.slice(per).join('') + '</div>' : '');
+  $('draw-cards').querySelectorAll('.dseat').forEach(d => {
+    const [a, b] = d.querySelectorAll('.nm');
+    a.style.fontSize = shrinkToFit(b, nf, 12) + 'px';
+  });
 }
 
 /* ---------- Game ---------- */
@@ -2177,17 +2515,20 @@ function updateTimerDisplays() {
   const cur = sch[li];
   const nxt = sch[Math.min(li + 1, sch.length - 1)];
   const rem = currentSecondsRemaining();
+  const idle = G.status !== 'playing';
   document.querySelectorAll('.corner-hud').forEach(pill => {
+    const preview = pill.id !== 'hud-tl' && pill.id !== 'hud-br' && idle;
+    pill.classList.toggle('preview', preview);
     let tags = '';
-    if (G.timer.paused) tags += '<span class="paused-tag">PAUSED</span>';
-    if (G.timer.pendingNextLevel) tags += '<span class="next-hand-tag">Next hand: ' + fmtNum(nxt.sb) + '/' + fmtNum(nxt.bb) + '</span>';
+    if (G.timer.paused && !preview) tags += '<span class="paused-tag">PAUSED<small>TAP TO RESUME</small></span>';
+    if (G.timer.pendingNextLevel) tags += '<span class="next-hand-tag"><small>NEXT HAND</small>' + fmtNum(nxt.sb) + ' / ' + fmtNum(nxt.bb) + '</span>';
     let html = '<span class="hud-info"><span class="hud-lvl">Level ' + (li + 1) + '</span>' +
       '<span class="hud-blinds">' + fmtNum(cur.sb) + ' / ' + fmtNum(cur.bb) + '</span></span>' +
       '<span class="hud-sep"></span>' +
-      '<span class="hud-clockwrap"><span class="hud-pause-ico" aria-label="' + (G.timer.paused ? 'Resume timer' : 'Pause timer') + '">' + (G.timer.paused ? '▶' : '⏸') + '</span><span class="clock">' + fmtClock(rem) + '</span></span>' +
-      '<span class="hud-tags">' + tags + '</span>';
+      (preview ? '<span class="hud-clockwrap"><span class="hud-pause-ico">' + CLOCK_SVG + '</span>' : '<span class="hud-clockwrap"><span class="hud-pause-ico" aria-label="' + (G.timer.paused ? 'Resume timer' : 'Pause timer') + '">' + (G.timer.paused ? '▶' : '⏸') + '</span>') + '<span class="clock">' + fmtClock(rem) + '</span></span>' +
+      '<span class="hud-tags' + (G.timer.paused && !preview && G.timer.pendingNextLevel ? ' both' : '') + '">' + tags + '</span>';
     pill.innerHTML = html;
-    pill.classList.toggle('paused', !!G.timer.paused);
+    pill.classList.toggle('paused', !!G.timer.paused && !preview);
   });
   refitGameBars();
   if ($('adm-clock')) {
@@ -2393,7 +2734,7 @@ function renderDealerPicker() {
     const b = document.createElement('button');
     b.className = 'btn' + (s.seat === cur ? ' gold' : '');
     b.dataset.dealer = s.seat;
-    b.innerHTML = '<span>Seat ' + s.seat + ' · ' + esc(s.name) + '</span>';
+    b.innerHTML = numChip(s.seat) + '<span>' + esc(s.name) + '</span>';
     b.onclick = () => { closeDealerPicker(); closeAdmin(); setDealer(s.seat); };
     list.appendChild(b);
   });
@@ -2411,6 +2752,8 @@ function renderAdmin() {
   updateTimerDisplays();
   const box = $('adm-seats');
   box.innerHTML = '';
+  box.classList.toggle('dense', G.config.seatCount > 8);
+  $('admin-label').textContent = (G.status === 'playing' && G.hand) ? 'Hand ' + G.hand.number + ' · ' + (G.hand.street || 'preflop') : (G.draw && G.draw.winnerSeat ? 'Dealer Draw' : 'Lobby');
   for (let n = 1; n <= G.config.seatCount; n++) {
     const s = G.seats[n] || { seat: n, status: 'open' };
     const open = s.status === 'open' || !s.name;
@@ -2420,14 +2763,14 @@ function renderAdmin() {
     row.dataset.seat = n;
     let marks = '';
     if (G.hand && G.status === 'playing') {
-      if (G.hand.dealerSeat === n) marks += ' <span class="badge d" style="min-width:18px;height:18px;font-size:10px">D</span>';
-      if (G.hand.sbSeat === n) marks += ' <span class="badge sb" style="min-width:18px;height:18px;font-size:10px">SB</span>';
-      if (G.hand.bbSeat === n) marks += ' <span class="badge bb" style="min-width:18px;height:18px;font-size:10px">BB</span>';
+      if (G.hand.dealerSeat === n) marks += ' <span class="badge d">D</span>';
+      if (G.hand.sbSeat === n) marks += ' <span class="badge sb">SB</span>';
+      if (G.hand.bbSeat === n) marks += ' <span class="badge bb">BB</span>';
       if (marks && isDeadSeat(n)) marks += ' <span class="st out">ELIMINATED</span>';
-      if (G.hand.foldedSeats && G.hand.foldedSeats[n]) marks += ' <span class="st out">FOLDED</span>';
+      if (G.hand.foldedSeats && G.hand.foldedSeats[n]) marks += ' <span class="st folded">FOLDED</span>';
       if (pendingDealer() === n) marks += ' <span class="st eliminating">NEXT D</span>';
     }
-    row.innerHTML = '<div class="who"><b>Seat ' + n + '</b> · ' + (open ? '<i>Open</i>' : esc(s.name)) + ' <span class="st ' + st + '">' + st.toUpperCase() + '</span>' + marks + '</div><div class="acts"></div>';
+    row.innerHTML = '<div class="who">' + numChip(n) + '<span class="nm' + (open ? ' none' : '') + '">' + (open ? 'Open' : esc(s.name)) + '</span><span class="marks"><span class="st ' + st + '">' + st.toUpperCase() + '</span>' + marks + '</span></div><div class="acts"></div>';
     const acts = row.querySelector('.acts');
     if (!open) {
       if (s.status === 'active') {
@@ -2451,24 +2794,22 @@ function renderAdmin() {
   const pd = pendingDealer();
   $('adm-dealer-note').hidden = !pd;
   $('adm-dealer-note-text').textContent = pd ? dealerNoteText(pd) : '';
-  $('adm-gameid').textContent = 'Game ID: ' + G.gameId;
+  $('adm-gameid').textContent = 'Game ID\n' + G.gameId;
   renderAdminSchedule();
+  placeBar($('admin-bar'), $('admin-overlay'));
 }
 
 function renderAdminSchedule() {
   const box = $('adm-sched');
-  if (box.style.display === 'none' || !G) return;
+  const on = box.style.display !== 'none';
+  $('adm-seats').hidden = on;
+  $('adm-mid-title').textContent = on ? 'Blind Schedule' : 'Seats & Players';
+  $('adm-edit').textContent = on ? '✓ Done Editing' : '✎ Edit Schedule';
+  if (!on || !G) return;
   const sch = G.config.blindSchedule;
-  let html = '<table>';
-  sch.forEach((l, i) => {
-    html += '<tr><td style="color:#e8c45e;font-weight:800;width:26px">' + (i + 1) + '</td>' +
-      '<td><input type="number" min="1" value="' + l.sb + '" data-i="' + i + '" data-k="sb"></td>' +
-      '<td style="color:#9aa5b1">/</td>' +
-      '<td><input type="number" min="1" value="' + l.bb + '" data-i="' + i + '" data-k="bb"></td>' +
-      '<td><button class="btn small" data-del="' + i + '">🗑</button></td></tr>';
-  });
-  html += '</table><div style="display:flex;gap:6px;margin-top:6px"><button class="btn small" id="adm-add-level">+ Add Level</button></div>';
-  box.innerHTML = html;
+  box.innerHTML = '<div class="bgrid"></div><div class="blinds-foot"><button class="btn small" id="adm-add-level">+ Add Level</button><button class="btn small gold" id="adm-sched-done">✓ Done</button></div>';
+  fillBlindGrid(box.firstChild, sch, G.timer.levelIndex);
+  $('adm-sched-done').onclick = () => { box.style.display = 'none'; renderAdminSchedule(); };
   box.querySelectorAll('input').forEach(inp => {
     inp.onchange = () => {
       const v = Math.max(1, Math.round(Number(inp.value) || 1));
@@ -2492,7 +2833,7 @@ function renderAdminSchedule() {
 }
 
 function openAdmin() { if (!G) { toast('Open a table first'); return; } $('admin-overlay').classList.add('active'); renderAdmin(); }
-function closeAdmin() { $('admin-overlay').classList.remove('active'); }
+function closeAdmin() { $('admin-overlay').classList.remove('active'); $('adm-sched').style.display = 'none'; }
 
 async function endGameNight() {
   if (!G) return;
@@ -2740,13 +3081,13 @@ function renderGamesList() {
   let html = '<table class="games-table"><thead><tr><th>Game</th><th>Status</th><th>Players seated</th><th>Created</th><th>Last active</th><th></th></tr></thead><tbody>';
   rows.forEach((r) => {
     html += '<tr data-gid="' + esc(r.gid) + '"' + (r.mine ? ' class="mine"' : '') + '>' +
-      '<td><div class="g-name">' + esc(r.name) + (r.mine ? '<span class="mine-tag">THIS TABLET</span>' : '') + (r.orphan ? '<span class="orphan-tag" title="No lobby entry — only game data exists">no lobby entry</span>' : '') + '</div>' +
-        '<div class="g-id">' + esc(r.gid) + '</div></td>' +
+      '<td><div class="g-name">' + esc(r.name) + (r.orphan ? '<span class="orphan-tag" title="No lobby entry — only game data exists">no lobby entry</span>' : '') + '</div>' +
+        '<div class="g-id">' + esc(r.gid) + '</div>' + (r.mine ? '<span class="mine-tag">THIS TABLET</span>' : '') + '</td>' +
       '<td><span class="st-pill ' + (r.status === 'playing' ? 'playing' : '') + '">' + esc(statusLabel(r.status)) + '</span>' + (expired(r) ? ' <span class="orphan-tag">expired</span>' : '') + '</td>' +
-      '<td><b>' + esc(r.seated) + '</b>' + (r.seatCount ? ' / ' + esc(r.seatCount) : '') + (r.names.length ? '<div class="g-players">' + esc(r.names.join(', ')) + '</div>' : '') + '</td>' +
+      '<td><b class="g-count">' + esc(r.seated) + (r.seatCount ? ' / ' + esc(r.seatCount) : '') + '</b>' + (r.names.length ? '<div class="g-players">' + esc(r.names.join(', ')) + '</div>' : '') + '</td>' +
       '<td>' + esc(r.created ? fmtTime(r.created) : '—') + '</td>' +
       '<td>' + esc(fmtTime(r.lastActive)) + '</td>' +
-      '<td>' + ((uiScreen === 'setup' && r.mine && savedGameIsValid(loadLocal())) ? '<button class="btn gold small resume-btn" data-resume="' + esc(r.gid) + '">▶ Resume</button>' : '') + '<button class="btn danger small" data-del="' + esc(r.gid) + '">🗑 Delete</button></td>' +
+      '<td>' + ((uiScreen === 'setup' && r.mine && savedGameIsValid(loadLocal())) ? '<button class="btn gold small resume-btn" data-resume="' + esc(r.gid) + '">▶ Resume</button>' : '') + '<button class="btn danger small" data-del="' + esc(r.gid) + '">Delete</button></td>' +
       '</tr>';
   });
   html += '</tbody></table>';
@@ -3078,11 +3419,14 @@ document.addEventListener('keydown', (e) => {
 });
 
 $('btn-back-setup').onclick = () => { showScreen('setup'); pruneExpiredGames(); };
-$('btn-lobby-host').onclick = openAdmin;
-$('btn-sound-lobby').onclick = toggleSound;
-document.querySelectorAll('.corner-hud').forEach(b => { b.onclick = togglePause; b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePause(); } }; });
+$('btn-setup-back').onclick = () => { location.href = /^https?:$/.test(location.protocol) ? './' : './index.html'; };
+$('qr-close').onclick = closeQr;
+$('qr-overlay').addEventListener('click', (e) => { if (e.target === $('qr-overlay')) closeQr(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQr(); });
+$('admin-close-2').onclick = closeAdmin;
+document.querySelectorAll('.corner-hud').forEach(b => { const t = () => { if (!b.classList.contains('preview')) togglePause(); }; b.onclick = t; b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
 document.querySelectorAll('.host-btn').forEach(b => b.onclick = openAdmin);
-document.querySelectorAll('#screen-game .sound-btn').forEach(b => b.onclick = toggleSound);
+document.querySelectorAll('.sound-btn').forEach(b => b.onclick = toggleSound);
 $('admin-close').onclick = closeAdmin;
 $('admin-overlay').addEventListener('click', (e) => { if (e.target === $('admin-overlay')) closeAdmin(); });
 $('adm-pause').onclick = togglePause;
@@ -3092,7 +3436,7 @@ $('adm-prev').onclick = () => jumpLevel(-1);
 $('adm-next').onclick = () => jumpLevel(1);
 $('adm-edit').onclick = () => {
   const box = $('adm-sched');
-  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  box.style.display = box.style.display === 'none' ? 'flex' : 'none';
   renderAdminSchedule();
 };
 $('adm-sound').onclick = () => { if (!G) return; G.config.dealSoundEnabled = !G.config.dealSoundEnabled; saveLocal(); render(); };

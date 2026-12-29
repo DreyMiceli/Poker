@@ -37,116 +37,95 @@
     background: radial-gradient(ellipse at 50% 40%, #151a20 0%, #0b0e11 60%, #07090b 100%);
   }
 
-  /* ---------- Poker table ---------- */
+  /* ---------- Poker table: rectangular felt with the double gold border ---------- */
+  body { background: radial-gradient(ellipse at 50% 50%, #0f3a24 0%, #0a2618 45%, #070d0b 100%); }
   .table {
-    position: relative;
-    background:
-      repeating-linear-gradient(100deg, rgba(255,255,255,0.025) 0 2px, rgba(0,0,0,0.06) 2px 7px),
-      radial-gradient(ellipse at 50% 40%, #4d3424 0%, var(--wood) 55%, #2a1c13 100%);
-    border-radius: 9999px;
-    box-shadow: 0 0 0 3px var(--gold), 0 0 0 6px #2a1c13, 0 30px 80px rgba(0,0,0,0.85);
+    position: absolute; inset: 40px;
+    background: var(--wood); border-radius: 30px;
+    box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px #2a1c13, 0 14px 40px rgba(0,0,0,.7);
   }
   .felt {
-    position: absolute;
-    border-radius: 9999px;
+    position: absolute; inset: 8px; border-radius: 22px; padding: 6px 16px;
     background: radial-gradient(ellipse at 50% 45%, #0b4d2c 0%, #083d23 55%, #062d1a 100%);
-    box-shadow: inset 0 0 0 2px rgba(232,196,94,0.75), inset 0 0 70px rgba(0,0,0,0.55);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 0 2px rgba(232,196,94,.75), inset 0 0 70px rgba(0,0,0,.55);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
   }
-  .betting-line {
-    position: absolute; inset: 7%;
-    border: 1.5px solid rgba(232,196,94,0.28); border-radius: 9999px; pointer-events: none;
-  }
-
-  .title-block { position: relative; z-index: 2; text-align: center; }
-  .title {
-    margin: 0; color: var(--gold-2); font-weight: 900; letter-spacing: 6px;
-    text-shadow: 0 3px 10px rgba(0,0,0,0.7), 0 0 24px rgba(232,196,94,0.25);
-    white-space: nowrap;
-  }
-  .subtitle { margin: 6px 0 0; color: #e3e8ee; font-weight: 600; letter-spacing: 1px; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
-
-  .choices { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; }
-
+  .title-block { text-align: center; }
+  .title { margin: 0; display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 56px; font-weight: 900; letter-spacing: 8px; color: var(--gold-2); text-shadow: 0 4px 14px rgba(0,0,0,.6); white-space: nowrap; }
+  .title img { width: 68px; height: 68px; border-radius: 14px; }
+  .subtitle { margin: 10px 0 0; font-size: 22px; font-weight: 800; color: #fff; }
+  .choices { display: flex; align-items: center; justify-content: center; gap: 44px; }
+  .deco { width: 136px; height: 197px; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.7); background: #fff; transform: rotate(-8deg); pointer-events: none; }
+  .deco.r { transform: rotate(8deg); }
   .role {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-decoration: none; color: var(--text);
-    background: linear-gradient(180deg, #1b222b 0%, #12171d 60%, #0e1217 100%);
-    border: 2px solid rgba(212,175,55,0.55);
-    border-radius: 26px;
-    box-shadow: 0 14px 34px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
-    transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease;
-    cursor: pointer;
+    width: 340px; padding: 26px 20px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-decoration: none; color: var(--text); background: rgba(8,11,14,.84);
+    border: 2px solid rgba(212,175,55,.55); border-radius: 26px; box-shadow: 0 8px 22px rgba(0,0,0,.5);
+    transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease; cursor: pointer;
   }
-  .role:hover { border-color: var(--gold-2); box-shadow: 0 16px 40px rgba(0,0,0,0.65), 0 0 26px rgba(232,196,94,0.28), inset 0 1px 0 rgba(255,255,255,0.06); transform: translateY(-3px); }
-  .role:active { transform: translateY(1px) scale(0.97); box-shadow: 0 6px 16px rgba(0,0,0,0.6), 0 0 18px rgba(232,196,94,0.35); border-color: var(--gold-2); }
+  .role:hover { border-color: var(--gold-2); box-shadow: 0 16px 40px rgba(0,0,0,.65), 0 0 26px rgba(232,196,94,.28); transform: translateY(-3px); }
+  .role:active { transform: translateY(1px) scale(.97); border-color: var(--gold-2); }
   .role:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 4px; }
-  .role svg { display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
-  .role .name { font-weight: 900; color: #fff; letter-spacing: 0.5px; }
-  .role .sub { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .role svg { display: block; width: 170px; height: 170px; }
+  .role .name { font-size: 34px; font-weight: 900; margin-top: 8px; }
+  .role .sub { font-size: 18px; color: #b7c0ca; margin-top: 4px; font-weight: 700; white-space: nowrap; }
 
-  /* ---------- Landscape tablet / desktop ---------- */
-  @media (orientation: landscape) {
-    .table { width: min(92vw, 1180px); height: min(86vh, 690px); }
-    .felt { inset: clamp(16px, 2.6vh, 26px); padding: 2% 6% 4%; }
-    .title { font-size: clamp(34px, 6.2vh, 58px); }
-    .subtitle { font-size: clamp(15px, 2.6vh, 22px); }
-    .title-block { margin-bottom: clamp(18px, 4.5vh, 40px); }
-    .choices { flex-direction: row; gap: clamp(28px, 5vw, 72px); }
-    .role { width: clamp(230px, 36vh, 310px); height: clamp(210px, 34vh, 290px); }
-    .role svg { width: clamp(92px, 16vh, 136px); height: clamp(92px, 16vh, 136px); }
-    .role .name { font-size: clamp(24px, 4vh, 34px); margin-top: clamp(8px, 1.6vh, 14px); }
-    .role .sub { font-size: clamp(13px, 2vh, 17px); margin-top: 4px; }
-  }
   @media (orientation: landscape) and (max-height: 740px) {
-    .table { height: 88vh; }
+    .role { padding: 14px 20px 18px; } .role svg { width: 140px; height: 140px; }
   }
-
+  @media (orientation: landscape) and (max-width: 1240px) {
+    .table { inset: 24px; } .choices { gap: 26px; } .role { width: 290px; } .deco { width: 104px; height: 151px; }
+  }
+  @media (orientation: landscape) and (max-width: 1000px) { .deco { display: none; } }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .table { inset: 10px; border-radius: 22px; } .felt { inset: 6px; border-radius: 16px; }
+    .title { font-size: 28px; letter-spacing: 4px; gap: 10px; } .title img { width: 36px; height: 36px; border-radius: 8px; }
+    .subtitle { font-size: 15px; margin-top: 4px; }
+    .deco { display: none; } .role { width: 250px; padding: 8px 12px 12px; } .role svg { width: 96px; height: 96px; }
+    .role .name { font-size: 24px; margin-top: 2px; } .role .sub { font-size: 14px; }
+  }
   /* ---------- Portrait phone ---------- */
   @media (orientation: portrait) {
-    .table { width: min(92vw, 420px); height: min(94vh, 820px); }
-    .felt { inset: 16px; padding: 6% 7% 8%; }
-    .betting-line { inset: 4% 6%; }
-    .title { font-size: clamp(30px, 9vw, 42px); letter-spacing: 4px; }
-    .subtitle { font-size: clamp(15px, 4.4vw, 19px); }
-    .title-block { margin-bottom: clamp(18px, 4vh, 36px); }
-    .choices { flex-direction: column; gap: clamp(18px, 3.2vh, 30px); width: 100%; }
-    .role { width: min(78%, 280px); height: clamp(190px, 29vh, 250px); border-radius: 24px; }
-    .role svg { width: clamp(84px, 13vh, 116px); height: clamp(84px, 13vh, 116px); }
-    .role .name { font-size: clamp(24px, 7vw, 30px); margin-top: 10px; }
-    .role .sub { font-size: clamp(13px, 3.8vw, 16px); margin-top: 4px; }
+    .table { inset: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); border-radius: 26px; }
+    .felt { inset: 7px; border-radius: 19px; padding: 16px 14px; }
+    .title { font-size: clamp(22px, 7.2vw, 44px); letter-spacing: .1em; gap: 10px; }
+    .title img { width: 1.4em; height: 1.4em; border-radius: 10px; }
+    .subtitle { font-size: clamp(16px, 4.6vw, 22px); }
+    .choices { flex-direction: column; gap: clamp(14px, 3.4vh, 32px); width: 100%; }
+    .deco { display: none; }
+    .role { width: min(88%, 320px); padding: clamp(10px, 2.4vh, 24px) 14px; border-radius: 24px; }
+    .role svg { width: clamp(80px, 16vh, 160px); height: clamp(80px, 16vh, 160px); }
+    .role .name { font-size: clamp(24px, 7.4vw, 32px); margin-top: 6px; }
+    .role .sub { font-size: clamp(14px, 4.2vw, 18px); }
   }
 
   /* ---------- Install app (only shown when the browser offers installation) ---------- */
   [hidden] { display: none !important; }
-  .install-bar {
-    position: fixed; left: 50%; transform: translateX(-50%); z-index: 20;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    display: flex; align-items: center; gap: 8px;
-  }
+  .install-bar { display: flex; align-items: center; gap: 8px; }
+  .install-bar:not(:has(> :not([hidden]))) { display: none; }
   .install-btn {
-    font: inherit; font-size: 14px; font-weight: 700; color: var(--gold-2); cursor: pointer;
-    background: rgba(18,23,29,0.92); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    font: inherit; font-size: 15px; font-weight: 700; color: var(--gold-2); cursor: pointer;
+    background: rgba(8,11,14,.88); border: 1.5px solid var(--gold); border-radius: 999px; padding: 9px 18px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.5);
   }
   .install-btn:active { transform: translateY(1px); }
   .install-hint {
-    font-size: 13px; font-weight: 600; color: #d5dbe2; white-space: nowrap;
-    background: rgba(18,23,29,0.92); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px;
+    font-size: 13px; font-weight: 600; color: #d5dbe2; text-align: center;
+    background: rgba(8,11,14,.88); border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 14px;
   }
   .install-hint b { color: var(--gold-2); }
-  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
 </style>
 </head>
 <body>
   <main class="table" aria-label="Poker Night role selection">
     <div class="felt">
-      <div class="betting-line"></div>
       <div class="title-block">
-        <h1 class="title">POKER NIGHT</h1>
+        <h1 class="title"><img src="icons/host-192.png" alt="">POKER NIGHT</h1>
         <p class="subtitle">Choose your role</p>
       </div>
       <nav class="choices" aria-label="Choose your role">
+        <img class="deco" src="images/ace_of_spades.png" alt="" aria-hidden="true">
         <a class="role" id="role-host" href="./host.html">
           <!-- Gold tablet showing a poker table -->
           <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
@@ -157,9 +136,7 @@
             </defs>
             <rect x="8" y="20" width="104" height="76" rx="10" fill="none" stroke="url(#gGold)" stroke-width="5"/>
             <rect x="16" y="28" width="88" height="60" rx="5" fill="rgba(11,77,44,0.55)"/>
-            <ellipse cx="60" cy="58" rx="32" ry="19" fill="none" stroke="url(#gGold)" stroke-width="4"/>
-            <ellipse cx="60" cy="58" rx="22" ry="11" fill="none" stroke="#e8c45e" stroke-width="1.5" opacity="0.6"/>
-            <circle cx="60" cy="58" r="4" fill="#e8c45e"/>
+            <rect x="22" y="34" width="76" height="48" rx="6" fill="none" stroke="#e8c45e" stroke-width="2.5"/><rect x="27" y="49" width="11" height="17" rx="1.5" fill="#f7f5ef" stroke="none" stroke-width="1.2"/><rect x="40.6" y="49" width="11" height="17" rx="1.5" fill="#f7f5ef" stroke="none" stroke-width="1.2"/><rect x="54.2" y="49" width="11" height="17" rx="1.5" fill="#f7f5ef" stroke="none" stroke-width="1.2"/><rect x="67.8" y="49" width="11" height="17" rx="1.5" fill="none" stroke="#e8c45e" stroke-width="1.2"/><rect x="81.4" y="49" width="11" height="17" rx="1.5" fill="none" stroke="#e8c45e" stroke-width="1.2"/>
             <circle cx="60" cy="92" r="2.2" fill="#e8c45e"/>
           </svg>
           <span class="name">Host App</span>
@@ -183,14 +160,15 @@
           <span class="name">Player App</span>
           <span class="sub">Phone · Join &amp; Peek</span>
         </a>
+        <img class="deco r" src="images/ace_of_hearts.png" alt="" aria-hidden="true">
       </nav>
-    </div>
-  </main>
-
-<div class="install-bar">
+      <div class="install-bar">
   <button type="button" class="install-btn" id="btn-install-index" data-install-btn hidden>⬇ Install app</button>
   <div class="install-hint" id="install-hint-index" data-install-hint hidden>To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</div>
 </div>
+    </div>
+  </main>
+
 <script>
 /* Installable app: service worker, Install button, iPhone hint. All optional; failures are ignored (e.g. file://). */
 (function () {
