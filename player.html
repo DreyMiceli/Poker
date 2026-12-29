@@ -126,7 +126,6 @@
   .wait-state .sm { color: #c9d1d9; font-size: 15px; line-height: 1.5; }
   .wait-state img { width: 110px; border-radius: 8px; margin-top: 14px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
   .out-notice { margin-top: 10px; color: #ffb3aa; font-weight: 800; }
-  .visible-tag { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #f1d98a, #d4af37); color: #1a1406; font-weight: 900; font-size: 12px; letter-spacing: 1px; padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
 
   .reveal-area { padding: 6px 16px 4px; }
   .slider {
@@ -140,8 +139,6 @@
     background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: #1a1406; font-size: 24px; font-weight: 900;
     display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5); touch-action: none;
   }
-  .slider.done { background: #173d27; border-color: #3f9c66; }
-  .slider.done .track-label { color: #b8f5cf; padding-left: 0; }
   .slider.disabled { opacity: 0.45; }
   .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px 10px; font-size: 12px; color: var(--muted); font-weight: 700; }
   .bottom-bar .live.ok { color: #5fd38a; }
@@ -187,44 +184,6 @@
   .install-hint b { color: var(--gold-2); }
   [hidden] { display: none !important; }
 
-  /* MOCKUP: larger, center-aligned blinds + timer in the in-hand header */
-  #screen-hand .game-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px 14px 4px; }
-  #screen-hand .game-top .gname { justify-self: start; max-width: 100%; }
-  #screen-hand .game-top .menu-btn { justify-self: end; }
-  #screen-hand .game-top .blinds {
-    justify-self: center; display: flex; flex-direction: column; align-items: center; text-align: center;
-    gap: 1px; padding: 5px 18px 6px; border-radius: 16px; line-height: 1.05;
-    background: rgba(8,11,14,0.82); border: 2px solid var(--gold); box-shadow: 0 4px 14px rgba(0,0,0,0.5);
-  }
-  #screen-hand .game-top .blinds .bl-amt { font-size: 25px; font-weight: 900; color: var(--gold-2); letter-spacing: .5px; }
-  #screen-hand .game-top .blinds .bl-clk { font-size: 32px; font-weight: 900; color: #fff; letter-spacing: 1px; }
-  #screen-hand .game-top .blinds.paused .bl-clk { color: #ff8a7a; }
-
-  /* MOCKUP: two-row header so the full game name stays visible */
-  #screen-hand .game-top { grid-template-columns: 1fr auto; grid-template-rows: auto auto; row-gap: 8px; padding: 10px 14px 4px; }
-  #screen-hand .game-top .gname { grid-column: 1; grid-row: 1; font-size: 16px; }
-  #screen-hand .game-top .menu-btn { grid-column: 2; grid-row: 1; }
-  #screen-hand .game-top .blinds { grid-column: 1 / span 2; grid-row: 2; justify-self: center; }
-
-  /* MOCKUP v2: horizontal host-style HUD pill on the player page (no pause icon, not clickable) */
-  #screen-hand .game-top .blinds {
-    flex-direction: row; align-items: center; justify-content: center; gap: 14px;
-    padding: 6px 20px; border-radius: 18px; border-width: 2.5px; line-height: 1.05; white-space: nowrap;
-    max-width: calc(100vw - 28px); cursor: default; pointer-events: none;
-  }
-  #screen-hand .game-top .blinds .bl-info { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-  #screen-hand .game-top .blinds .bl-lvl { font-size: 17px; font-weight: 900; color: var(--gold-2); letter-spacing: 1.5px; text-transform: uppercase; }
-  #screen-hand .game-top .blinds .bl-amt { font-size: 28px; font-weight: 900; color: #fff; letter-spacing: .5px; }
-  #screen-hand .game-top .blinds .bl-sep { width: 1px; align-self: stretch; background: #3a4552; }
-  #screen-hand .game-top .blinds .bl-clk { font-size: 38px; font-weight: 900; color: #fff; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
-  #screen-hand .game-top .blinds .bl-next { font-size: 12px; font-weight: 800; color: var(--gold-2); border: 1px solid var(--gold); border-radius: 7px; padding: 1px 6px; }
-  @media (max-width: 370px) {
-    #screen-hand .game-top .blinds { gap: 11px; padding: 5px 15px; }
-    #screen-hand .game-top .blinds .bl-lvl { font-size: 15px; }
-    #screen-hand .game-top .blinds .bl-amt { font-size: 25px; }
-    #screen-hand .game-top .blinds .bl-clk { font-size: 34px; }
-  }
-
   /* ===== MOCKUP BLEND: Option C layout + Option B Midnight Gold colours ===== */
   #screen-hand {
     background:
@@ -234,29 +193,6 @@
   }
   #screen-hand .gname { color: #e8c45e; letter-spacing: .4px; }
   #screen-hand .menu-btn { background: linear-gradient(180deg, #1a202b, #0e1219); border: 1.5px solid #d4af37; color: #e8c45e; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 4px 12px rgba(0,0,0,.5); }
-  /* frosted dark-glass HUD with metallic gold border (C proportions) */
-  #screen-hand .game-top .blinds {
-    background: linear-gradient(180deg, rgba(30,36,48,.66), rgba(12,15,22,.78));
-    border: 2.5px solid transparent;
-    background-clip: padding-box;
-    box-shadow: 0 0 0 1px rgba(255,241,189,.25), inset 0 0 0 3px rgba(212,175,55,.16), inset 0 1px 0 rgba(255,255,255,.10), 0 8px 22px rgba(0,0,0,.55), 0 0 20px rgba(212,175,55,.18);
-    backdrop-filter: blur(10px);
-    position: relative;
-  }
-  #screen-hand .game-top .blinds::before {
-    content: ""; position: absolute; inset: -2.5px; border-radius: 19px; padding: 2.5px; pointer-events: none;
-    background: linear-gradient(135deg, #fff1bd, #b8902c 35%, #f1d98a 60%, #8c6a1c);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
-  }
-  #screen-hand .game-top .blinds .bl-lvl { color: #e8c45e; }
-  #screen-hand .game-top .blinds .bl-amt { color: #fff; }
-  #screen-hand .game-top .blinds .bl-clk { color: #fff; }
-  #screen-hand .game-top .blinds .bl-sep { background: linear-gradient(180deg, transparent, rgba(232,196,94,.8), transparent); }
-  #screen-hand .game-top .blinds.paused .bl-clk { color: #ff8a7a; }
-  /* dark-glass seat badge with glowing SB chip */
-  #screen-hand .player-pill { background: linear-gradient(180deg, rgba(26,32,43,.85), rgba(14,18,25,.9)); border: 1.5px solid rgba(212,175,55,.75); color: #f2f4f6; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 4px 12px rgba(0,0,0,.45); backdrop-filter: blur(8px); }
-  #screen-hand .player-pill .badge.sb { background: radial-gradient(circle at 35% 30%, #6fb1ff, #2f80ed 60%, #1b57ad); box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 0 14px rgba(64,140,255,.85); }
   /* C layout: full-height double-lined recessed card bay, obsidian with gold double trim */
   #screen-hand .cards-zone { margin: 10px 14px 6px; border-radius: 26px; }
   #screen-hand .cards-zone::before {
@@ -307,27 +243,108 @@
   .dialog { background: linear-gradient(180deg, #161b26, #0d1017); border: 1.5px solid rgba(212,175,55,.7); box-shadow: 0 0 0 1px rgba(255,241,189,.15), 0 30px 80px rgba(0,0,0,.8); }
   .toast { background: rgba(14,18,25,.97); }
 
-  /* glowing role chips */
-  #screen-hand .player-pill .badge.d { background: radial-gradient(circle at 35% 30%, #ffffff, #e6e6e6 60%, #bdbdbd); box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 0 14px rgba(255,255,255,.55); }
-  #screen-hand .player-pill .badge.bb { background: radial-gradient(circle at 35% 30%, #fff1bd, #d4af37 60%, #9a7a1e); box-shadow: 0 0 0 2px rgba(255,241,189,.4), 0 0 14px rgba(232,196,94,.8); }
-  #screen-hand .player-pill .badge.out { box-shadow: 0 0 0 2px rgba(255,255,255,.15); }
-  /* paused: subtle, no button */
-  #screen-hand .game-top .blinds .bl-clk { display: flex; flex-direction: column; align-items: center; }
-  #screen-hand .game-top .blinds .bl-paused { font-size: 10px; font-weight: 900; letter-spacing: 2px; color: #ffb3aa; margin-top: -2px; }
-  #screen-hand .game-top .blinds.paused .bl-clk { color: #ffd9a8; }
-  /* keep the HUD inside the screen when a queued next level is shown, esp. with 4-digit blinds */
-  #screen-hand .game-top .blinds { max-width: calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
-  #screen-hand .game-top .blinds.has-next { flex-wrap: wrap; row-gap: 3px; }
-  #screen-hand .game-top .blinds.has-next .bl-next { flex-basis: 100%; text-align: center; align-self: center; }
-  #screen-hand .game-top .blinds.idle { padding: 8px 20px; }
-  #screen-hand .game-top .blinds.idle .bl-amt { font-size: 22px; }
-  #screen-hand .cards-zone > .wait-state, #screen-hand .cards-zone > .out-notice, #screen-hand .cards-zone > .visible-tag { z-index: 1; }
-  #screen-hand .cards-zone > .wait-state { position: relative; }
   .claim-wait .btn { margin-top: 18px; }
   .claim-wait .spin { width: 34px; height: 34px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid rgba(212,175,55,.25); border-top-color: #e8c45e; animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .drawer .btn:disabled { opacity: .55; }
   .drawer .btn .hint { font-weight: 600; color: var(--muted); font-size: 13px; margin-left: auto; }
+
+  /* ===== v8 in-hand layout: mini table, hugging card frame, Fold + Show sliders ===== */
+  #screen-hand.active { justify-content: space-between; }
+  #screen-hand > * { flex: none; }
+  #screen-hand .game-top { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; column-gap: 8px; padding: 7px 10px 5px; }
+  #screen-hand .game-top .gname { grid-column: 2; grid-row: 1; justify-self: center; text-align: center; max-width: 100%; min-width: 0;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .3px; color: #b39a52; opacity: .95; }
+  #screen-hand .game-top .menu-btn { grid-column: 3; grid-row: 1; justify-self: end; width: 40px; height: 40px; }
+
+  .mt-wrap { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
+  .mt-felt {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 42%, #1c2433 0%, #121722 55%, #0a0d13 100%);
+    border: 3px solid #c9a43a;
+    box-shadow: 0 0 0 1.5px rgba(255,241,189,.45), 0 0 0 6px #15110a, 0 0 0 7.5px rgba(212,175,55,.55),
+      inset 0 0 0 1.5px rgba(232,196,94,.35), inset 0 0 34px rgba(0,0,0,.75), 0 10px 26px rgba(0,0,0,.6);
+  }
+  .mt-center {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    width: max-content; margin: 0; text-align: center; line-height: 1.2; white-space: nowrap;
+    padding: 6px 14px; border: 1.5px solid #d4af37; border-radius: 12px; background: rgba(5, 8, 13, .62);
+  }
+  .mt-line { width: 100%; display: flex; align-items: center; justify-content: center; text-align: center; gap: 5px;
+    font-size: 15px; font-weight: 800; color: #f1d98a; letter-spacing: .2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mt-ico { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mt-center.paused .mt-time { color: #ffd9a8; opacity: .72; }
+  .mt-center.expired .mt-time { color: #ffb3aa; }
+
+  .mt-seat { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 5px;
+    padding: 5px 12px; border-radius: 999px; white-space: nowrap; z-index: 2;
+    background: #14532d; border: 1.5px solid #3f9b62;
+    box-shadow: 0 3px 9px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07); }
+  .mt-seat.folded { background: #7f1d1d; border-color: #c25555; }
+  .mt-seat .nm { font-size: 15px; font-weight: 800; color: #fff; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .mt-seat .mk { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-size: 10px; font-weight: 900; }
+  .mt-seat .mk.d { background: radial-gradient(circle at 35% 30%, #ffffff, #e6e6e6 60%, #bdbdbd); color: #111; box-shadow: 0 0 0 1.5px rgba(255,255,255,.35); }
+  .mt-seat .mk.sb { background: radial-gradient(circle at 35% 30%, #6fb1ff, #2f80ed 60%, #1b57ad); color: #fff; box-shadow: 0 0 0 1.5px rgba(255,255,255,.35), 0 0 8px rgba(64,140,255,.7); }
+  .mt-seat .mk.bb { background: radial-gradient(circle at 35% 30%, #fff1bd, #d4af37 60%, #9a7a1e); color: #1a1406; box-shadow: 0 0 0 1.5px rgba(255,241,189,.4); }
+  .mt-wrap.dense .mt-seat { padding: 4px 10px; }
+  .mt-seat.you, .mt-wrap.dense .mt-seat.you { border: 2px solid #3fe0d0; padding: 4px 10px; z-index: 3;
+    box-shadow: 0 0 0 2px rgba(63,224,208,.35), 0 0 18px rgba(63,224,208,.55), 0 3px 9px rgba(0,0,0,.6); }
+  .mt-wrap.dense .mt-seat.you { padding: 3.5px 10px; }
+  .mt-seat .you-tag { flex: none; font-size: 10px; font-weight: 900; letter-spacing: 1px; color: #06201d; background: #3fe0d0; border-radius: 6px; padding: 1px 5px; }
+  .mt-wrap.dense .mt-seat .you-tag { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); }
+  .mt-wrap.tight .mt-seat { padding-left: 7px; padding-right: 7px; gap: 4px; }
+  .mt-wrap.tight .mt-seat .mk { padding: 0 3px; }
+
+  #screen-hand .cards-zone { margin: 0 auto; border-radius: 18px; width: calc(100% - 6px); max-width: 520px; }
+  #screen-hand .cards-zone.has-cards { align-items: flex-start; }
+  #screen-hand .cards-zone::after { inset: 4px; border-radius: 14px; }
+  #screen-hand .hole { gap: 8px; }
+  #screen-hand .hole .card { max-width: none; flex: none; }
+  #screen-hand .hole.peeking .card { box-shadow: 0 0 0 2px var(--gold-2), 0 10px 30px rgba(232,196,94,0.45); }
+  #screen-hand.showing .hole .card { box-shadow: 0 0 0 3px #f1d98a, 0 0 30px rgba(232,196,94,.55), 0 12px 28px rgba(0,0,0,.7); }
+  #screen-hand.folded:not(.showing) .hole:not(.peeking) .card { filter: grayscale(1) brightness(.5); }
+  #screen-hand.folded:not(.showing) .cards-zone::before { border-color: #6b4a4a; }
+  #screen-hand.folded:not(.showing) .cards-zone::after { border-color: rgba(200,120,115,.35); }
+  #screen-hand .peek-hint { bottom: 10px; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px; }
+  #screen-hand .peek-hint.out-notice { margin: 0; color: #ffb3aa; font-weight: 800; }
+  #screen-hand .cards-zone > .wait-state { position: relative; z-index: 1; }
+
+  #screen-hand .reveal-area { display: flex; flex-direction: row; gap: 8px; padding: 0 8px; width: 100%; max-width: 520px; margin: 0 auto; }
+  #screen-hand .slider { flex: 1 1 0; min-width: 0; height: 46px; border-radius: 23px; }
+  #screen-hand .slider .knob { width: 36px; height: 36px; top: 3px; left: 3px; border-radius: 18px; font-size: 17px; cursor: grab; }
+  #screen-hand .slider .track-label { font-size: 13px; padding-left: 38px; padding-right: 6px; letter-spacing: 0; white-space: nowrap; }
+  #screen-hand .slider.rev .fill { left: auto; right: 0; }
+  #screen-hand .slider.rev .track-label { padding-left: 6px; padding-right: 38px; }
+  #screen-hand .slider.fold {
+    background: linear-gradient(180deg, #26141a, #170c10); border: 2px solid #a8453f;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,.7), 0 0 0 1px rgba(255,160,150,.10), 0 6px 16px rgba(0,0,0,.5);
+  }
+  #screen-hand .slider.fold .track-label { color: #f0a39b; }
+  #screen-hand .slider.fold .fill { background: linear-gradient(90deg, rgba(190,70,62,.40), rgba(190,70,62,.12)); }
+  #screen-hand .slider.fold .knob { background: radial-gradient(circle at 35% 30%, #f2a9a1 0%, #c8504a 45%, #7e2622 100%); color: #fff; border: 1.5px solid #f6bdb6; box-shadow: 0 0 14px rgba(210,80,72,.35), 0 4px 10px rgba(0,0,0,.6); }
+  #screen-hand .slider.disabled { opacity: .38; filter: grayscale(.6); }
+  #screen-hand .slider.disabled .knob { cursor: default; }
+  #screen-hand .bottom-bar { padding-top: 0; padding-bottom: 0; gap: 8px; white-space: nowrap; }
+  #screen-hand .bottom-bar .next-lvl { color: #c9ab55; font-size: 11px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  @media (max-width: 370px), (max-height: 760px) {
+    .mt-wrap:not(.dense) .mt-seat { padding: 4px 9px; }
+    .mt-wrap:not(.dense) .mt-seat.you { padding: 3.5px 8px; }
+    .mt-wrap.tight:not(.dense) .mt-seat { padding-left: 7px; padding-right: 7px; }
+  }
+  @media (max-width: 370px) {
+    #screen-hand .game-top { column-gap: 6px; padding: 6px 8px 4px; }
+    #screen-hand .game-top .gname { font-size: 11.5px; }
+    #screen-hand .slider .track-label { font-size: 12px; }
+    #screen-hand .peek-hint { font-size: 11.5px; }
+  }
+  /* Short landscape screens: table left, cards right */
+  #screen-hand.active.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 6px; row-gap: 6px; }
+  #screen-hand.wide .game-top { grid-column: 1 / span 2; grid-row: 1; }
+  #screen-hand.wide .mt-wrap { grid-column: 1; grid-row: 2 / span 2; align-self: center; }
+  #screen-hand.wide .cards-zone { grid-column: 2; grid-row: 2; align-self: center; }
+  #screen-hand.wide .reveal-area { grid-column: 2; grid-row: 3; }
+  #screen-hand.wide .bottom-bar { grid-column: 1 / span 2; grid-row: 4; }
 </style>
 </head>
 <body>
@@ -366,21 +383,32 @@
 <!-- ============ SCREEN 3: IN-HAND ============ -->
 <section id="screen-hand" class="screen">
   <div class="game-top">
-    <div class="gname" id="hand-gname">Friday Poker Night</div>
-    <div class="blinds" id="hand-blinds">—</div>
+    <div class="gname" id="hand-gname">Poker Night</div>
     <button class="menu-btn" id="btn-menu" aria-label="Player menu">☰</button>
   </div>
-  <div class="player-pill" id="player-pill"></div>
+  <div class="mt-wrap" id="hand-table">
+    <div class="mt-felt" id="mt-felt"></div>
+    <div class="mt-center" id="hand-blinds" role="timer" aria-live="off">
+      <div class="mt-line mt-time" id="mt-time"></div>
+      <div class="mt-line mt-blinds" id="mt-blinds">—</div>
+    </div>
+  </div>
   <div class="cards-zone" id="cards-zone"></div>
   <div class="reveal-area" id="reveal-area">
-    <div class="slider" id="slider">
+    <div class="slider fold disabled" id="fold-slider" role="slider" aria-label="Slide to Fold" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-disabled="true">
+      <div class="fill" id="fold-slider-fill"></div>
+      <div class="track-label" id="fold-slider-label">Slide to Fold →</div>
+      <div class="knob" id="fold-slider-knob">→</div>
+    </div>
+    <div class="slider show disabled" id="slider" role="slider" aria-label="Slide to Show" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-disabled="true">
       <div class="fill" id="slider-fill"></div>
-      <div class="track-label" id="slider-label">Slide to Show on Table →</div>
+      <div class="track-label" id="slider-label">Slide to Show →</div>
       <div class="knob" id="slider-knob">→</div>
     </div>
   </div>
   <div class="bottom-bar">
     <span class="live" id="live-ind">○ Connecting…</span>
+    <span class="next-lvl" id="next-lvl"></span>
     <span id="hand-num"></span>
   </div>
 </section>
@@ -396,19 +424,6 @@
     <div class="meta" id="menu-meta"></div>
     <button class="btn danger" id="menu-leave">⎋ Leave Table</button>
     <button class="btn" id="menu-close">Close</button>
-  </div>
-</div>
-
-<!-- Reveal confirmation -->
-<div class="overlay" id="reveal-overlay">
-  <div class="dialog">
-    <h2>Reveal your cards on the tablet?</h2>
-    <p>Everyone at the table will see your two hole cards on your seat on the tablet until the next hand.</p>
-    <div class="mini-cards" id="reveal-mini"></div>
-    <div class="row">
-      <button class="btn" id="reveal-cancel">Cancel</button>
-      <button class="btn gold" id="reveal-confirm">Confirm Reveal</button>
-    </div>
   </div>
 </div>
 
@@ -865,6 +880,7 @@ function joinGame(session, fromClaim) {
   joined = { gameId: session.gameId, seat: Number(session.seat), name: session.name || '' };
   pub = null; myCards = null;
   revealRequestedHand = 0;
+  resetHandState();
   if (pendingClaim) joined.pending = true;
   lsSet(LS_SESSION, joined);
   const gid = joined.gameId;
@@ -992,10 +1008,9 @@ function clearHandDom() {
   // even in the hidden hand screen DOM.
   const zone = $('cards-zone');
   if (zone) zone.innerHTML = '';
-  const rm = $('reveal-mini');
-  if (rm) rm.innerHTML = '';
-  const ro = $('reveal-overlay');
-  if (ro) ro.classList.remove('active');
+  resetHandState();
+  $('hand-table').querySelectorAll('.mt-seat').forEach(e => e.remove()); tableEls = {}; tableKey = '';
+  $('screen-hand').classList.remove('folded', 'showing');
 }
 function leaveLocally() {
   detachAll();
@@ -1070,102 +1085,482 @@ function render() {
   updateConn();
 }
 
-function updateBlindsText() {
-  const bl = $('hand-blinds');
-  if (pub && pub.blinds) {
-    const b = pub.blinds;
-    bl.classList.remove('idle');
-    bl.classList.toggle('has-next', !!(pub.status === 'playing' && b.pendingNextLevel));
-    if (pub.status === 'playing') {
-const fN = (n) => Number(n).toLocaleString('en-US'); bl.innerHTML = '<span class="bl-info"><span class="bl-lvl">Level ' + ((b.levelIndex || 0) + 1) + '</span><span class="bl-amt">' + esc(fN(b.sb) + ' / ' + fN(b.bb)) + '</span></span>' + '<span class="bl-sep"></span>' + '<span class="bl-clk">' + fmtClock(blindsSeconds()) + (b.paused ? '<span class="bl-paused">PAUSED</span>' : '') + '</span>' + (b.pendingNextLevel ? '<span class="bl-next">Next hand: ' + esc(fN(b.nextSb) + '/' + fN(b.nextBb)) + '</span>' : '');
-      bl.classList.toggle('paused', !!b.paused);
-    } else {
-      const fN2 = (n) => Number(n).toLocaleString('en-US');
-      bl.innerHTML = '<span class="bl-info"><span class="bl-lvl">Blinds</span><span class="bl-amt">' + esc(fN2(b.sb) + ' / ' + fN2(b.bb)) + '</span></span>';
-      bl.classList.remove('paused');
-      bl.classList.add('idle');
+/* ====================================================================
+   Per-hand local state: optimistic fold + local show
+   ==================================================================== */
+const FOLD_CONFIRM_MS = 5000;
+const LS_REVEALED = 'pokerPlayer.revealSent.v1';
+let handKey = '';          // game:seat:hand currently reflected by the local state
+let handCardsKey = '';     // the cards dealt for that hand (a redeal keeps the hand number)
+let localShown = false;
+let foldPending = null;    // { want, next, gid, seat, timer }  next = a reversal queued until `want` is confirmed
+let zoneKey = '';
+let tableKey = '';
+let tableEls = {};
+
+const fmtMoney = (n) => '$' + (Number(n) || 0).toLocaleString('en-US');
+function currentCards() {
+  return (myCards && pub && Number(myCards.handNumber) === Number(pub.handNumber) && myCards.cards) ? myCards.cards : null;
+}
+function handInProgress() { return !!(pub && pub.status === 'playing' && Number(pub.handNumber) > 0); }
+function publishedFolded(s) { return !!(handInProgress() && s && s.folded === true); }
+function isFolded(n, s) {
+  if (joined && n === joined.seat && foldPending) return foldPending.next === null ? foldPending.want : foldPending.next;
+  return publishedFolded(s);
+}
+function dropFoldPending() { if (foldPending) clearTimeout(foldPending.timer); foldPending = null; }
+function resetHandState() {
+  dropFoldPending();
+  handKey = ''; handCardsKey = ''; localShown = false; zoneKey = '';
+  foldCtl.cancel(); showCtl.cancel();
+}
+function syncHandState() {
+  if (!joined || !pub) return;
+  const key = joined.gameId + ':' + joined.seat + ':' + (handInProgress() ? Number(pub.handNumber) : 0);
+  if (key !== handKey) { resetHandState(); handKey = key; }
+  const cards = currentCards();
+  if (cards) {
+    const ck = cards[0] + '|' + cards[1];
+    if (handCardsKey && handCardsKey !== ck) { resetHandState(); handKey = key; } // redealt
+    handCardsKey = ck;
+  }
+  if (foldPending && publishedFolded(mySeatInfo()) === foldPending.want) {
+    const next = foldPending.next;
+    dropFoldPending();
+    if (next !== null && canAct()) sendFold(next);
+  }
+}
+function canAct() {
+  if (!joined || !handInProgress() || pendingClaim || !currentCards()) return false;
+  const s = mySeatInfo();
+  return !!s && !ownedByOther(s) && (s.status === 'active' || s.status === 'eliminating');
+}
+// Shared sender for per-hand actions (revealCards / foldCards)
+function sendHandAction(kind, extra) {
+  return actionRef(joined.gameId, kind, joined.seat).set(actionPayload(Object.assign({ handNumber: pub.handNumber }, extra || {})));
+}
+function failFold(p, msg) {
+  if (foldPending !== p) return;
+  dropFoldPending();
+  const settled = publishedFolded(mySeatInfo()) === (p.next === null ? p.want : p.next);
+  // Withdraw the unconfirmed request so it can't land later or block the next one.
+  actionRef(p.gid, 'foldCards', p.seat).remove().catch(() => {});
+  if (!settled) toast(msg || (p.want ? 'The table didn\'t confirm your fold. Try again.' : 'The table didn\'t confirm your unfold. Try again.'), 3500);
+  render();
+}
+function requestFold(want) {
+  if (!canAct()) { render(); return; }
+  want = !!want;
+  if (foldPending) {
+    // The host consumes actions one at a time; send the reversal once this one is confirmed.
+    foldPending.next = want === foldPending.want ? null : want;
+  } else if (want !== publishedFolded(mySeatInfo())) sendFold(want);
+  render();
+}
+function sendFold(want) {
+  const p = { want, next: null, gid: joined.gameId, seat: joined.seat, timer: 0 };
+  foldPending = p;
+  p.timer = setTimeout(() => failFold(p), FOLD_CONFIRM_MS);
+  let sent;
+  try { sent = sendHandAction('foldCards', { folded: p.want }); } catch (e) { sent = Promise.reject(e); }
+  Promise.resolve(sent).catch(() => failFold(p, 'Could not reach the table. Try again.'));
+}
+function setShown(on) {
+  if (!canAct()) { render(); return; }
+  localShown = !!on;
+  if (on) {
+    const key = handKey + ':' + handCardsKey;
+    if (revealRequestedHand !== key && lsGet(LS_REVEALED) !== key) {
+      revealRequestedHand = key; lsSet(LS_REVEALED, key);
+      const undo = () => { if (revealRequestedHand === key) revealRequestedHand = 0; if (lsGet(LS_REVEALED) === key) lsDel(LS_REVEALED); };
+      try { Promise.resolve(sendHandAction('revealCards')).catch(undo); } catch (e) { undo(); }
     }
-  } else bl.textContent = '—';
+  }
+  render();
+}
+
+/* ====================================================================
+   Rendering: in-hand
+   ==================================================================== */
+const CLOCK_SVG = '<svg class="mt-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
+const PAUSE_SVG = '<svg class="mt-ico mt-pause" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9v6M14.2 9v6"/></svg>';
+function blindsText() { const b = pub && pub.blinds; return b ? fmtMoney(b.sb) + ' / ' + fmtMoney(b.bb) : '—'; }
+function hudSeconds() {
+  const b = pub && pub.blinds;
+  if (!b) return 0;
+  if (pub.status === 'playing') return blindsSeconds();
+  return b.secondsRemaining || (b.intervalMin ? b.intervalMin * 60 : 0);
+}
+function updateBlindsText() {
+  const hud = $('hand-blinds'), t = $('mt-time'), bl = $('mt-blinds'), nx = $('next-lvl');
+  const b = pub && pub.blinds;
+  const playing = !!(b && pub.status === 'playing');
+  const paused = playing && !!b.paused;
+  const sec = hudSeconds();
+  const clock = b ? fmtClock(sec) : '';
+  const mode = !b ? 'none' : paused ? 'paused' : 'run';
+  if (t.dataset.mode !== mode) {
+    t.dataset.mode = mode;
+    t.hidden = !b;
+    t.innerHTML = b ? (paused ? PAUSE_SVG : CLOCK_SVG) + '<span class="clk"></span>' : '';
+  }
+  const clk = t.querySelector('.clk');
+  if (clk && clk.textContent !== clock) clk.textContent = clock;
+  const txt = blindsText();
+  if (bl.textContent !== txt) bl.textContent = txt;
+  hud.classList.toggle('paused', paused);
+  hud.classList.toggle('expired', playing && !paused && sec <= 0);
+  const label = b ? ((paused ? 'Paused, ' : '') + clock + ' left, blinds ' + txt) : '';
+  if (hud.getAttribute('aria-label') !== label) hud.setAttribute('aria-label', label);
+  const next = (playing && b.pendingNextLevel && b.nextBb) ? 'Next hand: ' + fmtMoney(b.nextSb) + ' / ' + fmtMoney(b.nextBb) : '';
+  if (nx.textContent !== next) nx.textContent = next;
+}
+
+/* ---------- Mini table ---------- */
+function tableSeats() {
+  const out = [];
+  if (!pub || !pub.seats) return out;
+  let N = Number(pub.seatCount) || 0;
+  if (!N) Object.keys(pub.seats).forEach(k => { N = Math.max(N, Number(k) || 0); });
+  const live = handInProgress();
+  for (let n = 1; n <= N; n++) {
+    const s = seatAt(pub, n);
+    if (!s || !seatOccupied(s) || !(s.status === 'active' || s.status === 'eliminating')) continue;
+    const mk = [];
+    if (live) {
+      // dead markers (e.g. on a seat reinstated mid-hand) are never shown as live
+      if (Number(pub.dealerSeat) === n && pub.deadDealer !== true) mk.push('d');
+      if (Number(pub.sbSeat) === n && pub.deadSb !== true) mk.push('sb');
+      if (Number(pub.bbSeat) === n) mk.push('bb');
+    }
+    out.push({ n, s, name: String(s.name || ('Seat ' + n)), mk, me: n === joined.seat && !pendingClaim });
+  }
+  // rotate so the viewer (or the viewer's hidden seat) is at the bottom
+  let i = out.findIndex(x => x.n >= joined.seat);
+  if (i < 0) i = 0;
+  return out.slice(i).concat(out.slice(0, i));
+}
+function renderTable(budget) {
+  const wrap = $('hand-table');
+  const seats = tableSeats();
+  const W = wrap.clientWidth, H = window.innerHeight;
+  const key = JSON.stringify([W, H, Math.round(budget), pub ? pub.seatCount : 0, blindsText(), $('mt-time').textContent.length, seats.map(x => [x.n, x.name, x.mk, x.me])]);
+  if (key !== tableKey) {
+    tableKey = key;
+    wrap.querySelectorAll('.mt-seat').forEach(e => e.remove());
+    tableEls = {};
+    const dense = (Number(pub && pub.seatCount) || seats.length) > 6 && seats.length > 6;
+    wrap.className = 'mt-wrap' + (dense ? ' dense' : '');
+    const items = seats.map(x => {
+      const el = document.createElement('div');
+      el.className = 'mt-seat' + (x.me ? ' you' : '');
+      el.dataset.seat = x.n;
+      el.innerHTML = x.mk.map(m => '<span class="mk ' + m + '">' + m.toUpperCase() + '</span>').join('') +
+        '<span class="nm">' + esc(x.name) + '</span>' + (x.me ? '<span class="you-tag">YOU</span>' : '');
+      wrap.appendChild(el);
+      tableEls[x.n] = el;
+      return { el, nm: el.querySelector('.nm'), me: x.me, tag: (x.me && dense) ? 9 : 0 };
+    });
+    layoutTable(wrap, items, W, H, dense, budget);
+  }
+  seats.forEach(x => {
+    const el = tableEls[x.n];
+    const f = isFolded(x.n, x.s);
+    el.classList.toggle('folded', f);
+    el.classList.toggle('in', !f);
+    el.setAttribute('aria-label', x.name + (x.me ? ' (you)' : '') + (x.mk.length ? ', ' + x.mk.join(' ').toUpperCase() : '') + (f ? ', folded' : ', in hand'));
+  });
+}
+
+function layoutTable(wrap, items, W, H, dense, budget) {
+  const hud = $('hand-blinds'), felt = $('mt-felt');
+  const N = items.length, cx = W / 2;
+  const small = H <= 760 || W <= 370;
+  const hr = hud.getBoundingClientRect();
+  const hw = hr.width / 2, hh = hr.height / 2;
+  const measure = (cap) => items.forEach(it => {
+    it.nm.style.maxWidth = cap ? cap + 'px' : '';
+    const r = it.el.getBoundingClientRect(); it.w = r.width; it.h = r.height;
+  });
+  const baseCap = N > 6 ? 104 : N > 3 ? 130 : 170;
+  measure(baseCap);
+  const maxH = items.reduce((m, it) => Math.max(m, it.h), 28);
+  // v8 proportions
+  const v7H = dense ? (small ? 240 : 336) : (small ? 226 : 326);
+  const oldRy = v7H / 2 - maxH / 2 - 3 - (N > 6 ? 6 : 0);
+  const oldFy = Math.max(30, oldRy - maxH * (N > 6 ? 0.62 : 0.78));
+  let fy = Math.max(oldFy * 0.725, hh + 14);
+  const ry0 = Math.max(Math.min(oldRy, fy + maxH * 0.10), hh + maxH / 2 + 6);
+  const anchored = N > 0 && items[0].me;
+  const off = anchored ? 0 : 0.5;
+  const EDGE = 3;
+  const box = (it) => ({ l: it.x - it.w / 2, r: it.x + it.w / 2, t: it.y - it.h / 2, b: it.y + it.h / 2 + it.tag });
+  const C = { l: cx - hw, r: cx + hw, t: -hh, b: hh };
+  const hit = (a, b, g) => a.l < b.r + g && b.l < a.r + g && a.t < b.b + g && b.t < a.b + g;
+  const clean = (g, gc) => {
+    const bs = items.map(box);
+    for (let i = 0; i < N; i++) {
+      if (bs[i].l < 0 || bs[i].r > W || hit(bs[i], C, gc)) return false;
+      for (let j = i + 1; j < N; j++) if (hit(bs[i], bs[j], g)) return false;
+    }
+    return true;
+  };
+  const extent = () => {
+    let t = -fy - 8, b = fy + 8;
+    items.forEach(it => { const q = box(it); t = Math.min(t, q.t - 2); b = Math.max(b, q.b + 3); });
+    return { t, b };
+  };
+  const place = (ry, p, clampEach) => {
+    const maxHalf = items.reduce((m, it) => Math.max(m, it.w / 2), 0);
+    const rx = cx - maxHalf - 1;
+    items.forEach((it, k) => {
+      const a = Math.PI / 2 + (k + off) * 2 * Math.PI / N;
+      const c = Math.cos(a), s = Math.sin(a);
+      const cc = Math.sign(c) * Math.pow(Math.abs(c), p), ss = Math.sign(s) * Math.pow(Math.abs(s), p);
+      it.y = ry * ss;
+      it.x = clampEach ? cx + (cx - it.w / 2 - EDGE) * cc : cx + rx * c;
+      if (anchored && k === 0) it.x = cx;
+      it.x0 = it.x; it.y0 = it.y;
+    });
+  };
+  const relax = () => {
+    for (let step = 0; step < 140; step++) {
+      let moved = false;
+      for (let i = 0; i < N; i++) {
+        const A = items[i];
+        for (let j = -1; j < N; j++) {
+          if (j >= 0 && j <= i) continue;
+          const B = j < 0 ? null : items[j];
+          const a = box(A), b = B ? box(B) : C, g = B ? 6 : 8;
+          const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l) + g, oy = Math.min(a.b, b.b) - Math.max(a.t, b.t) + g;
+          if (ox <= 0 || oy <= 0) continue;
+          moved = true;
+          const dx = A.x - (B ? B.x : cx), dy = (a.t + a.b) / 2 - (b.t + b.b) / 2;
+          const wa = (anchored && i === 0) ? 0.4 : 1, wb = B ? 1 : 0;
+          const sideRoom = cx - hw - g - EDGE >= A.w;
+          if ((!B && !(ox < oy && sideRoom)) || (B && oy < ox * 0.9)) {
+            const s = dy < 0 ? -1 : 1, push = Math.min(oy, 3) * 0.9;
+            A.y += s * push * wa / (wa + wb); if (B) B.y -= s * push * wb / (wa + wb);
+          } else {
+            const s = dx < 0 ? -1 : 1, push = Math.min(ox, 3) * 0.9;
+            A.x += s * push * wa / (wa + wb); if (B) B.x -= s * push * wb / (wa + wb);
+          }
+        }
+      }
+      items.forEach((it, k) => { it.x = (anchored && k === 0) ? cx : Math.max(EDGE + it.w / 2, Math.min(W - EDGE - it.w / 2, it.x)); });
+      if (!moved) break;
+    }
+  };
+  const fits = () => { const e = extent(); return e.b - e.t <= budget; };
+  // relaxation may only nudge: keep every bubble near its slot so the clockwise order stays readable
+  const tidy = () => items.every(it => Math.abs(it.x - it.x0) <= 34 && Math.abs(it.y - it.y0) <= 26);
+
+  let done = false;
+  if (!N) done = true;
+  if (!done) { place(ry0, 1, false); done = clean(4, 6); }
+  if (!done && small && N > 6) { place(ry0 + 7, 1, false); relax(); done = clean(3, 4) && fits() && tidy(); }
+  if (!done) {
+    // Search: prefer keeping names long and the table flat.
+    const tries = [[1, 0], [1, 10], [1, 20], [0.85, 6], [0.85, 18], [0.72, 10], [0.72, 24]];
+    let lastCap = 1;
+    outer:
+    for (const [f, grow] of tries) {
+      if (f !== lastCap) { wrap.classList.toggle('tight', f < 1); measure(Math.round(baseCap * f)); lastCap = f; }
+      for (const p of [1, 0.8]) {
+        place(ry0 + grow, p, true);
+        if (clean(4, 6) && fits()) { done = true; break outer; }
+        relax();
+        if (clean(3, 4) && fits() && tidy()) { done = true; break outer; }
+      }
+    }
+  }
+  if (!done) {
+    wrap.classList.add('tight');
+    ringFallback();
+  }
+
+  // Guaranteed overlap-free arrangement in clockwise order: bottom row, left side, top row, right side.
+  function ringFallback() {
+    const G = 5, VG = 5;
+    let best = null;
+    for (const cap of [96, 84, 74, 66, 58, 50, 44]) {
+      measure(cap);
+      const rowW = (arr) => arr.reduce((s, it) => s + it.w, 0) + G * Math.max(0, arr.length - 1);
+      const sideMax = cx - hw - 6 - EDGE;
+      for (let nb = (N >= 5 ? 1 : 0); nb >= 0; nb--) {
+        const bot = nb ? [items[1], items[0], items[N - 1]] : [items[0]];
+        if (nb && Math.max(items[1].w, items[N - 1].w) + G + items[0].w / 2 > cx - EDGE) continue;
+        const rest = items.slice(1 + nb, N - nb);
+        for (let nt = 0; nt <= Math.min(rest.length, 5); nt++) {
+          const m = rest.length - nt, nl = Math.ceil(m / 2), nr = m - nl;
+          if (rest.length && !nt) continue;
+          const L = rest.slice(0, nl), T = rest.slice(nl, nl + nt), R = rest.slice(nl + nt);
+          if (rowW(T) > W - 2 * EDGE) continue;
+          const sides = L.concat(R);
+          if (sides.some(it => it.w > sideMax)) continue;
+          const rows = Math.max(nl, nr);
+          const mid = Math.max(2 * hh, rows * maxH + Math.max(0, rows - 1) * VG);
+          const total = mid + 2 * (maxH + VG) + 14;
+          // prefer a balanced ring
+          const score = total + Math.abs(nt - (1 + 2 * nb)) * 6 + (rows === 0 && N > 4 ? 60 : 0) + (96 - cap) * 2 + (total > budget ? 500 : 0);
+          if (!best || score < best.score) best = { score, cap, nb, nl, nt, mid };
+        }
+      }
+    }
+    if (!best) { // extremely wide HUD: stack rows above the HUD
+      measure(60);
+      items[0].x = cx; items[0].y = hh + VG + maxH / 2;
+      let row = [], y = -hh - VG - maxH / 2, rowsArr = [];
+      items.slice(1).forEach(it => {
+        const w = row.reduce((s, q) => s + q.w + G, 0) + it.w;
+        if (row.length && w > W - 2 * EDGE) { rowsArr.push(row); row = []; }
+        row.push(it);
+      });
+      if (row.length) rowsArr.push(row);
+      rowsArr.forEach((r, i) => { spread(r, y - i * (maxH + VG)); });
+      fy = Math.min(fy, hh + 12);
+      return;
+    }
+    measure(best.cap);
+    const { nb, nl, nt, mid } = best;
+    const yb = Math.max(mid / 2 + VG + maxH / 2, Math.min(ry0, mid / 2 + VG + maxH / 2 + 10));
+    items[0].x = cx; items[0].y = yb;
+    if (nb) {
+      const a = items[1], b = items[N - 1], c = items[0];
+      a.x = Math.min(cx - c.w / 2 - G - a.w / 2, Math.max(EDGE + a.w / 2, cx * 0.36)); a.y = yb;
+      b.x = Math.max(cx + c.w / 2 + G + b.w / 2, Math.min(W - EDGE - b.w / 2, W - cx * 0.36)); b.y = yb;
+    }
+    const rest = items.slice(1 + nb, N - nb);
+    const L = rest.slice(0, nl), T = rest.slice(nl, nl + nt), R = rest.slice(nl + nt);
+    const side = (arr, dir) => arr.forEach((it, i) => {
+      const span = Math.min(mid, arr.length * (maxH + VG + 6));
+      const y = arr.length === 1 ? 0 : (span - maxH) / 2 - i * (span - maxH) / (arr.length - 1);
+      it.y = dir < 0 ? y : -y;
+      const inset = EDGE + (arr.length > 2 && i > 0 && i < arr.length - 1 ? 0 : Math.min(8, Math.max(0, cx - hw - 6 - EDGE - it.w)));
+      it.x = dir < 0 ? inset + it.w / 2 : W - inset - it.w / 2;
+    });
+    side(L, -1); side(R, 1);
+    spread(T, -yb);
+    fy = Math.max(hh + 12, yb - maxH * 0.15);
+    function spread(arr, y) {
+      if (!arr.length) return;
+      const sum = arr.reduce((s, it) => s + it.w, 0);
+      const gap = arr.length > 1 ? Math.max(G, Math.min(28, (W - 2 * EDGE - sum) / (arr.length - 1))) : 0;
+      let x = cx - (sum + gap * (arr.length - 1)) / 2;
+      arr.forEach(it => { it.x = x + it.w / 2; it.y = y; x += it.w + gap; });
+    }
+  }
+
+  const e = extent();
+  const maxHalf = items.reduce((m, it) => Math.max(m, it.w / 2), 40);
+  const fx = Math.max(hw + 16, Math.min(cx - 8, cx - maxHalf - 1 + maxHalf * 0.55));
+  const fx2 = Math.min(fx, cx - 8);
+  items.forEach(it => { it.el.style.left = it.x.toFixed(1) + 'px'; it.el.style.top = (it.y - e.t).toFixed(1) + 'px'; });
+  hud.style.left = cx + 'px'; hud.style.top = (-e.t).toFixed(1) + 'px';
+  felt.style.left = (cx - fx2) + 'px'; felt.style.width = (2 * fx2) + 'px';
+  felt.style.top = (-e.t - fy) + 'px'; felt.style.height = (2 * fy) + 'px';
+  wrap.style.height = Math.ceil(e.b - e.t) + 'px';
 }
 
 function renderHand() {
   if (!joined) return;
+  const scr = $('screen-hand');
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const wide = vh < 560 && vw > vh * 1.2;
+  scr.classList.toggle('wide', wide);
   $('hand-gname').textContent = (pub && pub.name) || 'Poker Night';
+  syncHandState();
   updateBlindsText();
-
-  const s = mySeatInfo();
-  const pill = $('player-pill');
-  let badges = '';
-  if (pub && pub.status === 'playing' && s) {
-    if (pub.dealerSeat === joined.seat) badges += '<span class="badge d">D</span>';
-    if (pub.sbSeat === joined.seat) badges += '<span class="badge sb">SB</span>';
-    if (pub.bbSeat === joined.seat) badges += '<span class="badge bb">BB</span>';
-    if (s.status === 'out' || s.status === 'eliminating') badges += '<span class="badge out">OUT</span>';
-  }
-  pill.innerHTML = badges + '<span>Seat ' + joined.seat + ' • ' + esc((s && s.name) || joined.name || '') + '</span>';
   $('hand-num').textContent = pub && pub.handNumber ? ('Hand ' + pub.handNumber) : '';
 
+  const s = mySeatInfo();
   const zone = $('cards-zone');
-  const revealArea = $('reveal-area');
   const status = pub ? pub.status : '';
-  const cards = (myCards && pub && Number(myCards.handNumber) === Number(pub.handNumber) && myCards.cards) ? myCards.cards : null;
-  const revealed = !!(s && s.revealedOnTable);
+  const cards = currentCards();
+  let wait = '';
 
   if (!pub) {
-    zone.innerHTML = '<div class="wait-state"><div class="big">Connecting to table…</div></div>';
-    revealArea.style.visibility = 'hidden';
-    return;
-  }
-  if (pendingClaim) {
-    zone.innerHTML = '<div class="wait-state claim-wait"><div class="spin"></div><div class="big">Claiming Seat ' + joined.seat + '…</div><div class="sm">Waiting for host to confirm seat…' +
+    wait = '<div class="wait-state"><div class="big">Connecting to table…</div></div>';
+  } else if (pendingClaim) {
+    wait = '<div class="wait-state claim-wait"><div class="spin"></div><div class="big">Claiming Seat ' + joined.seat + '…</div><div class="sm">Waiting for host to confirm seat…' +
       (connected ? '' : '<br>You appear to be offline — your claim will be sent automatically when you reconnect.') +
       '</div><button class="btn" id="btn-cancel-claim">Cancel</button></div>';
-    const cc = $('btn-cancel-claim'); if (cc) cc.onclick = cancelPendingClaim;
-    revealArea.style.visibility = 'hidden';
-    return;
-  }
-  if (ownedByOther(s)) {
-    zone.innerHTML = '<div class="wait-state"><div class="big">' + TAKEN_MSG + '</div></div>';
-    revealArea.style.visibility = 'hidden';
-    return;
-  }
-  if (status !== 'playing' || !cards) {
-    let html = '<div class="wait-state">';
+  } else if (ownedByOther(s)) {
+    wait = '<div class="wait-state"><div class="big">' + TAKEN_MSG + '</div></div>';
+  } else if (status !== 'playing' || !cards) {
+    wait = '<div class="wait-state">';
     if (s && (s.status === 'out')) {
-      html += '<div class="big">You are seated at Seat ' + joined.seat + '</div><div class="sm">You are currently sitting out. Ask the host to reinstate you to be dealt in.</div>';
+      wait += '<div class="big">You are seated at Seat ' + joined.seat + '</div><div class="sm">You are currently sitting out. Ask the host to reinstate you to be dealt in.</div>';
     } else if (status === 'draw' && s && s.highCard) {
-      html += '<div class="big">High-Card Draw for Dealer</div><div class="sm">Your draw card:</div><img src="images/' + esc(s.highCard) + '" alt="">';
-      if (pub.seats) {
-        // find winner not known publicly by flag; show own card only
-      }
+      wait += '<div class="big">High-Card Draw for Dealer</div><div class="sm">Your draw card:</div><img src="images/' + esc(s.highCard) + '" alt="">';
     } else if (status === 'playing' && !cards) {
-      html += '<div class="big">Hand ' + pub.handNumber + ' in progress</div><div class="sm">You are not in this hand. You will be dealt in when the host adds you.</div>';
+      wait += '<div class="big">Hand ' + pub.handNumber + ' in progress</div><div class="sm">You are not in this hand. You will be dealt in when the host adds you.</div>';
     } else {
-      html += '<div class="big">You\'re seated at Seat ' + joined.seat + '</div><div class="sm">Waiting for the host to start the game…<br>The host will run the high-card draw for the first dealer.</div>';
+      wait += '<div class="big">You\'re seated at Seat ' + joined.seat + '</div><div class="sm">Waiting for the host to start the game…<br>The host will run the high-card draw for the first dealer.</div>';
     }
-    html += '</div>';
-    zone.innerHTML = html;
-    revealArea.style.visibility = 'hidden';
-    return;
+    wait += '</div>';
   }
 
-  revealArea.style.visibility = 'visible';
-  const isOut = s && (s.status === 'out' || s.status === 'eliminating');
-  let html = '';
-  if (revealed) html += '<div class="visible-tag">VISIBLE ON TABLET</div>';
-  html += '<div class="hole" id="hole">';
-  for (let i = 0; i < 2; i++) {
-    const face = revealed ? 'images/' + esc(cards[i]) : 'images/' + esc(cards[i]);
-    html += '<div class="card"><img class="face" src="' + face + '" alt="" draggable="false">' +
-      (revealed ? '' : '<img class="back" src="images/back.png" alt="" draggable="false">') + '</div>';
+  const act = !wait && canAct();
+  const shown = act && localShown;
+  const folded = !wait && isFolded(joined.seat, s);
+  const isOut = !!(s && (s.status === 'out' || s.status === 'eliminating'));
+  scr.classList.toggle('folded', folded);
+  scr.classList.toggle('showing', shown);
+
+  let key, html;
+  if (wait) { key = html = wait; zone.classList.remove('has-cards'); }
+  else {
+    key = 'c:' + handKey + ':' + handCardsKey + ':' + shown + ':' + isOut;
+    zone.classList.add('has-cards');
   }
-  html += '</div>';
-  if (!revealed) html += '<div class="peek-hint">Drag on cards to fade backs &amp; peek · release to hide</div>';
-  if (isOut) html += '<div class="out-notice" style="position:absolute;bottom:26px">You are OUT</div>';
-  zone.innerHTML = html;
-  bindPeek();
-  updateSlider(revealed, isOut);
+  if (key !== zoneKey) {
+    zoneKey = key;
+    peeking = false;
+    if (!wait) {
+      html = '<div class="hole" id="hole">';
+      for (let i = 0; i < 2; i++) {
+        html += '<div class="card"><img class="face" src="images/' + esc(cards[i]) + '" alt="" draggable="false">' +
+          (shown ? '' : '<img class="back" src="images/back.png" alt="" draggable="false">') + '</div>';
+      }
+      html += '</div>';
+      if (!shown) html += isOut ? '<div class="peek-hint out-notice">You are OUT</div>' : '<div class="peek-hint">Drag on cards to fade backs &amp; peek · release to hide</div>';
+    }
+    zone.innerHTML = html;
+    const cc = $('btn-cancel-claim'); if (cc) cc.onclick = cancelPendingClaim;
+    if (!wait) bindPeek();
+  }
+
+  // vertical budget
+  const cs = getComputedStyle(scr);
+  const innerH = scr.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const fixed = scr.querySelector('.game-top').offsetHeight + $('reveal-area').offsetHeight + scr.querySelector('.bottom-bar').offsetHeight;
+  const avail = innerH - fixed;
+  renderTable(wide ? innerH - 80 : Math.max(190, Math.min(avail * 0.5, 330)));
+
+  const zw = zone.clientWidth;
+  const freeH = wide ? avail - 24 : avail - $('hand-table').offsetHeight - 24;
+  const PAD = freeH < 260 ? 14 : 28;
+  const below = 44;
+  const cw = Math.max(40, Math.floor(Math.min((zw - 16) / 2, 230, (freeH - PAD - below) * 5 / 7)));
+  const ch = cw * 7 / 5;
+  if (wait) {
+    zone.style.paddingTop = zone.style.paddingBottom = '16px';
+    zone.style.height = 'auto';
+    const need = zone.offsetHeight;
+    zone.style.height = Math.ceil(Math.max(need, Math.min(freeH, ch + 2 * PAD))) + 'px';
+  } else {
+    zone.querySelectorAll('.card').forEach(c => { c.style.width = cw + 'px'; });
+    const bot = shown ? PAD : below;
+    zone.style.paddingTop = PAD + 'px';
+    zone.style.paddingBottom = bot + 'px';
+    zone.style.height = Math.ceil(PAD + ch + bot) + 'px';
+  }
+
+  foldCtl.update(act && folded, !act, handKey);
+  showCtl.update(shown, !act, handKey);
 }
+
 
 /* ====================================================================
    Drag-to-peek
@@ -1218,68 +1613,68 @@ window.addEventListener('pagehide', endPeek);
 document.addEventListener('touchend', () => { if (peeking) endPeek(); }, { passive: true });
 
 /* ====================================================================
-   Slide to show on table (two-step)
+   Slide-to-act controls (Fold / Unfold, Show / Hide)
+   Only a full drag of the knob counts; taps and partial drags do nothing.
    ==================================================================== */
-const slider = $('slider'), knob = $('slider-knob'), fill = $('slider-fill'), sliderLabel = $('slider-label');
-let sliding = false, slideStartX = 0, knobX = 0;
-function knobMax() { return slider.clientWidth - knob.clientWidth - 8; }
-function setKnob(x) {
-  knobX = Math.max(0, Math.min(knobMax(), x));
-  knob.style.left = (4 + knobX) + 'px';
-  fill.style.width = (knobX + knob.clientWidth + 4) + 'px';
+function makeSlider(id, offLabel, onLabel, onToggle) {
+  const el = $(id), knob = $(id + '-knob'), fill = $(id + '-fill'), label = $(id + '-label');
+  const INSET = 3, THRESH = 0.9;
+  let on = false, disabled = true, ctx = '', dragging = false, startX = 0, x = 0, pid = null, moved = false;
+  const max = () => Math.max(1, el.clientWidth - knob.offsetWidth - 2 * INSET);
+  const set = (v) => {
+    x = Math.max(0, Math.min(max(), v));
+    knob.style.left = on ? 'auto' : (INSET + x) + 'px';
+    knob.style.right = on ? (INSET + x) + 'px' : 'auto';
+    fill.style.width = (x + knob.offsetWidth + INSET + 3) + 'px';
+    label.style.opacity = x > 0 ? String(Math.max(0.15, 1 - x / max())) : '';
+  };
+  const anim = (yes) => { knob.style.transition = yes ? 'left .2s, right .2s' : ''; fill.style.transition = yes ? 'width .2s' : ''; };
+  const cancel = () => { dragging = false; pid = null; anim(false); set(0); };
+  knob.addEventListener('pointerdown', (e) => {
+    if (disabled || dragging || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    dragging = true; moved = false; pid = e.pointerId; startX = e.clientX;
+    anim(false); set(0);
+    try { knob.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  knob.addEventListener('pointermove', (e) => {
+    if (!dragging || e.pointerId !== pid) return;
+    moved = true;
+    set(on ? startX - e.clientX : e.clientX - startX);
+    e.preventDefault();
+  });
+  const finish = (e, ok) => {
+    if (!dragging || (e.pointerId !== undefined && e.pointerId !== pid)) return;
+    dragging = false; pid = null;
+    if (ok && moved && x >= max() * THRESH) { const next = !on; anim(false); set(0); onToggle(next); }
+    else { anim(true); set(0); }
+  };
+  knob.addEventListener('pointerup', (e) => finish(e, true));
+  knob.addEventListener('pointercancel', (e) => finish(e, false));
+  knob.addEventListener('lostpointercapture', (e) => finish(e, false));
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+  return {
+    cancel,
+    update(nextOn, nextDisabled, nextCtx) {
+      nextOn = !!nextOn; nextDisabled = !!nextDisabled;
+      const changed = nextOn !== on || nextDisabled !== disabled || nextCtx !== ctx;
+      on = nextOn; disabled = nextDisabled; ctx = nextCtx;
+      if (changed) cancel();
+      el.classList.toggle('rev', on);
+      el.classList.toggle('disabled', disabled);
+      const txt = on ? '← ' + onLabel : offLabel + ' →';
+      if (label.textContent !== txt) label.textContent = txt;
+      knob.textContent = on ? '←' : '→';
+      el.setAttribute('aria-label', on ? onLabel : offLabel);
+      el.setAttribute('aria-valuenow', on ? '1' : '0');
+      el.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+      if (!dragging) set(0);
+    }
+  };
 }
-function resetKnob() { knob.style.transition = 'left .2s'; fill.style.transition = 'width .2s'; setKnob(0); setTimeout(() => { knob.style.transition = ''; fill.style.transition = ''; }, 220); }
-function updateSlider(revealed, isOut) {
-  slider.classList.toggle('done', !!revealed);
-  slider.classList.toggle('disabled', !!isOut && !revealed);
-  if (revealed) {
-    sliderLabel.textContent = '✓ Cards Shown on Table';
-    knob.style.display = 'none'; fill.style.width = '0';
-  } else {
-    sliderLabel.textContent = 'Slide to Show on Table →';
-    knob.style.display = 'flex';
-    if (!sliding) setKnob(0);
-  }
-}
-knob.addEventListener('pointerdown', (e) => {
-  if (slider.classList.contains('done') || slider.classList.contains('disabled')) return;
-  sliding = true; slideStartX = e.clientX - knobX;
-  try { knob.setPointerCapture(e.pointerId); } catch (err) {}
-  e.preventDefault();
-});
-knob.addEventListener('pointermove', (e) => {
-  if (!sliding) return;
-  setKnob(e.clientX - slideStartX);
-  e.preventDefault();
-});
-function endSlide() {
-  if (!sliding) return;
-  sliding = false;
-  if (knobX >= knobMax() * 0.92) {
-    setKnob(knobMax());
-    openRevealConfirm();
-  } else resetKnob();
-}
-['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => knob.addEventListener(ev, endSlide));
-knob.addEventListener('touchend', endSlide);
+const foldCtl = makeSlider('fold-slider', 'Slide to Fold', 'Slide to Unfold', requestFold);
+const showCtl = makeSlider('slider', 'Slide to Show', 'Slide to Hide', setShown);
 
-function openRevealConfirm() {
-  const cards = myCards && myCards.cards;
-  $('reveal-mini').innerHTML = '<img src="images/back.png" alt=""><img src="images/back.png" alt="">';
-  $('reveal-overlay').classList.add('active');
-}
-$('reveal-cancel').onclick = () => { $('reveal-overlay').classList.remove('active'); resetKnob(); };
-$('reveal-confirm').onclick = async () => {
-  $('reveal-overlay').classList.remove('active');
-  resetKnob();
-  if (!joined || !pub) return;
-  if (pendingClaim || ownedByOther(mySeatInfo())) { toast(TAKEN_MSG); return; }
-  revealRequestedHand = pub.handNumber;
-  try {
-    await actionRef(joined.gameId, 'revealCards', joined.seat).set(actionPayload({ handNumber: pub.handNumber }));
-    toast('Reveal sent to the tablet');
-  } catch (e) { toast('Could not send reveal: ' + e.message); }
-};
 
 /* ====================================================================
    Menu drawer
@@ -1305,6 +1700,7 @@ function openDrawer() {
   updateSwitchButton();
   $('menu-conn').textContent = 'Connection: ' + (connected ? 'Live' : 'Offline');
   $('menu-meta').textContent = joined ? ('Game ' + joined.gameId + ' · Seat ' + joined.seat) : '';
+  if (joined && pub && pub.blinds && pub.status === 'playing') $('menu-meta').textContent += ' · Level ' + ((pub.blinds.levelIndex || 0) + 1);
 }
 function closeDrawer() { $('drawer-overlay').classList.remove('active'); }
 $('btn-menu').onclick = openDrawer;
@@ -1398,7 +1794,7 @@ auth.onAuthStateChanged(async (user) => {
   render();
 });
 
-window.PokerPlayer = { get joined() { return joined; }, get pub() { return pub; }, get cards() { return myCards; }, get screen() { return uiScreen; }, get clientId() { return myClientId; }, get pendingClaim() { return pendingClaim; } };
+window.PokerPlayer = { get joined() { return joined; }, get pub() { return pub; }, get cards() { return myCards; }, get screen() { return uiScreen; }, get clientId() { return myClientId; }, get pendingClaim() { return pendingClaim; }, get shown() { return localShown; }, get foldPending() { return !!foldPending; } };
 </script>
 <script>
 /* ====================================================================

@@ -153,16 +153,6 @@
   .badges { position: absolute; top: -12px; right: -10px; display: flex; gap: 3px; z-index: 5; }
   .badge { min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; border: 1.5px solid rgba(0,0,0,0.5); box-shadow: 0 2px 5px rgba(0,0,0,0.6); }
   .badge.d { background: #f5f5f5; color: #111; }
-  /* MOCKUP: D / SB / BB ~4x area (2x linear) */
-  #game-seats .badges { top: -30px; right: -26px; gap: 6px; }
-  #game-seats .badge.d, #game-seats .badge.sb, #game-seats .badge.bb {
-    min-width: 48px; height: 48px; padding: 0 10px; border-radius: 24px; font-size: 25px; font-weight: 900;
-    border: 3px solid rgba(0,0,0,0.65); box-shadow: 0 4px 12px rgba(0,0,0,0.75), inset 0 0 0 3px rgba(255,255,255,0.35);
-    letter-spacing: .5px; line-height: 1;
-  }
-  #game-seats .badge.d { background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f3f3f3 60%, #dcdcdc 100%); color: #111; border-color: #d4af37; box-shadow: 0 0 0 3px #f1d98a, 0 4px 12px rgba(0,0,0,0.75); }
-  #game-seats .badge.sb { background: radial-gradient(circle at 50% 35%, #4a9bff 0%, #2f80ed 60%, #1d5fbf 100%); color: #fff; border-color: #ffffff; }
-  #game-seats .badge.bb { background: radial-gradient(circle at 50% 35%, #ffe28a 0%, #d4af37 60%, #b08d22 100%); color: #1a1406; border-color: #ffffff; }
   .badge.sb { background: #2f80ed; color: #fff; }
   .badge.bb { background: #d4af37; color: #1a1406; }
   .badge.out { background: #555; color: #eee; font-size: 10px; }
@@ -441,6 +431,85 @@
   .host-lock-card p { margin: 0 0 18px; color: #d5dbe1; font-size: 16px; line-height: 1.4; }
   .host-lock-card .btn { font-size: 18px; padding: 12px 26px; }
   .games-table .btn.resume-btn { margin-right: 6px; }
+
+  /* ---------- In-hand layout: big community-card band with D / SB / BB lines above and below ---------- */
+  #screen-game { overflow: hidden; background: radial-gradient(ellipse at 50% 50%, #0f3a24 0%, #0a2618 45%, #070d0b 100%); }
+  #game-table { transform: none; border-radius: 30px; box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px #2a1c13, 0 14px 40px rgba(0,0,0,.7); }
+  #game-table .felt { inset: 8px; border-radius: 22px; }
+  #game-center { transform: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0; }
+  #board { gap: var(--cardgap, 12px); min-height: 0; }
+  #board .gap { width: calc(var(--cardgap, 12px) * .5); flex: 0 0 auto; }
+  #board img, #board .slot { border-radius: 10px; flex: 0 0 auto; }
+  #board img { object-fit: fill; box-shadow: 0 10px 24px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.25); }
+  #board .slot { border: 3px dashed rgba(255,255,255,.22); background: rgba(0,0,0,.16); display: flex; align-items: center; justify-content: center;
+    color: rgba(232,196,94,.3); font-weight: 900; letter-spacing: 2px; overflow: hidden; }
+
+  #actions-row { position: absolute; z-index: 55; display: flex; align-items: center; justify-content: center; gap: 8px; width: max-content; }
+  #hand-label { font-size: 14px; font-weight: 900; letter-spacing: 1.2px; color: var(--gold-2); padding: 6px 11px; border-radius: 10px;
+    border: 1.5px solid rgba(212,175,55,.55); background: rgba(8,11,14,.8); white-space: nowrap; }
+  #street-actions { gap: 8px; }
+  #street-actions .btn { padding: 7px 14px; font-size: 14px; border-radius: 10px; white-space: nowrap; }
+  #burn-slot { position: static; margin: 0; }
+  #burn-slot .burn-pile { gap: 0; }
+  #burn-slot .burn-pile img { width: 22px; height: 32px; transform: none; margin: 0 0 0 -12px; border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  #burn-slot .burn-pile img:first-child { margin-left: 0; }
+  #actions-row.tight #burn-slot { display: none; }
+  #actions-row.tight { gap: 5px; }
+  #actions-row.tight #street-actions { gap: 5px; }
+  #actions-row.tight #hand-label { font-size: 12px; letter-spacing: .4px; padding: 6px 7px; }
+  #actions-row.tight #street-actions .btn { font-size: 13px; padding: 7px 9px; }
+  #actions-row.stack { flex-direction: column; gap: 3px; }
+  #actions-row.stack #hand-label { padding: 1px 8px; font-size: 11px; }
+  #actions-row.stack #street-actions .btn { padding: 4px 9px; font-size: 12px; }
+  #actions-row.wrap { flex-wrap: wrap; width: auto; }
+
+  #dealer-note { position: absolute; z-index: 55; display: flex; align-items: center; gap: 8px; width: max-content; max-width: 96vw;
+    font-size: 14px; font-weight: 800; color: #fff; background: rgba(8,11,14,.9); border: 1.5px dashed var(--gold-2); border-radius: 10px; padding: 4px 5px 4px 11px; white-space: nowrap; }
+  #dealer-note .dn-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #dealer-note .btn { padding: 4px 9px; font-size: 12px; flex: 0 0 auto; }
+
+  /* D / SB / BB marker lines inside the felt (top copy rotated 180° for the far side) */
+  .mk-line { position: absolute; z-index: 56; display: flex; align-items: center; justify-content: center; gap: 16px;
+    width: max-content; height: 64px; padding: 6px 26px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+    background: rgba(8,11,14,.82); border: 2px solid rgba(212,175,55,.6); box-shadow: 0 5px 16px rgba(0,0,0,.55); }
+  .mk-line[hidden] { display: none; }
+  .mk-line.top { transform: rotate(180deg); transform-origin: center center; }
+  .mk-line .mk-item { display: inline-flex; align-items: center; gap: 12px; }
+  .mk-line .mk-sep { color: rgba(232,196,94,.6); font-size: 30px; font-weight: 900; line-height: 1; padding: 0 4px; }
+  .mk-line .badge { min-width: 48px; height: 48px; padding: 0 10px; border-radius: 24px; font-size: 25px; font-weight: 900;
+    border: 3px solid rgba(0,0,0,0.65); letter-spacing: .5px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+  .mk-line .badge.d { background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f3f3f3 60%, #dcdcdc 100%); color: #111; border-color: #d4af37; box-shadow: 0 0 0 3px #f1d98a, 0 4px 12px rgba(0,0,0,0.75); }
+  .mk-line .badge.sb { background: radial-gradient(circle at 50% 35%, #4a9bff 0%, #2f80ed 60%, #1d5fbf 100%); color: #fff; border-color: #ffffff; }
+  .mk-line .badge.bb { background: radial-gradient(circle at 50% 35%, #ffe28a 0%, #d4af37 60%, #b08d22 100%); color: #1a1406; border-color: #ffffff; }
+  .mk-line .mk-name { font-size: var(--mkfs, 28px); font-weight: 900; color: #fff; line-height: 1; }
+  .mk-line .mk-item.elim .badge { filter: grayscale(.75); opacity: .7; }
+  .mk-line .mk-elim { font-size: var(--mkfs, 28px); font-weight: 900; color: #aab3bd; line-height: 1; letter-spacing: .3px; }
+  /* small fallback for phone-sized windows */
+  .mk-line.mini { gap: 6px; height: 34px; padding: 3px 10px; border-width: 1.5px; }
+  .mk-line.mini .mk-item { gap: 5px; }
+  .mk-line.mini .mk-sep { font-size: 16px; padding: 0; }
+  .mk-line.mini .badge { min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; font-size: 12px; border-width: 1.5px; letter-spacing: 0; }
+  .mk-line.mini .badge.d { box-shadow: 0 0 0 1.5px #f1d98a; }
+
+  /* deal progress while hole cards are dealt */
+  #deal-progress { position: absolute; z-index: 57; display: flex; align-items: center; gap: 10px; width: max-content; padding: 8px 16px;
+    border-radius: 999px; background: rgba(8,11,14,.88); border: 1.5px solid rgba(212,175,55,.6); color: var(--gold-2);
+    font-size: 16px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; font-variant-numeric: tabular-nums; pointer-events: none; }
+  #deal-progress[hidden] { display: none; }
+  #deal-progress img { width: 22px; height: 32px; border-radius: 3px; }
+  .fly-card.deal-fly { transition: transform .26s cubic-bezier(.2,.7,.3,1), opacity .26s ease-in; }
+
+  /* Move dealer button picker */
+  #dealer-overlay { z-index: 230; }
+  .dealer-modal { width: 560px; }
+  .dealer-modal p { margin: 0 0 12px; color: #c9d1d9; font-size: 15px; }
+  #dealer-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: auto; margin-bottom: 12px; }
+  #dealer-list .btn { justify-content: flex-start; padding: 10px 12px; min-width: 0; }
+  #dealer-list .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dealer-foot { display: flex; gap: 10px; justify-content: flex-end; }
+  #adm-dealer-note { font-size: 13px; font-weight: 800; color: var(--gold-2); background: rgba(212,175,55,.12); border: 1px dashed var(--gold); border-radius: 10px; padding: 7px 9px; margin-bottom: 8px; }
+  #adm-dealer-note .btn { margin: 6px 0 0; }
+  @media (max-width: 759px) { #screen-game .corner.br { bottom: 22px; } #screen-game .corner.bl { bottom: 22px; } }
 </style>
 </head>
 <body>
@@ -540,16 +609,19 @@
 <!-- ===================== SCREEN 3: IN-HAND TABLE ===================== -->
 <section id="screen-game" class="screen">
   <div class="stage" id="game-stage">
-    <div class="table-oval" id="game-table"><div class="felt"><div class="felt-logo">POKER</div></div></div>
-    <div id="game-seats"></div>
+    <div class="table-oval" id="game-table"><div class="felt"></div></div>
     <div class="center-stack" id="game-center">
-      <div class="hand-label" id="hand-label">Hand 1</div>
       <div class="board" id="board"></div>
-      <div class="actions-row" id="actions-row">
-        <div class="street-actions" id="street-actions"></div>
-        <div class="burn-slot" id="burn-slot"></div>
-      </div>
     </div>
+    <div class="mk-line top" id="mk-top" aria-hidden="true" hidden></div>
+    <div class="mk-line bottom" id="mk-bottom" role="group" aria-label="Dealer and blinds" hidden></div>
+    <div id="deal-progress" hidden><img src="images/back.png" alt="" draggable="false"><span id="deal-progress-text"></span></div>
+    <div class="actions-row" id="actions-row">
+      <div class="hand-label" id="hand-label">Hand 1</div>
+      <div class="street-actions" id="street-actions"></div>
+      <div class="burn-slot" id="burn-slot"></div>
+    </div>
+    <div id="dealer-note" hidden><span class="dn-text" id="dealer-note-text"></span><button class="btn small" id="dealer-note-cancel">Cancel</button></div>
   </div>
   <div class="corner tl"><div class="corner-hud" id="hud-tl" role="button" tabindex="0" title="Tap to pause / resume the blind timer"></div></div>
   <div class="corner br"><div class="corner-hud" id="hud-br" role="button" tabindex="0" title="Tap to pause / resume the blind timer"></div></div>
@@ -581,6 +653,8 @@
       <div class="admin-col">
         <h3>Table &amp; Session</h3>
         <button class="btn" id="adm-sound">🔊 Dealing Sound: ON</button>
+        <button class="btn" id="adm-move-dealer">Ⓓ Move Dealer Button</button>
+        <div id="adm-dealer-note" hidden><div id="adm-dealer-note-text"></div><button class="btn small" id="adm-dealer-cancel">Cancel Move</button></div>
         <button class="btn" id="adm-misdeal">🃏 Misdeal / Redeal Hand</button>
         <button class="btn" id="adm-lobby">↩ Back to Lobby</button>
         <button class="btn" id="adm-setup">← Back to Setup</button>
@@ -589,6 +663,15 @@
         <div class="hint" id="adm-gameid"></div>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="dealer-overlay" role="dialog" aria-modal="true" aria-labelledby="dealer-title">
+  <div class="modal dealer-modal">
+    <div class="modal-head"><h2 id="dealer-title">Move Dealer Button</h2></div>
+    <p>Pick the dealer for the next hand. This hand stays as it is.</p>
+    <div id="dealer-list"></div>
+    <div class="dealer-foot"><button class="btn danger" id="dealer-clear" hidden>Cancel Pending Move</button><button class="btn" id="dealer-close">Close</button></div>
   </div>
 </div>
 
@@ -711,7 +794,7 @@ let prefs = { soundEnabled: true };
 let G = null;            // full local game state
 let uiScreen = 'setup';  // setup | lobby | game
 let animating = false;
-let dealtSeats = {};     // seat -> number of hole cards shown during deal animation
+let dealProgress = { done: 0, total: 0 }; // hole cards dealt so far during the deal animation
 let dealAnimActive = false;
 let boardShownOverride = null; // board cards shown during burn/deal animation
 let fbReady = false;
@@ -989,14 +1072,13 @@ function buildPublic() {
   for (let n = 1; n <= G.config.seatCount; n++) {
     const s = G.seats[n] || { seat: n, status: 'open' };
     const h = G.hand;
-    const revealed = !!(h && h.revealedSeats && h.revealedSeats[n] && h.holeCards && h.holeCards[n]);
     seats[n] = {
       seat: n,
       name: s.name || '',
       status: s.status || 'open',
       highCard: (G.draw && G.draw.cards && G.draw.cards[n]) ? G.draw.cards[n] : '',
-      revealedOnTable: revealed,
-      revealedCards: revealed ? h.holeCards[n] : null,
+      revealedOnTable: false, // hole cards are only shown on the player's own phone
+      folded: !!(h && h.foldedSeats && h.foldedSeats[n]),
       ownerId: (seatOccupied(s) && !s.leftGame && s.ownerId) ? String(s.ownerId) : null
     };
   }
@@ -1012,6 +1094,8 @@ function buildPublic() {
     dealerSeat: h.dealerSeat || 0,
     sbSeat: h.sbSeat || 0,
     bbSeat: h.bbSeat || 0,
+    deadSb: !!(h.sbSeat && isDeadSeat(h.sbSeat)),
+    deadDealer: !!(h.dealerSeat && isDeadSeat(h.dealerSeat)),
     blinds: {
       levelIndex: li,
       sb: cur.sb, bb: cur.bb,
@@ -1113,7 +1197,7 @@ function attachActions() {
   detachActions();
   if (!G || !fbReady) return;
   const gid = G.gameId;
-  ['claimSeat', 'updateName', 'leaveSeat', 'revealCards'].forEach(kind => {
+  ['claimSeat', 'updateName', 'leaveSeat', 'revealCards', 'foldCards'].forEach(kind => {
     const ref = actionsRef(gid).child(kind);
     const handler = (snap) => {
       if (!G || G.gameId !== gid) return;
@@ -1314,6 +1398,7 @@ function handleAction(kind, seat, p) {
     if (G.status === 'playing' && (s.status === 'active' || s.status === 'eliminating')) {
       s.status = 'eliminating'; s.uid = ''; s.ownerId = null; // keep seat visible until hand ends, then out
       s.leftGame = true;
+      if (G.dealerOverride === seat) G.dealerOverride = 0;
     } else {
       s.status = 'open'; s.name = ''; s.uid = ''; s.ownerId = null;
     }
@@ -1327,9 +1412,18 @@ function handleAction(kind, seat, p) {
     h.revealedSeats = h.revealedSeats || {};
     if (!h.revealedSeats[seat]) {
       h.revealedSeats[seat] = true;
-      Sound.flip();
-      commit((s.name || ('Seat ' + seat)) + ' showed their cards');
+      saveLocal(); // recorded for a future recap only; nothing is shown or published
     }
+  } else if (kind === 'foldCards') {
+    if (!seatOccupied(s) || !ownerAllows()) return;
+    const h = G.hand;
+    if (!h || G.status !== 'playing') return;
+    if (Number(p.handNumber) !== Number(h.number)) return;
+    if (!h.holeCards || !h.holeCards[seat]) return;
+    if (typeof p.folded !== 'boolean') return;
+    h.foldedSeats = h.foldedSeats || {};
+    if (p.folded) h.foldedSeats[seat] = true; else delete h.foldedSeats[seat];
+    commit();
   }
 }
 
@@ -1376,6 +1470,48 @@ function computeBlinds() {
   }
 }
 
+const isActiveSeat = (s) => !!s && s.status === 'active';
+// A marker seat is "dead" when nobody was dealt in there this hand (or the seat was freed).
+function isDeadSeat(n) {
+  const h = G && G.hand;
+  if (!h || !n) return false;
+  const s = G.seats[n];
+  return !(s && inHandStatus(s) && h.holeCards && h.holeCards[n]);
+}
+function pendingDealer() {
+  const n = G && G.dealerOverride;
+  return (n && G.status === 'playing' && G.hand && isActiveSeat(G.seats[n])) ? n : 0;
+}
+// Moving big blind / dead small blind: the BB always advances one active seat,
+// last hand's BB seat becomes the SB and last hand's SB seat becomes the dealer, even if empty.
+function advanceBlinds() {
+  const h = G.hand;
+  const prevSb = h.sbSeat, prevBb = h.bbSeat;
+  const N = G.config.seatCount;
+  const valid = (n) => n >= 1 && n <= N;
+  if (!valid(prevSb) || !valid(prevBb) || prevSb === prevBb) {
+    h.dealerSeat = nextSeatWhere(valid(h.dealerSeat) ? h.dealerSeat : 1, isActiveSeat, false);
+    computeBlinds();
+    return;
+  }
+  const active = seatList().filter(isActiveSeat);
+  const bb = nextSeatWhere(prevBb, isActiveSeat, false);
+  if (active.length === 2) {
+    h.bbSeat = bb;
+    h.sbSeat = h.dealerSeat = nextSeatWhere(bb, isActiveSeat, false);
+    return;
+  }
+  let d = prevSb;
+  // Leaving heads-up (or a button that would land on/after the new BB): put the button before the SB.
+  if (h.dealerSeat === prevSb || d === bb) {
+    for (let i = 1; i < N; i++) {
+      const n = ((prevBb - 1 - i + N) % N) + 1;
+      if (isActiveSeat(G.seats[n]) && n !== bb) { d = n; break; }
+    }
+  }
+  h.dealerSeat = d; h.sbSeat = prevBb; h.bbSeat = bb;
+}
+
 function dealOrder(dealerSeat) {
   // clockwise starting left of dealer, only seats that are in the hand (active or eliminating)
   const N = G.config.seatCount;
@@ -1396,6 +1532,7 @@ function dealNewHandCards() {
   h.burns = [];
   h.board = [];
   h.revealedSeats = {};
+  h.foldedSeats = {};
   const order = dealOrder(h.dealerSeat);
   let idx = 0;
   for (let round = 0; round < 2; round++) {
@@ -1444,13 +1581,20 @@ function startHand(first) {
   if (first || !G.hand) {
     G.hand = { number: 1, dealerSeat: G.firstDealerSeat || active[0].seat };
     if (!active.find(s => s.seat === G.hand.dealerSeat)) G.hand.dealerSeat = active[0].seat;
+    computeBlinds();
   } else {
     G.hand.number = (G.hand.number || 0) + 1;
-    const nd = nextSeatWhere(G.hand.dealerSeat, s => s.status === 'active', false);
-    G.hand.dealerSeat = nd;
+    const forced = G.dealerOverride;
+    if (forced && isActiveSeat(G.seats[forced])) {
+      G.hand.dealerSeat = forced;
+      computeBlinds();
+    } else {
+      if (forced) toast('Seat ' + forced + ' is not active, so the dealer moved normally', 4000);
+      advanceBlinds();
+    }
   }
+  G.dealerOverride = 0;
   applyPendingLevel();
-  computeBlinds();
   dealNewHandCards();
   G.status = 'playing';
   if (!G.timerStarted) { // the blind clock starts running with Hand 1
@@ -1597,6 +1741,7 @@ function render() {
   else if (uiScreen === 'lobby') renderLobby();
   else if (uiScreen === 'game') renderGame();
   if ($('admin-overlay').classList.contains('active')) renderAdmin();
+  if ($('dealer-overlay').classList.contains('active')) renderDealerPicker();
 }
 
 /* ---------- Setup ---------- */
@@ -1709,17 +1854,6 @@ function buildSeatEl(n, geo, i, N, mode) {
   const cardH = Math.round(cardW * 1.452);
 
   let html = '<div class="seat-box">';
-  const h = G.hand;
-  const isPlaying = mode === 'game' && h;
-  // badges
-  let badges = '';
-  if (isPlaying && !open) {
-    if (h.dealerSeat === n) badges += '<span class="badge d">D</span>';
-    if (h.sbSeat === n) badges += '<span class="badge sb">SB</span>';
-    if (h.bbSeat === n) badges += '<span class="badge bb">BB</span>';
-    if (s.status === 'out' || s.status === 'eliminating') badges += '<span class="badge out">OUT</span>';
-  }
-  if (badges) html += '<div class="badges">' + badges + '</div>';
   if (mode === 'lobby' && G.draw && G.draw.winnerSeat === n) {
     html += '<span class="badge fd">FIRST DEALER</span>';
     el.classList.add('winner');
@@ -1727,32 +1861,10 @@ function buildSeatEl(n, geo, i, N, mode) {
   html += '<div class="seat-head"><span class="seat-num">Seat ' + n + '</span>' +
     '<span class="seat-name" style="font-size:' + nameSize + 'px">' + (open ? 'Open' : esc(s.name)) + '</span></div>';
 
-  if (mode === 'game') {
-    const cards = h && h.holeCards && h.holeCards[n];
-    if (!open && cards && inHandStatus(s)) {
-      const revealed = !!(h.revealedSeats && h.revealedSeats[n]);
-      if (revealed) el.classList.add('revealed');
-      let shown = 2;
-      if (dealAnimActive) shown = dealtSeats[n] || 0;
-      html += '<div class="seat-cards' + (shown === 0 ? ' hidden-cards' : '') + (revealed ? ' revealed' : '') + '">';
-      for (let c = 0; c < 2; c++) {
-        const face = revealed ? cardSrc(cards[c]) : 'images/back.png';
-        // face-down: slight fan overlap; revealed: side by side so both cards are fully visible
-        const ml = (c === 1 && !revealed) ? -Math.round(cardW * 0.22) : 0;
-        const tilt = revealed ? 0 : (c === 0 ? -4 : 4);
-        html += '<img src="' + face + '" alt="" style="width:' + cardW + 'px;height:' + cardH + 'px;object-fit:fill;' + (ml ? 'margin-left:' + ml + 'px;' : '') + 'transform:rotate(' + tilt + 'deg);' + (c >= shown ? 'visibility:hidden;' : '') + '" draggable="false">';
-      }
-      html += '</div>';
-    } else if (!open) {
-      html += '<div class="seat-cards" style="height:' + cardH + 'px"></div>';
-    }
-  } else if (mode === 'lobby') {
+  if (mode === 'lobby') {
     if (!open && G.draw && G.draw.cards && G.draw.cards[n]) {
       html += '<div class="highcard"><img src="' + cardSrc(G.draw.cards[n]) + '" alt="' + esc(cardLabel(G.draw.cards[n])) + '" style="width:' + cs.high + 'px;height:' + Math.round(cs.high * 1.452) + 'px" draggable="false"></div>';
     }
-  }
-  if (mode === 'game' && !open && s.status === 'active') {
-    html += '<button class="elim-btn" data-elim="' + n + '" title="Eliminate ' + esc(s.name) + '">×</button>';
   }
   html += '</div>';
   el.innerHTML = html;
@@ -1821,57 +1933,225 @@ function renderLobby() {
 }
 
 /* ---------- Game ---------- */
+// No seat tiles on the game screen: only the D / SB / BB holders are named, on two lines inside the felt.
+// Per-seat actions (Eliminate, Reinstate, Next Dealer, Free Seat) live in Host Controls.
+function seatMarks(n) {
+  const h = G.hand, out = [];
+  if (h.dealerSeat === n) out.push('d');
+  if (h.sbSeat === n) out.push('sb');
+  if (h.bbSeat === n) out.push('bb');
+  return out;
+}
+
+function markerLineHtml() {
+  const h = G.hand;
+  const seats = [h.dealerSeat, h.sbSeat, h.bbSeat].filter((n, i, a) => n && a.indexOf(n) === i);
+  return seats.map(n => {
+    const elim = isDeadSeat(n);
+    const s = G.seats[n] || {};
+    const chips = seatMarks(n).map(m => '<span class="badge ' + m + '">' + m.toUpperCase() + '</span>').join('');
+    const label = elim ? '<span class="mk-elim">Eliminated</span>' : '<span class="mk-name">' + esc(s.name || ('Seat ' + n)) + '</span>';
+    return '<span class="mk-item' + (elim ? ' elim' : '') + '" data-seat="' + n + '">' + chips + label + '</span>';
+  }).join('<span class="mk-sep">·</span>');
+}
+
+// Fill both marker lines; long names shrink a little, then the longest is shortened with an ellipsis.
+function renderMarkerLines(geo) {
+  const bot = $('mk-bottom'), top = $('mk-top');
+  const html = markerLineHtml();
+  [bot, top].forEach(el => { el.hidden = !html; el.classList.toggle('mini', geo.mini); el.innerHTML = html; });
+  if (!html) return;
+  const maxW = geo.W - (geo.mini ? 28 : 40);
+  const width = () => bot.getBoundingClientRect().width;
+  let fs = geo.mini ? 14 : 28;
+  const minFs = geo.mini ? 11 : 22;
+  bot.style.setProperty('--mkfs', fs + 'px');
+  while (width() > maxW && fs > minFs) { fs -= 1; bot.style.setProperty('--mkfs', fs + 'px'); }
+  if (width() > maxW) {
+    const names = [...bot.querySelectorAll('.mk-name')].map(el => ({ el, chars: Array.from(el.textContent) }));
+    for (let guard = 0; width() > maxW && guard < 80; guard++) {
+      const longest = names.reduce((a, c) => (!a || c.chars.length > a.chars.length) ? c : a, null);
+      if (!longest || longest.chars.length <= 4) break;
+      longest.chars.pop();
+      longest.el.textContent = longest.chars.join('').trimEnd() + '…';
+    }
+    top.innerHTML = bot.innerHTML;
+  }
+  top.style.setProperty('--mkfs', fs + 'px');
+}
+
+function gameGeometry() {
+  const stage = $('game-stage');
+  const W = stage.clientWidth || window.innerWidth, H = stage.clientHeight || window.innerHeight;
+  return { W, H, N: G.config.seatCount, mini: W < 760 || H < 520, short: H < 740 };
+}
+
+function placeBetween(el, leftEl, rightEl, W, bandTop, bandH) {
+  const l = leftEl.getBoundingClientRect().right + 10;
+  const r = rightEl.getBoundingClientRect().left - 10;
+  return { l, r, w: Math.max(0, r - l) };
+}
+
+function layoutGameBars(geo) {
+  const { W, H } = geo;
+  const q = (c) => document.querySelector('#screen-game .corner.' + c);
+  const bar = $('actions-row'), note = $('dealer-note');
+  bar.classList.remove('tight', 'stack', 'wrap');
+  bar.style.width = ''; bar.style.left = '0px'; bar.style.top = '0px';
+  note.style.maxWidth = '';
+  const hudH = Math.max($('hud-tl').getBoundingClientRect().height, $('hud-br').getBoundingClientRect().height);
+  let topBand = 10 + hudH, botBand = 10 + hudH;
+  const center = (el, sp) => {
+    const w = el.getBoundingClientRect().width;
+    let x = (W - w) / 2;
+    x = Math.max(sp.l, Math.min(x, sp.r - w));
+    el.style.left = Math.round(x) + 'px';
+  };
+  if (!geo.mini) {
+    const sp = placeBetween(bar, q('bl'), q('br'), W);
+    const fits = () => bar.getBoundingClientRect().width <= sp.w;
+    if (!fits()) bar.classList.add('tight');
+    if (!fits()) bar.classList.add('stack');
+    if (!fits()) { bar.classList.remove('stack'); bar.classList.add('wrap'); bar.style.width = Math.floor(sp.w) + 'px'; }
+    const bh = bar.getBoundingClientRect().height;
+    // sit above the Live dot at the bottom centre
+    const bottomGap = bar.classList.contains('stack') ? 19 : 20;
+    botBand = Math.max(botBand, bh + bottomGap);
+    center(bar, sp);
+    bar.style.top = Math.round(H - bottomGap - bh - Math.max(0, (botBand - bottomGap - bh) / 2 - 4)) + 'px';
+    if (!note.hidden) {
+      const tp = placeBetween(note, q('tl'), q('tr'), W);
+      note.style.maxWidth = Math.floor(tp.w) + 'px';
+      center(note, tp);
+      note.style.top = Math.round(10 + (hudH - note.getBoundingClientRect().height) / 2) + 'px';
+    }
+  } else {
+    bar.classList.add('tight', 'wrap');
+    bar.style.width = (W - 8) + 'px'; bar.style.left = '4px';
+    const bh = bar.getBoundingClientRect().height;
+    botBand = Math.max(botBand + (W < 760 ? 12 : 0), 22) + bh + 4;
+    bar.style.top = (H - botBand) + 'px';
+    if (!note.hidden) {
+      note.style.maxWidth = (W - 8) + 'px'; note.style.left = '4px'; note.style.top = (topBand + 4) + 'px';
+      topBand += note.getBoundingClientRect().height + 6;
+    }
+  }
+  return { topBand, botBand };
+}
+
 function renderGame() {
   if (!G || !G.hand) return;
-  const N = G.config.seatCount;
-  const geo = layoutTable($('game-table'), $('game-stage'), N);
-  const wrap = $('game-seats');
-  wrap.innerHTML = '';
-  for (let i = 0; i < N; i++) wrap.appendChild(buildSeatEl(i + 1, geo, i, N, 'game'));
-  wrap.querySelectorAll('[data-elim]').forEach(b => {
-    b.onclick = async (e) => {
-      e.stopPropagation();
-      const n = +b.dataset.elim;
-      const s = G.seats[n];
-      const ok = await confirmDialog('Eliminate player?', (s.name || 'Seat ' + n) + ' will be marked OUT and finishes this hand, then is skipped from the next hand.', 'Eliminate', true);
-      if (!ok) return;
-      eliminateSeat(n);
-    };
-  });
   const h = G.hand;
-  $('hand-label').textContent = G.name + ' · Hand ' + h.number + (h.street && h.street !== 'preflop' ? ' · ' + h.street.toUpperCase() : '');
-  renderBoard(geo);
+  const geo = gameGeometry();
+  $('hand-label').textContent = 'Hand ' + h.number + ' · ' + (h.street || 'preflop');
+  $('hand-label').title = G.name || '';
   renderStreetActions();
   updateTimerDisplays();
   updatePauseButtons();
+  renderDealerNote();
+  renderBurnPile();
+  layoutGameBars(geo);
+  renderMarkerLines(geo);
+  layoutGameTable(geo);
+  gameBarSig = hudSig();
+}
+
+function layoutGameTable(geo) {
+  const R = (el) => el.getBoundingClientRect();
+  const note = $('dealer-note');
+  const gap = geo.mini ? 6 : 8;
+  let topEdge = Math.max(R($('hud-tl')).bottom, R(document.querySelector('#screen-game .corner.tr')).bottom);
+  if (!note.hidden) topEdge = Math.max(topEdge, R(note).bottom);
+  const botEdge = Math.min(R($('actions-row')).top, R($('hud-br')).top, R(document.querySelector('#screen-game .corner.bl')).top);
+  const tx = 6, ty = Math.round(topEdge + gap);
+  const tw = geo.W - 2 * tx, th = Math.max(60, Math.round(botEdge - gap) - ty);
+  ['game-table', 'game-center'].forEach(id => {
+    const st = $(id).style;
+    st.left = tx + 'px'; st.top = ty + 'px'; st.width = tw + 'px'; st.height = th + 'px';
+  });
+  const bot = $('mk-bottom'), top = $('mk-top');
+  const lineH = bot.hidden ? 0 : R(bot).height;
+  geo.cardGap = geo.mini ? 3 : 10;
+  const inset = geo.mini ? 10 : 12;
+  const availW = tw - 2 * inset - 5.5 * geo.cardGap;
+  // keep room above and below the cards for the two marker lines
+  const reserve = 8 + lineH + 2 * (geo.mini ? 4 : 8);
+  const availH = th - 2 * Math.max(16, reserve);
+  let cw = Math.floor(availW / 5), ch = Math.round(cw * 726 / 500);
+  if (ch > availH) { ch = Math.floor(availH); cw = Math.floor(ch * 500 / 726); }
+  geo.cw = Math.max(10, cw); geo.ch = Math.max(14, ch);
+  renderBoard(geo);
+
+  const feltTop = ty + 8, feltBot = ty + th - 8;
+  const cardTop = ty + (th - geo.ch) / 2, cardBot = cardTop + geo.ch;
+  const left = Math.round((geo.W - R(bot).width) / 2) + 'px';
+  bot.style.left = top.style.left = left;
+  bot.style.top = Math.round((cardBot + feltBot) / 2 - lineH / 2) + 'px';
+  top.style.top = Math.round((feltTop + cardTop) / 2 - lineH / 2) + 'px';
+
+  const dp = $('deal-progress');
+  dp.hidden = !dealAnimActive;
+  if (dealAnimActive) {
+    updateDealProgress();
+    const r = R(dp);
+    dp.style.left = Math.round((geo.W - r.width) / 2) + 'px';
+    dp.style.top = Math.round(ty + (th - r.height) / 2) + 'px';
+  }
+}
+function updateDealProgress() { $('deal-progress-text').textContent = 'Dealing ' + dealProgress.done + ' / ' + dealProgress.total; }
+
+// The corner HUDs grow when PAUSED / next-level tags appear: re-fit the bars and the felt.
+let gameBarSig = '';
+function hudSig() {
+  const a = $('hud-tl').getBoundingClientRect(), b = $('hud-br').getBoundingClientRect();
+  return [a.width, a.height, b.width, b.height].map(Math.round).join(',');
+}
+function refitGameBars() {
+  if (uiScreen !== 'game' || !G || !G.hand || !gameBarSig) return;
+  const sig = hudSig();
+  if (sig === gameBarSig) return;
+  gameBarSig = sig;
+  const geo = gameGeometry();
+  layoutGameBars(geo);
+  layoutGameTable(geo);
+}
+
+function boardVisible() { return boardShownOverride != null ? boardShownOverride : (G.hand.visibleBoardCount || 0); }
+function renderBurnPile() {
+  const visible = boardVisible();
+  const slot = $('burn-slot');
+  slot.innerHTML = '';
+  const burnsShown = visible >= 5 ? 3 : visible >= 4 ? 2 : visible >= 3 ? 1 : 0;
+  if (burnsShown > 0) {
+    const bp = document.createElement('div');
+    bp.className = 'burn-pile';
+    for (let i = 0; i < burnsShown; i++) { const im = document.createElement('img'); im.src = 'images/back.png'; im.alt = ''; bp.appendChild(im); }
+    slot.appendChild(bp);
+  }
 }
 
 function renderBoard(geo) {
   const h = G.hand;
   const board = $('board');
   board.innerHTML = '';
-  if ($('burn-slot')) $('burn-slot').innerHTML = '';
-  const cw = cardSizes(G.config.seatCount, geo).board;
-  const visible = boardShownOverride != null ? boardShownOverride : (h.visibleBoardCount || 0);
+  board.style.setProperty('--cardgap', geo.cardGap + 'px');
+  const visible = boardVisible();
   for (let i = 0; i < 5; i++) {
-    if (i === 3 || i === 4) { const g = document.createElement('div'); g.className = 'gap'; board.appendChild(g); }
+    if (i === 3) { const g = document.createElement('div'); g.className = 'gap'; board.appendChild(g); }
+    let el;
     if (i < visible && h.board[i]) {
-      const img = document.createElement('img');
-      img.src = cardSrc(h.board[i]); img.style.width = cw + 'px'; img.draggable = false;
-      img.alt = cardLabel(h.board[i]);
-      board.appendChild(img);
+      el = document.createElement('img');
+      el.src = cardSrc(h.board[i]); el.draggable = false;
+      el.alt = cardLabel(h.board[i]);
     } else {
-      const slot = document.createElement('div');
-      slot.className = 'slot'; slot.style.width = cw + 'px'; slot.style.height = Math.round(cw * 1.4) + 'px';
-      board.appendChild(slot);
+      el = document.createElement('div');
+      el.className = 'slot';
+      el.textContent = i < 3 ? 'FLOP' : i === 3 ? 'TURN' : 'RIVER';
+      el.style.fontSize = Math.max(8, Math.round(geo.cw * 0.13)) + 'px';
+      if (geo.mini) { el.style.letterSpacing = '0'; el.style.borderWidth = '1.5px'; }
     }
-  }
-  const burnsShown = visible >= 5 ? 3 : visible >= 4 ? 2 : visible >= 3 ? 1 : 0;
-  if (burnsShown > 0) {
-    const bp = document.createElement('div');
-    bp.className = 'burn-pile';
-    for (let i = 0; i < burnsShown; i++) { const im = document.createElement('img'); im.src = 'images/back.png'; bp.appendChild(im); }
-    $('burn-slot').appendChild(bp);
+    el.style.width = geo.cw + 'px'; el.style.height = geo.ch + 'px';
+    board.appendChild(el);
   }
 }
 
@@ -1887,11 +2167,7 @@ function renderStreetActions() {
   if (h.street === 'preflop') mk('Burn & Deal Flop', 'gold', () => burnAndDeal('flop'));
   else if (h.street === 'flop') mk('Burn & Deal Turn', 'gold', () => burnAndDeal('turn'));
   else if (h.street === 'turn') mk('Burn & Deal River', 'gold', () => burnAndDeal('river'));
-  if (h.street !== 'river') {
-    mk('New Hand', h.street === 'preflop' ? '' : 'gold', () => startHand(false));
-  } else {
-    mk('New Hand', 'gold', () => startHand(false));
-  }
+  mk('New Hand', h.street === 'river' ? 'gold' : '', () => startHand(false));
 }
 
 function updateTimerDisplays() {
@@ -1913,6 +2189,7 @@ function updateTimerDisplays() {
     pill.innerHTML = html;
     pill.classList.toggle('paused', !!G.timer.paused);
   });
+  refitGameBars();
   if ($('adm-clock')) {
     $('adm-level').textContent = 'Level ' + (li + 1) + ' · ' + fmtNum(cur.sb) + ' / ' + fmtNum(cur.bb) + (G.timer.pendingNextLevel ? ' · next hand: ' + fmtNum(nxt.sb) + '/' + fmtNum(nxt.bb) : '');
     $('adm-clock').textContent = fmtClock(rem);
@@ -1964,39 +2241,54 @@ function flyCard(fromRect, toEl, rot, faceSrc, duration) {
 
 function deckRect() {
   const felt = (uiScreen === 'game' ? $('game-table') : $('lobby-table')).getBoundingClientRect();
-  return { left: felt.left + felt.width / 2 - 22, top: felt.top + felt.height / 2 - 30 };
+  return { left: felt.left + felt.width / 2 - 22, top: felt.top + felt.height / 2 - 30, width: 44, height: 60 };
+}
+
+// One face-down card slides from the centre toward that seat's side of the table and fades out.
+// Same clockwise arrangement as the lobby: Seat 1 at the bottom, then left, top, right.
+function flyDealCard(n, N, duration) {
+  return new Promise((resolve) => {
+    const felt = $('game-table').getBoundingClientRect();
+    const w = 40, hgt = 58;
+    const cx = felt.left + felt.width / 2, cy = felt.top + felt.height / 2;
+    const theta = ((n - 1) / N) * Math.PI * 2;
+    const dx = -Math.sin(theta) * Math.max(0, felt.width / 2 - 60);
+    const dy = Math.cos(theta) * Math.max(0, felt.height / 2 - 60);
+    const img = document.createElement('img');
+    img.className = 'fly-card deal-fly';
+    img.src = 'images/back.png'; img.alt = '';
+    img.style.width = w + 'px';
+    img.style.left = (cx - w / 2) + 'px';
+    img.style.top = (cy - hgt / 2) + 'px';
+    img.style.transform = 'translate(0,0) rotate(0deg)';
+    img.style.transitionDuration = duration + 'ms';
+    document.body.appendChild(img);
+    requestAnimationFrame(() => {
+      img.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (theta * 180 / Math.PI) + 'deg)';
+      img.style.opacity = '0';
+    });
+    setTimeout(() => { img.remove(); resolve(); }, duration + 20);
+  });
 }
 
 async function runDealAnimation() {
   const h = G.hand;
   const animated = G.config.dealSoundEnabled !== false;
   if (!animated) { dealAnimActive = false; render(); return; }
-  animating = true;
-  dealAnimActive = true;
-  dealtSeats = {};
-  render();
   const order = h.dealOrder || dealOrder(h.dealerSeat);
   const N = G.config.seatCount;
+  animating = true;
+  dealAnimActive = true;
+  dealProgress = { done: 0, total: order.length * 2 };
+  render();
   try {
     for (let round = 0; round < 2; round++) {
       for (const n of order) {
-        if (!G.hand || G.hand !== h) return;
-        const seatEl = $('game-seats').querySelector('.seat[data-seat="' + n + '"]');
-        const imgs = seatEl ? seatEl.querySelectorAll('.seat-cards img') : [];
-        const targetImg = imgs[round] || imgs[0];
-        const rot = seatPosition({ tw: 1, th: 1, cx: 0, cy: 0 }, n - 1, N).rot;
+        if (!G || !G.hand || G.hand !== h) return;
         Sound.flick();
-        if (targetImg) {
-          const r = targetImg.getBoundingClientRect();
-          await flyCard(deckRect(), { getBoundingClientRect: () => r }, rot, 'images/back.png', 260);
-        } else {
-          await sleep(200);
-        }
-        dealtSeats[n] = round + 1;
-        // reveal the landed card without full re-render (keep targets stable)
-        if (targetImg) targetImg.style.visibility = 'visible';
-        const cardsBox = seatEl ? seatEl.querySelector('.seat-cards') : null;
-        if (cardsBox) cardsBox.classList.remove('hidden-cards');
+        dealProgress.done++;
+        updateDealProgress();
+        await flyDealCard(n, N, 260);
         await sleep(90);
       }
     }
@@ -2045,6 +2337,7 @@ function eliminateSeat(n) {
   const s = G.seats[n];
   if (!s || s.status !== 'active') return;
   s.status = G.status === 'playing' ? 'eliminating' : 'out';
+  if (G.dealerOverride === n) G.dealerOverride = 0;
   commit((s.name || 'Seat ' + n) + ' eliminated');
 }
 function reinstateSeat(n) {
@@ -2063,7 +2356,8 @@ async function freeSeat(n) {
   if (!ok) return;
   const nm = s.name;
   s.status = 'open'; s.name = ''; s.uid = ''; s.ownerId = null; delete s.leftGame;
-  if (G.hand && G.hand.holeCards) { delete G.hand.holeCards[n]; if (G.hand.revealedSeats) delete G.hand.revealedSeats[n]; }
+  if (G.hand && G.hand.holeCards) { delete G.hand.holeCards[n]; if (G.hand.revealedSeats) delete G.hand.revealedSeats[n]; if (G.hand.foldedSeats) delete G.hand.foldedSeats[n]; }
+  if (G.dealerOverride === n) G.dealerOverride = 0;
   if (G.draw && G.draw.cards) { delete G.draw.cards[n]; if (G.draw.winnerSeat === n) { G.draw = null; G.firstDealerSeat = 0; if (G.status === 'draw') G.status = 'lobby'; } }
   commit('Seat ' + n + ' freed (' + nm + ')');
 }
@@ -2071,14 +2365,46 @@ function setDealer(n) {
   const s = G.seats[n];
   if (!s || s.status !== 'active') { toast('Dealer must be an active player'); return; }
   if (G.status === 'playing' && G.hand) {
-    G.hand.dealerSeat = n;
-    computeBlinds();
-  } else {
-    G.firstDealerSeat = n;
-    if (G.draw) G.draw.winnerSeat = n;
+    G.dealerOverride = n; // applies to the next hand only
+    commit('Next hand: dealer → Seat ' + n);
+    return;
   }
+  G.firstDealerSeat = n;
+  if (G.draw) G.draw.winnerSeat = n;
   commit('Dealer set to ' + (s.name || 'Seat ' + n));
 }
+function cancelDealerOverride() {
+  if (!G || !G.dealerOverride) return;
+  G.dealerOverride = 0;
+  commit('Dealer move cancelled');
+}
+function dealerNoteText(n) { return 'Next hand: dealer → Seat ' + n + ' (' + (G.seats[n].name || 'Seat ' + n) + ')'; }
+function renderDealerNote() {
+  const n = pendingDealer();
+  $('dealer-note').hidden = !n;
+  $('dealer-note-text').textContent = n ? dealerNoteText(n) : '';
+}
+function renderDealerPicker() {
+  if (!G || G.status !== 'playing' || !G.hand) { closeDealerPicker(); return; }
+  const list = $('dealer-list');
+  list.innerHTML = '';
+  const cur = pendingDealer();
+  seatList().filter(isActiveSeat).forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (s.seat === cur ? ' gold' : '');
+    b.dataset.dealer = s.seat;
+    b.innerHTML = '<span>Seat ' + s.seat + ' · ' + esc(s.name) + '</span>';
+    b.onclick = () => { closeDealerPicker(); closeAdmin(); setDealer(s.seat); };
+    list.appendChild(b);
+  });
+  $('dealer-clear').hidden = !cur;
+}
+function openDealerPicker() {
+  if (!G || G.status !== 'playing' || !G.hand) return;
+  $('dealer-overlay').classList.add('active');
+  renderDealerPicker();
+}
+function closeDealerPicker() { $('dealer-overlay').classList.remove('active'); }
 
 function renderAdmin() {
   if (!G) return;
@@ -2091,11 +2417,15 @@ function renderAdmin() {
     const st = open ? 'open' : s.status;
     const row = document.createElement('div');
     row.className = 'seat-row';
+    row.dataset.seat = n;
     let marks = '';
     if (G.hand && G.status === 'playing') {
       if (G.hand.dealerSeat === n) marks += ' <span class="badge d" style="min-width:18px;height:18px;font-size:10px">D</span>';
       if (G.hand.sbSeat === n) marks += ' <span class="badge sb" style="min-width:18px;height:18px;font-size:10px">SB</span>';
       if (G.hand.bbSeat === n) marks += ' <span class="badge bb" style="min-width:18px;height:18px;font-size:10px">BB</span>';
+      if (marks && isDeadSeat(n)) marks += ' <span class="st out">ELIMINATED</span>';
+      if (G.hand.foldedSeats && G.hand.foldedSeats[n]) marks += ' <span class="st out">FOLDED</span>';
+      if (pendingDealer() === n) marks += ' <span class="st eliminating">NEXT D</span>';
     }
     row.innerHTML = '<div class="who"><b>Seat ' + n + '</b> · ' + (open ? '<i>Open</i>' : esc(s.name)) + ' <span class="st ' + st + '">' + st.toUpperCase() + '</span>' + marks + '</div><div class="acts"></div>';
     const acts = row.querySelector('.acts');
@@ -2108,7 +2438,7 @@ function renderAdmin() {
         r.onclick = () => reinstateSeat(n); acts.appendChild(r);
       }
       if (s.status === 'active') {
-        const d = document.createElement('button'); d.className = 'btn small'; d.textContent = 'Set Dealer';
+        const d = document.createElement('button'); d.className = 'btn small'; d.textContent = (G.status === 'playing' && G.hand) ? 'Next Dealer' : 'Set Dealer';
         d.onclick = () => setDealer(n); acts.appendChild(d);
       }
       const f = document.createElement('button'); f.className = 'btn small'; f.textContent = 'Free Seat';
@@ -2117,6 +2447,10 @@ function renderAdmin() {
     box.appendChild(row);
   }
   $('adm-misdeal').disabled = !(G.status === 'playing' && G.hand);
+  $('adm-move-dealer').disabled = !(G.status === 'playing' && G.hand);
+  const pd = pendingDealer();
+  $('adm-dealer-note').hidden = !pd;
+  $('adm-dealer-note-text').textContent = pd ? dealerNoteText(pd) : '';
   $('adm-gameid').textContent = 'Game ID: ' + G.gameId;
   renderAdminSchedule();
 }
@@ -2582,6 +2916,7 @@ function createGame() {
     hand: null,
     draw: null,
     firstDealerSeat: 0,
+    dealerOverride: 0,
     timerStarted: false,
     uiScreen: 'lobby'
   };
@@ -2617,6 +2952,8 @@ async function resumeGame(opts) {
   // normalise
   G.seats = G.seats || {};
   normaliseSeatOwners();
+  if (G.hand && !G.hand.foldedSeats) G.hand.foldedSeats = {};
+  G.dealerOverride = Number(G.dealerOverride) || 0;
   G.timer = G.timer || { levelIndex: 0, secondsRemaining: 1200, paused: true };
   if (!G.timer.paused && G.status === 'playing' && !G.timer.endsAt) G.timer.endsAt = Date.now() + G.timer.secondsRemaining * 1000;
   hostLocked = false; updateHostLockUi();
@@ -2759,6 +3096,12 @@ $('adm-edit').onclick = () => {
   renderAdminSchedule();
 };
 $('adm-sound').onclick = () => { if (!G) return; G.config.dealSoundEnabled = !G.config.dealSoundEnabled; saveLocal(); render(); };
+$('adm-move-dealer').onclick = openDealerPicker;
+$('adm-dealer-cancel').onclick = cancelDealerOverride;
+$('dealer-note-cancel').onclick = cancelDealerOverride;
+$('dealer-clear').onclick = () => { closeDealerPicker(); cancelDealerOverride(); };
+$('dealer-close').onclick = closeDealerPicker;
+$('dealer-overlay').addEventListener('click', (e) => { if (e.target === $('dealer-overlay')) closeDealerPicker(); });
 $('adm-misdeal').onclick = async () => {
   if (!G || !G.hand) return;
   const ok = await confirmDialog('Misdeal / Redeal?', 'Redeal Hand ' + G.hand.number + ' with a fresh shuffle. Dealer, small blind and big blind stay the same.', 'Redeal');
